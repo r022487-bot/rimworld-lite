@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>邊緣殖民地 Lite V1</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f1115;color:#e6e8ee;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;padding-bottom:96px}
+header{position:sticky;top:0;z-index:20;background:#161a22;border-bottom:1px solid #2a3140;padding:8px 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+.title{font-weight:700;font-size:15px}
+.day{color:#8ab4ff;font-weight:600;font-size:12px;text-align:right}
+.res{display:flex;gap:5px;flex-wrap:wrap;font-size:11px}
+.res span{background:#202634;padding:3px 6px;border-radius:7px;border:1px solid #2e3748}
+main{padding:8px 10px}
+.panel{background:#161a22;border:1px solid #2a3140;border-radius:12px;padding:9px;margin-bottom:9px}
+h3{margin:0 0 7px;font-size:12px;color:#9aa4b8;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.hint{font-size:11px;color:#f2c94c;text-align:right}
+.map{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;background:#0b0d12;padding:4px;border-radius:8px}
+.cell{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;position:relative;cursor:pointer;overflow:hidden}
+.grass{background:#223326}.tree{background:#1e462d}.rock{background:#3a3f4a}.water{background:#173a5e}
+.bld{outline:2px solid #f2c94c;outline-offset:-2px}
+.blue{outline:2px dashed #5ac8fa;outline-offset:-2px}
+.dot{position:absolute;bottom:1px;right:2px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.btn{background:#263043;color:#e6e8ee;border:1px solid #36435c;border-radius:8px;padding:7px 8px;font-size:12px;font-weight:600}
+.btn:active{opacity:.7}
+.btn.on{background:#2f6fed;border-color:#5a8ff5;color:#fff}
+.btn.good{background:#1f5e35;border-color:#2f8f4e}
+.btn.warn{background:#5a3a1a;border-color:#a36a22}
+.btn.danger{background:#3a1f24;border-color:#6b2d38;color:#ffb4b4}
+.row{display:flex;gap:5px;flex-wrap:wrap}
+.row .btn{flex:1;min-width:76px}
+select{background:#202634;color:#e6e8ee;border:1px solid #36435c;border-radius:8px;padding:6px;font-size:12px}
+.colonist{padding:7px 0;border-bottom:1px solid #232a38}
+.colonist:last-child{border-bottom:0}
+.cname{font-weight:600;font-size:12.5px}
+.cstats{font-size:11px;color:#9aa4b8;margin-top:2px}
+.bars{display:flex;gap:4px;margin-top:4px}
+.bar{height:5px;flex:1;background:#2a3140;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%}
+.prayer{background:#1d2432;border:1px solid #39445a;border-radius:9px;padding:8px;margin-bottom:6px}
+.prayer .pt{font-weight:600;font-size:12.5px;margin-bottom:3px}
+.prayer .pd{font-size:11.5px;color:#b8c0d0;margin-bottom:6px}
+.prayer .timer{color:#f2c94c;font-weight:600;font-size:12px}
+.log{height:130px;overflow-y:auto;font-size:11.5px;color:#b8c0d0;line-height:1.5}
+.log div{padding:3px 0;border-bottom:1px dashed #232a38}
+footer{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#12151c;border-top:1px solid #2a3140;display:flex;gap:6px;z-index:30}
+.next{flex:1;background:#2f8f4e;border:none;color:#fff;border-radius:11px;padding:13px;font-size:15px;font-weight:700}
+.small{background:#263043;border:1px solid #36435c;color:#e6e8ee;border-radius:11px;padding:0 11px;font-size:11px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:60;padding:18px}
+.overlay.on{display:flex}
+.modal{background:#161a22;border:1px solid #39445a;border-radius:16px;padding:18px;max-width:340px;width:100%;text-align:center}
+.modal h2{margin:0 0 8px;font-size:19px}
+.modal p{color:#b8c0d0;font-size:13px;line-height:1.5}
+.modal button{margin-top:12px;width:100%;padding:12px;border-radius:10px;border:none;background:#2f6fed;color:#fff;font-weight:700;font-size:14px}
+.tag{display:inline-block;font-size:10px;padding:1px 5px;border-radius:5px;background:#2a3140;color:#9aa4b8;margin-left:4px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="title">🏕️ 邊緣殖民地 Lite V1</div>
+    <div class="day" id="dayText">第 1 天 · 早上</div>
+  </div>
+  <div class="res" id="resText"></div>
+</header>
+
+<main>
+  <div class="panel">
+    <h3>地圖 10×10 <span class="hint" id="hintText"></span></h3>
+    <div class="map" id="map"></div>
+  </div>
+
+  <div class="panel">
+    <h3>建造指令（揀設施再點地圖格）</h3>
+    <div class="row" id="buildMenu"></div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn" onclick="setBuild(null)">取消建造</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>探索指令</h3>
+    <div class="row" id="exploreMenu"></div>
+    <div class="row" style="margin-top:6px">
+      <select id="focusSelect" style="flex:1">
+        <option value="food">集中搵：糧食</option>
+        <option value="wood">集中搵：木材</option>
+        <option value="stone">集中搵：石材</option>
+        <option value="med">集中搵：藥品</option>
+        <option value="scout">集中：偵察</option>
+        <option value="random">隨機探索</option>
+      </select>
+      <button class="btn warn" onclick="recallExplore()">召回</button>
+    </div>
+    <div id="exploreStatus" class="cstats" style="margin-top:6px"></div>
+  </div>
+
+  <div class="panel">
+    <h3>祈禱／待決列表
+      <span>
+        <button class="btn" onclick="allPrayer(true)">一鍵全去</button>
+        <button class="btn" onclick="allPrayer(false)">一鍵全留</button>
+      </span>
+    </h3>
+    <div class="row" style="margin-bottom:6px">
+      <button class="btn" id="autoAiBtn" onclick="toggleAutoAi()">全部交 AI：關</button>
+    </div>
+    <div id="prayers"></div>
+  </div>
+
+  <div class="panel">
+    <h3>殖民者（6 人）</h3>
+    <div id="colonists"></div>
+  </div>
+
+  <div class="panel">
+    <h3>日誌</h3>
+    <div class="log" id="log"></div>
+  </div>
+</main>
+
+<footer>
+  <button class="small" onclick="resetGame()">重開</button>
+  <button class="small" id="autoBtn" onclick="toggleAuto()">自動：關</button>
+  <button class="next" onclick="nextSlot()">下一個時段 ▶</button>
+</footer>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="ovTitle"></h2>
+    <p id="ovText"></p>
+    <button onclick="resetGame()">重新開始</button>
+  </div>
+</div>
+
+<script>
+/* ================= 基礎設定 ================= */
+const SLOTS = ['早上','中午','晚上','凌晨'];
+const WEATHERS = ['晴天','多雲','雨天','暴風雪'];
+const BUILDINGS = {
+  camp: {name:'營地／床', icon:'🛏️', cost:{wood:10}, work:10, desc:'提供床位與心情'},
+  farm: {name:'農田', icon:'🌾', cost:{wood:5}, work:8, desc:'每時段產糧'},
+  wall: {name:'圍牆', icon:'🧱', cost:{stone:8}, work:8, desc:'防禦 +2'},
+  trap: {name:'陷阱', icon:'🪤', cost:{wood:8,stone:4}, work:10, desc:'防禦 +4'}
+};
+const EXPLORE_PLACES = [
+  {id:'sea', name:'海邊', icon:'🌊'},
+  {id:'forest', name:'森林', icon:'🌳'},
+  {id:'mountain', name:'高山', icon:'⛰️'}
+];
+const PERSONALITIES = {
+  cautious:  {name:'謹慎', cls:'#4cd964', exploreDur:[3,4], foodRatio:1.1, yield:1.4, work:1.0, risk:0.2},
+  adventurous:{name:'冒險', cls:'#ff9500', exploreDur:[3,4], foodRatio:0.75, yield:1.3, work:1.0, risk:0.6},
+  diligent:  {name:'勤奮', cls:'#5ac8fa', exploreDur:[2,2], foodRatio:1.2, yield:1.15, work:1.35, risk:0.3},
+  lazy:      {name:'懶散', cls:'#af52de', exploreDur:[2,3], foodRatio:0.65, yield:0.65, work:0.65, risk:0.25},
+  timid:     {name:'膽小', cls:'#ff2d55', exploreDur:[1,1], foodRatio:0.6, yield:0.5, work:0.9, risk:0.05},
+  autonomous:{name:'自主', cls:'#ffd60a', exploreDur:[1,3], foodRatio:0.9, yield:1.0, work:1.0, risk:0.4}
+};
+const PERSONALITY_KEYS = Object.keys(PERSONALITIES);
+const FOCUS_NAMES = {food:'糧食',wood:'木材',stone:'石材',med:'藥品',scout:'偵察',random:'隨機'};
+
+let state, selectedBuild = null, autoTimer = null, autoOn = false;
+
+/* ================= 初始化 ================= */
+function makeColonist(idx, pkey, id){
+  const p = PERSONALITIES[pkey];
+  return {
+    id, name:['阿明','小美','老陳','阿強','阿花','阿傑'][idx] || ('殖民者'+(idx+1)),
+    pkey, pname:p.name, cls:p.cls,
+    hp:100, hunger:80, mood:75,
+    skills:{farm:1+Math.floor(Math.random()*6), build:1+Math.floor(Math.random()*6), med:1+Math.floor(Math.random()*6), fight:1+Math.floor(Math.random()*6)},
+    task:'idle', location:'base', statusText:'待命'
+  };
+}
+
+function initState(){
+  const map = Array(100).fill('grass');
+  // 固定但唔太阻地方嘅地形
+  [4,5,14,15,24,33,44,54,63,72,81,88,95].forEach(i=>map[i]='tree');
+  [7,17,27,37,47,57,67,77,87,96,28,58].forEach(i=>map[i]='rock');
+  [0,1,10,20,90,91,99].forEach(i=>map[i]='water');
+
+  const cols = PERSONALITY_KEYS.map((pk,i)=>makeColonist(i, pk, i+1));
+
+  return {
+    version:1,
+    day:1,
+    slot:0,
+    weather:'晴天',
+    res:{food:32, wood:28, stone:22, med:4},
+    capacity:2, // 初始有簡易營地容量
+    colonists:cols,
+    map,
+    buildings:{}, // index -> {type, progress, work, done}
+    explore:null,  // {place, focus, members:[ids], elapsed, duration, foodLeft, totalFood}
+    prayers:[],    // {id, type, title, desc, data, expiresAt}
+    logs:['V1 開始：6 名殖民者、6 種性格。先起營地／農田，再派隊探索。'],
+    nextPrayerId:1,
+    autoAi:false,
+    invasionDone:false,
+    over:null
+  };
+}
+
+function loadGame(){
+  try{
+    const raw = localStorage.getItem('rimworld_lite_v1');
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && s.map && s.colonists) { state = s; return; }
+    }
+  }catch(e){}
+  state = initState();
+}
+
+function saveGame(){
+  try{
+    state.prayers.forEach(p=>{ p.expiresAt = p.expiresAt || (Date.now()+180000); });
+    localStorage.setItem('rimworld_lite_v1', JSON.stringify(state));
+  }catch(e){}
+}
+
+/* ================= 工具 ================= */
+function addLog(msg){
+  state.logs.unshift(`第${state.day}天 ${SLOTS[state.slot]}：${msg}`);
+  if(state.logs.length>80) state.logs.pop();
+}
+function canAfford(cost){
+  return Object.keys(cost).every(k=>state.res[k]>=cost[k]);
+}
+function pay(cost){
+  Object.keys(cost).forEach(k=>state.res[k]-=cost[k]);
+}
+function getCompleted(type){
+  return Object.values(state.buildings).filter(b=>b.type===type && b.done).length;
+}
+function getBlueprintCount(){
+  return Object.values(state.buildings).filter(b=>!b.done).length;
+}
+function activeColonists(){
+  return state.colonists.filter(c=>c.hp>0);
+}
+function isExploring(id){
+  return state.explore && state.explore.members.includes(id);
+}
+function isBuilder(c){
+  return c.task === 'build';
+}
+
+/* ================= 地圖與指令 ================= */
+function setBuild(type){
+  selectedBuild = selectedBuild === type ? null : type;
+  render();
+}
+
+function onCellClick(i){
+  if(!selectedBuild) return;
+  const terrain = state.map[i];
+  if(terrain === 'water'){ addLog('唔可以喺水上面起嘢。'); render(); return; }
+  if(state.buildings[i]){ addLog('呢格已經有建築／藍圖。'); render(); return; }
+  const def = BUILDINGS[selectedBuild];
+  if(!canAfford(def.cost)){ addLog(`資源唔夠起 ${def.name}。`); render(); return; }
+  pay(def.cost);
+  if(terrain==='tree' || terrain==='rock') state.map[i]='grass';
+  state.buildings[i] = {type:selectedBuild, progress:0, work:def.work, done:false};
+  addLog(`放置藍圖：${def.name}。AI 會分配人手施工。`);
+  selectedBuild = null;
+  assignJobs();
+  saveGame();
+  render();
+}
+
+function startExplore(placeId){
+  if(state.explore){ addLog('已經有探索隊喺外面，先召回或等佢哋返。'); render(); return; }
+  const place = EXPLORE_PLACES.find(p=>p.id===placeId);
+  const focus = document.getElementById('focusSelect').value;
+  const candidates = activeColonists().filter(c=>!isBuilder(c) && c.hunger>10);
+  if(!candidates.length){ addLog('冇可用人手探索（可能全部要施工或太餓）。'); render(); return; }
+
+  // AI 揀 1-3 人，避開施工中，按性格隨機
+  const maxTeam = Math.min(3, candidates.length);
+  const team = candidates.slice().sort(()=>Math.random()-0.5).slice(0, Math.max(1, Math.min(maxTeam, 1+Math.floor(Math.random()*2))));
+  const ids = team.map(c=>c.id);
+
+  let totalDur = 0;
+  let totalFood = 0;
+  team.forEach(c=>{
+    const p = PERSONALITIES[c.pkey];
+    const dur = p.exploreDur[0] + Math.floor(Math.random()*(p.exploreDur[1]-p.exploreDur[0]+1));
+    totalDur = Math.max(totalDur, dur);
+    const need = Math.ceil(dur * 4 * p.foodRatio);
+    totalFood += need;
+    c.task = 'explore';
+    c.statusText = `探索${place.name}`;
+  });
+
+  if(state.res.food < totalFood){
+    // 糧食唔夠，縮短或取消
+    addLog(`糧食唔夠探索（需要 ${totalFood}，得 ${state.res.food}），探索隊只帶剩餘糧食短探。`);
+    totalFood = state.res.food;
+  }
+  state.res.food -= totalFood;
+  state.explore = {
+    place:place.id, placeName:place.name, focus,
+    members:ids, elapsed:0, duration:totalDur,
+    foodLeft:totalFood, totalFood
+  };
+  addLog(`派出 ${team.map(c=>c.name).join('、')} 去${place.name}，集中搵${FOCUS_NAMES[focus]}（預計 ${totalDur} 時段，帶糧 ${totalFood}）。`);
+  assignJobs();
+  saveGame();
+  render();
+}
+
+function recallExplore(){
+  if(!state.explore){ addLog('而家冇探索隊。'); render(); return; }
+  finishExplore(true);
+}
+
+function finishExplore(early){
+  const ex = state.explore;
+  if(!ex) return;
+  const members = state.colonists.filter(c=>ex.members.includes(c.id));
+  let foodGain=0, woodGain=0, stoneGain=0, medGain=0;
+
+  members.forEach(c=>{
+    const p = PERSONALITIES[c.pkey];
+    const base = early ? 0.5 : 1;
+    const y = p.yield * base;
+    if(ex.focus==='food' || ex.focus==='random') foodGain += Math.round(4*y);
+    if(ex.focus==='wood' || ex.focus==='random') woodGain += Math.round(4*y);
+    if(ex.focus==='stone' || ex.focus==='random') stoneGain += Math.round(3*y);
+    if(ex.focus==='med' || ex.focus==='random') medGain += Math.round(1*y);
+    if(ex.focus==='scout'){ /* 主要觸發事件 */ }
+    c.task='idle';
+    c.statusText='已回基地';
+  });
+
+  state.res.food += foodGain;
+  state.res.wood += woodGain;
+  state.res.stone += stoneGain;
+  state.res.med += medGain;
+  addLog(`探索隊由${ex.placeName}返回${early?'（提早召回）':''}：糧+${foodGain} 木+${woodGain} 石+${stoneGain} 藥+${medGain}。`);
+  state.explore = null;
+  assignJobs();
+  saveGame();
+  render();
+}
+
+/* ================= 祈禱事件 ================= */
+function addPrayer(type, title, desc, data){
+  const p = {
+    id: state.nextPrayerId++,
+    type, title, desc, data:data||{},
+    expiresAt: Date.now() + 180000
+  };
+  state.prayers.push(p);
+  saveGame();
+  render();
+}
+
+function resolvePrayer(id, accept){
+  const idx = state.prayers.findIndex(p=>p.id===id);
+  if(idx<0) return;
+  const p = state.prayers[idx];
+  state.prayers.splice(idx,1);
+
+  if(p.type==='explore_continue'){
+    if(accept){
+      if(state.explore){
+        state.explore.duration += 2;
+        addLog('玩家指示：探索隊繼續深入。');
+      }
+    } else {
+      if(state.explore){
+        addLog('玩家指示：探索隊返回基地。');
+        finishExplore(true);
+      }
+    }
+  } else if(p.type==='refugee'){
+    if(accept){
+      if(state.colonists.length >= state.capacity + 4){
+        addLog('想接收難民，但冇足夠床位（營地容量不足），只好婉拒。');
+      } else {
+        const pkey = PERSONALITY_KEYS[Math.floor(Math.random()*6)];
+        const c = makeColonist(state.colonists.length, pkey, Date.now()%100000+Math.floor(Math.random()*999));
+        c.hunger = 60; c.mood = 60;
+        state.colonists.push(c);
+        addLog(`接收難民 ${c.name}（${c.pname}），人口增至 ${state.colonists.length}。`);
+      }
+    } else {
+      addLog('拒絕咗難民加入。');
+    }
+  } else if(p.type==='wanderer'){
+    if(accept){
+      if(state.colonists.length >= state.capacity + 4){
+        addLog('上門人口想加入，但床位不足，拒絕咗。');
+      } else {
+        const pkey = PERSONALITY_KEYS[Math.floor(Math.random()*6)];
+        const c = makeColonist(state.colonists.length, pkey, Date.now()%100000+Math.floor(Math.random()*999));
+        c.hunger = 75; c.mood = 70;
+        state.colonists.push(c);
+        addLog(`流浪者 ${c.name}（${c.pname}）加入殖民地。`);
+      }
+    } else {
+      addLog('拒絕咗上門流浪者。');
+    }
+  }
+  saveGame();
+  assignJobs();
+  render();
+}
+
+function allPrayer(accept){
+  const ids = state.prayers.map(p=>p.id);
+  ids.forEach(id=>resolvePrayer(id, accept));
+}
+
+function toggleAutoAi(){
+  state.autoAi = !state.autoAi;
+  addLog(state.autoAi ? '已開啟：全部祈禱交由 AI 決定。' : '已關閉：全部交 AI。');
+  saveGame(); render();
+}
+
+function autoResolveByAI(p){
+  const actor = state.colonists[Math.floor(Math.random()*state.colonists.length)];
+  const pkey = actor ? actor.pkey : 'cautious';
+  if(p.type==='explore_continue'){
+    if(pkey==='adventurous' || pkey==='autonomous') resolvePrayer(p.id, true);
+    else if(pkey==='timid' || pkey==='lazy') resolvePrayer(p.id, false);
+    else resolvePrayer(p.id, Math.random()<0.5);
+  } else {
+    const p2 = PERSONALITIES[pkey];
+    const acceptChance = pkey==='diligent' ? 0.8 : pkey==='adventurous' ? 0.7 : pkey==='timid' ? 0.25 : pkey==='lazy' ? 0.35 : 0.5;
+    resolvePrayer(p.id, Math.random()<acceptChance);
+  }
+}
+
+/* ================= AI 分配工作 ================= */
+function assignJobs(){
+  // 重置非探索狀態
+  state.colonists.forEach(c=>{
+    if(c.hp<=0) return;
+    if(isExploring(c.id)) return;
+    if(c.task!=='build') c.task='idle';
+  });
+
+  const blueprints = Object.keys(state.buildings).filter(k=>!state.buildings[k].done);
+  const needBuilders = Math.min(3, blueprints.length ? 2 : 0);
+  const available = state.colonists.filter(c=>c.hp>0 && !isExploring(c.id));
+
+  available.sort((a,b)=>{
+    const sa = PERSONALITIES[a.pkey].work;
+    const sb = PERSONALITIES[b.pkey].work;
+    return sb-sa;
+  });
+
+  available.forEach(c=>{ if(c.task==='build') c.task='idle'; });
+  for(let i=0;i<needBuilders && i<available.length;i++){
+    available[i].task='build';
+    available[i].statusText='留守施工';
+  }
+  available.forEach(c=>{
+    if(c.task==='idle') c.statusText='基地待命／自動採集';
+  });
+}
+
+/* ================= 結算一個時段 ================= */
+function nextSlot(){
+  if(state.over) return;
+  state.prayers.forEach(p=>{ if(!p.expiresAt) p.expiresAt = Date.now()+180000; });
+  checkPrayerTimeouts();
+
+  // 推進時間
+  state.slot++;
+  if(state.slot>=4){
+    state.slot=0;
+    state.day++;
+    state.weather = WEATHERS[Math.floor(Math.random()*WEATHERS.length)];
+    dailyTick();
+  }
+
+  // 探索推進
+  if(state.explore){
+    state.explore.elapsed++;
+    const ex = state.explore;
+    const members = state.colonists.filter(c=>ex.members.includes(c.id));
+
+    // 食糧消耗
+    const eatNeed = members.length;
+    if(ex.foodLeft >= eatNeed){
+      ex.foodLeft -= eatNeed;
+    } else {
+      ex.foodLeft = 0;
+      addLog('探索隊糧食耗盡！');
+      members.forEach(c=>{ c.hp = Math.max(0, c.hp-8); c.hunger = Math.max(0,c.hunger-20); });
+      if(members.some(c=>c.hp<=0)) finishExplore(true);
+    }
+
+    // 隨機事件
+    if(Math.random() < 0.45){
+      triggerExploreEvent(ex);
+    }
+
+    if(state.explore && ex.elapsed >= ex.duration){
+      finishExplore(false);
+    }
+  }
+
+  // 基地殖民者施工／採集
+  baseTick();
+
+  // 固定入侵：第 3 天晚上
+  if(!state.invasionDone && state.day>=3 && state.slot===2){
+    doInvasion();
+  }
+
+  // 隨機上門人口（簡化）
+  if(state.day>=2 && Math.random()<0.12 && state.res.food>=20){
+    addPrayer('wanderer','流浪者上門','有流浪者想加入殖民地，要唔要接收？',{});
+  }
+
+  checkEnd();
+  assignJobs();
+  saveGame();
+  render();
+}
+
+function baseTick(){
+  const builders = state.colonists.filter(c=>c.hp>0 && c.task==='build' && !isExploring(c.id));
+  const idle = state.colonists.filter(c=>c.hp>0 && c.task==='idle' && !isExploring(c.id));
+
+  // 施工
+  builders.forEach(c=>{
+    const bpKey = Object.keys(state.buildings).find(k=>!state.buildings[k].done);
+    if(!bpKey) return;
+    const b = state.buildings[bpKey];
+    const p = PERSONALITIES[c.pkey];
+    b.progress += (2 + c.skills.build*1.2) * p.work;
+    if(b.progress >= b.work){
+      b.done = true;
+      const def = BUILDINGS[b.type];
+      addLog(`${def.name} 完工！`);
+      if(b.type==='camp') state.capacity += 2;
+      if(b.type==='farm' || b.type==='wall' || b.type==='trap'){ /* 被動效果 */ }
+    }
+  });
+
+  // 閒置自動基礎採集
+  idle.forEach(c=>{
+    const p = PERSONALITIES[c.pkey];
+    state.res.food += Math.round(1.0 * p.work);
+    state.res.wood += Math.round(0.8 * p.work);
+    if(Math.random()<0.3) state.res.stone += Math.round(0.6 * p.work);
+  });
+
+  // 農田產出
+  const farmCount = getCompleted('farm');
+  if(farmCount>0){
+    let farmProd = farmCount * 4;
+    if(state.weather==='暴風雪') farmProd = Math.round(farmProd*0.3);
+    if(state.weather==='雨天') farmProd = Math.round(farmProd*1.2);
+    state.res.food += farmProd;
+  }
+
+  // 飢餓／進食／心情
+  const hasBed = getCompleted('camp')>0 || state.capacity>0;
+  state.colonists.forEach(c=>{
+    if(c.hp<=0) return;
+    const p = PERSONALITIES[c.pkey];
+    let drain = isExploring(c.id) ? 10 : 14;
+    if(c.pkey==='diligent') drain += 4;
+    if(c.pkey==='lazy') drain -= 3;
+    c.hunger = Math.max(0, c.hunger - drain);
+
+    if(c.hunger<=0){
+      c.hp = Math.max(0, c.hp-8);
+      c.mood = Math.max(0, c.mood-8);
+    } else if(state.res.food>=1){
+      state.res.food -= 1;
+      c.hunger = Math.min(100, c.hunger+10);
+    }
+
+    if(hasBed && !isExploring(c.id)) c.mood = Math.min(100, c.mood+2);
+    else if(!hasBed) c.mood = Math.max(0, c.mood-2);
+    if(state.weather==='暴風雪' && c.pkey!=='cautious') c.mood = Math.max(0,c.mood-2);
+  });
+}
+
+function dailyTick(){
+  addLog(`新一日：天氣 ${state.weather}。`);
+  // 每日輕量回復
+  state.colonists.forEach(c=>{
+    if(c.hp>0 && c.hunger>20) c.hp = Math.min(100, c.hp+5);
+    if(c.mood<30 && c.hp>0) addLog(`${c.name} 心情低落（${Math.round(c.mood)}）。`);
+  });
+}
+
+function triggerExploreEvent(ex){
+  const roll = Math.random();
+  if(roll < 0.35){
+    // 資源小發現
+    const focus = ex.focus;
+    if(focus==='food' || focus==='random'){ state.res.food += 4; addLog('探索隊發現小量食物補給。'); }
+    else if(focus==='wood' || focus==='random'){ state.res.wood += 5; addLog('探索隊發現可用木材。'); }
+    else if(focus==='stone' || focus==='random'){ state.res.stone += 4; addLog('探索隊發現石材。'); }
+    else if(focus==='med'){ state.res.med += 1; addLog('探索隊搵到少量藥草。'); }
+  } else if(roll < 0.55){
+    // 難民
+    addPrayer('refugee','發現流民','探索隊遇到流民，想跟返基地。要唔要接收？',{});
+  } else if(roll < 0.72){
+    // 敵人蹤跡 → 問繼續定返回
+    if(!state.prayers.some(p=>p.type==='explore_continue')){
+      addPrayer('explore_continue','發現敵人蹤跡','前方似有敵人活動，要繼續深入定返回基地？',{});
+    }
+  } else if(roll < 0.85){
+    // 意外受傷
+    const members = state.colonists.filter(c=>state.explore && state.explore.members.includes(c.id));
+    const victim = members[Math.floor(Math.random()*members.length)];
+    if(victim){
+      const p = PERSONALITIES[victim.pkey];
+      if(Math.random() < p.risk){
+        victim.hp = Math.max(0, victim.hp-15);
+        victim.mood = Math.max(0, victim.mood-8);
+        addLog(`${victim.name} 探索時受傷（-15 HP）。`);
+      }
+    }
+  } else {
+    // 無事發生
+    addLog('探索隊繼續前進，暫時平靜。');
+  }
+}
+
+function checkPrayerTimeouts(){
+  const now = Date.now();
+  state.prayers.slice().forEach(p=>{
+    if(p.expiresAt && now >= p.expiresAt){
+      addLog(`祈禱「${p.title}」超時，交由 AI 按性格決定。`);
+      autoResolveByAI(p);
+    }
+  });
+}
+
+function doInvasion(){
+  state.invasionDone = true;
+  const fighters = state.colonists.filter(c=>c.hp>0 && !isExploring(c.id));
+  const walls = getCompleted('wall');
+  const traps = getCompleted('trap');
+  const defense = fighters.reduce((s,c)=>s+c.skills.fight,0) + walls*2 + traps*4;
+  const enemyPower = 10 + state.day*2;
+  if(defense >= enemyPower){
+    addLog(`⚔️ 入侵來襲！防禦力 ${defense} ≥ 敵人 ${enemyPower}，成功擊退！全員心情 +10。`);
+    state.colonists.forEach(c=>{ if(c.hp>0) c.mood=Math.min(100,c.mood+10); });
+  } else {
+    const victim = fighters[Math.floor(Math.random()*fighters.length)] || state.colonists[0];
+    if(victim){ victim.hp=Math.max(0,victim.hp-30); victim.mood=Math.max(0,victim.mood-12); }
+    state.res.food = Math.max(0, state.res.food-10);
+    state.res.wood = Math.max(0, state.res.wood-8);
+    addLog(`⚔️ 入侵來襲！防禦力 ${defense} < 敵人 ${enemyPower}，防守失敗！${victim?victim.name+' 重傷，':''}損失資源。`);
+  }
+}
+
+function checkEnd(){
+  if(state.colonists.every(c=>c.hp<=0)){
+    state.over = {title:'全軍覆沒', text:`殖民地喺第 ${state.day} 天滅亡。`};
+  }
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  const s = state;
+  document.getElementById('dayText').textContent = `第 ${s.day} 天 · ${SLOTS[s.slot]} · ${s.weather}`;
+  document.getElementById('resText').innerHTML = `
+    <span>🍖 食物 ${s.res.food}</span>
+    <span>🪵 木材 ${s.res.wood}</span>
+    <span>🪨 石材 ${s.res.stone}</span>
+    <span>💊 藥品 ${s.res.med}</span>
+    <span>🛏️ 床位 ${s.capacity}</span>
+  `;
+
+  const hint = document.getElementById('hintText');
+  hint.textContent = selectedBuild ? `準備放：${BUILDINGS[selectedBuild].name}` : '揀建造再點格';
+
+  const mapEl = document.getElementById('map');
+  mapEl.innerHTML = '';
+  s.map.forEach((terrain,i)=>{
+    const d = document.createElement('div');
+    d.className = 'cell ' + terrain;
+    const b = s.buildings[i];
+    if(b){
+      d.classList.add(b.done ? 'bld' : 'blue');
+      d.textContent = b.done ? BUILDINGS[b.type].icon : '🚧';
+    } else if(terrain==='tree') d.textContent='🌲';
+    else if(terrain==='rock') d.textContent='🪨';
+    else if(terrain==='water') d.textContent='💧';
+
+    // 基地殖民者小點
+    const baseCols = s.colonists.filter(c=>c.hp>0 && !isExploring(c.id));
+    if(baseCols.length && i < 12){
+      const c = baseCols.find(col => ((col.id % 12) === i));
+      if(c && !b && terrain!=='water'){
+        const dot = document.createElement('div');
+        dot.className='dot'; dot.style.background=c.cls;
+        d.appendChild(dot);
+      }
+    }
+    d.onclick = ()=>onCellClick(i);
+    mapEl.appendChild(d);
+  });
+
+  const bm = document.getElementById('buildMenu');
+  bm.innerHTML = '';
+  Object.keys(BUILDINGS).forEach(k=>{
+    const def = BUILDINGS[k];
+    const btn = document.createElement('button');
+    btn.className = 'btn' + (selectedBuild===k?' on':'');
+    const cost = Object.entries(def.cost).map(([r,v])=>({wood:'木',stone:'石'}[r]+v)).join(' ');
+    btn.textContent = `${def.icon}${def.name} (${cost})`;
+    btn.onclick = ()=>setBuild(k);
+    bm.appendChild(btn);
+  });
+
+  const em = document.getElementById('exploreMenu');
+  em.innerHTML = '';
+  EXPLORE_PLACES.forEach(p=>{
+    const btn = document.createElement('button');
+    btn.className='btn good';
+    btn.textContent = `${p.icon}${p.name}`;
+    btn.onclick = ()=>startExplore(p.id);
+    em.appendChild(btn);
+  });
+
+  const es = document.getElementById('exploreStatus');
+  if(s.explore){
+    const members = s.colonists.filter(c=>s.explore.members.includes(c.id)).map(c=>c.name).join('、');
+    es.innerHTML = `探索中：${s.explore.placeName}（${FOCUS_NAMES[s.explore.focus]}）｜成員：${members}｜進度 ${s.explore.elapsed}/${s.explore.duration}｜餘糧 ${s.explore.foodLeft}`;
+  } else {
+    es.textContent = '目前冇探索隊。';
+  }
+
+  const pr = document.getElementById('prayers');
+  pr.innerHTML = '';
+  if(!s.prayers.length){
+    pr.innerHTML = '<div class="cstats">目前冇待決事項。</div>';
+  } else {
+    s.prayers.forEach(p=>{
+      const card = document.createElement('div');
+      card.className='prayer';
+      const left = Math.max(0, Math.ceil(((p.expiresAt||Date.now())-Date.now())/1000));
+      const mm = String(Math.floor(left/60)).padStart(2,'0');
+      const ss = String(left%60).padStart(2,'0');
+      card.innerHTML = `
+        <div class="pt">${p.title} <span class="tag">${p.type}</span></div>
+        <div class="pd">${p.desc} <span class="timer">⏱ ${mm}:${ss}</span></div>
+        <div class="row">
+          <button class="btn good" onclick="resolvePrayer(${p.id},true)">去／接受</button>
+          <button class="btn danger" onclick="resolvePrayer(${p.id},false)">留／拒絕</button>
+        </div>
+      `;
+      pr.appendChild(card);
+    });
+  }
+  const aiBtn = document.getElementById('autoAiBtn');
+  aiBtn.textContent = `全部交 AI：${s.autoAi?'開':'關'}`;
+  aiBtn.classList.toggle('on', s.autoAi);
+
+  const colEl = document.getElementById('colonists');
+  colEl.innerHTML = '';
+  s.colonists.forEach(c=>{
+    const p = PERSONALITIES[c.pkey];
+    const div = document.createElement('div');
+    div.className='colonist';
+    div.innerHTML = `
+      <div class="cname" style="color:${p.cls}">${c.name} · ${c.pname} <span class="tag">${c.statusText}</span></div>
+      <div class="cstats">HP ${Math.round(c.hp)}｜飢餓 ${Math.round(c.hunger)}｜心情 ${Math.round(c.mood)}｜技：農${c.skills.farm} 建${c.skills.build} 醫${c.skills.med} 戰${c.skills.fight}</div>
+      <div class="bars">
+        <div class="bar"><i style="width:${c.hp}%;background:#4cd964"></i></div>
+        <div class="bar"><i style="width:${c.hunger}%;background:#f2c94c"></i></div>
+        <div class="bar"><i style="width:${c.mood}%;background:#5ac8fa"></i></div>
+      </div>
+    `;
+    colEl.appendChild(div);
+  });
+
+  const logEl = document.getElementById('log');
+  logEl.innerHTML = s.logs.map(l=>`<div>${l}</div>`).join('');
+
+  if(s.over){
+    document.getElementById('overlay').classList.add('on');
+    document.getElementById('ovTitle').textContent = s.over.title;
+    document.getElementById('ovText').textContent = s.over.text;
+  } else {
+    document.getElementById('overlay').classList.remove('on');
+  }
+}
+
+/* ================= 計時器與其他 ================= */
+function toggleAuto(){
+  autoOn = !autoOn;
+  document.getElementById('autoBtn').textContent = `自動：${autoOn?'開':'關'}`;
+  document.getElementById('autoBtn').classList.toggle('on', autoOn);
+  if(autoOn){
+    if(autoTimer) clearInterval(autoTimer);
+    autoTimer = setInterval(()=>{
+      if(!state.over) nextSlot();
+    }, 5000); // 測試用 5 秒一時段
+  } else {
+    if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
+  }
+}
+
+function resetGame(){
+  if(!confirm('確定重新開始？現有進度會清除。')) return;
+  state = initState();
+  selectedBuild = null;
+  saveGame();
+  render();
+}
+
+// 每秒更新倒數
+setInterval(()=>{
+  if(!state) return;
+  if(state.prayers && state.prayers.length){
+    render();
+  }
+}, 1000);
+
+loadGame();
+assignJobs();
+render();
+</script>
+</body>
+</html>
