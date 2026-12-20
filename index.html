@@ -4,8 +4,10 @@
 <meta name="theme-color" content="#1c2b3a"><title>殖民神明模擬 · 2A上半</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--vvh:100dvh;--vvtop:0px;--bg:#101c28;--p:#1c2b3a;--p2:#24374a;--line:#38506a;--t:#f3ead8;--m:#b8c4cf;--g:#e8c476;--g2:#c99b3f;--r:16px}
+:root{--vvh:100dvh;--vvtop:0px;--kbh:0px;--bg:#101c28;--p:#1c2b3a;--p2:#24374a;--line:#38506a;--t:#f3ead8;--m:#b8c4cf;--g:#e8c476;--g2:#c99b3f;--r:16px}
 body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,#0d1620,#162635);color:var(--t);min-height:100dvh}
+html.oracleLock,body.oracleLock{overflow:hidden;overscroll-behavior:none}
+body.oracleLock{position:fixed;left:0;right:0;width:100%}
 button{font-family:inherit;cursor:pointer;color:inherit}
 #app{max-width:560px;margin:0 auto;padding:6px 8px 74px}
 header{position:static;background:rgba(16,28,40,.94);padding:5px 6px 6px;border:1px solid rgba(56,80,106,.6);border-radius:0 0 14px 14px}
@@ -84,9 +86,10 @@ nav .ni{display:block;font-size:17px;line-height:1.1}nav button.on{background:va
 .popcard b{font-size:12.5px}.warn{color:#ffb3a3;font-weight:700}
 .stone{background:linear-gradient(180deg,#3a4654,#2b3542);border:1px solid #55657a;border-radius:14px;padding:14px;text-align:center}
 .stone .carved{font-size:19px;letter-spacing:2px;color:#f3ead8;text-shadow:0 1px 2px #000;line-height:1.6}
-#oracleScreen{position:fixed;left:0;right:0;top:var(--vvtop);height:var(--vvh);z-index:90;background:linear-gradient(180deg,#241c10,#162635 55%);display:none;flex-direction:column;max-width:560px;margin:0 auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom));overflow:hidden}
+#oracleScreen{position:fixed;inset:0;width:100%;height:100dvh;z-index:90;background:linear-gradient(180deg,#241c10,#162635 55%);display:none;flex-direction:column;padding:14px max(14px,calc((100vw - 560px)/2 + 14px)) calc(14px + env(safe-area-inset-bottom) + var(--kbh));overflow:hidden;overscroll-behavior:none;touch-action:none}
 #oracleScreen>*{flex:none}#oracleScreen .priestScene{flex:1 1 auto}
-#oracleScreen.kb{padding-top:8px;padding-bottom:8px}
+#oracleScreen .mono,#oracleScreen .chips,#oracleScreen textarea{touch-action:auto}
+#oracleScreen.kb{padding-top:8px;padding-bottom:calc(8px + var(--kbh))}
 #oracleScreen.kb .priestFig{font-size:50px}
 #oracleScreen.kb .mono{font-size:13px;line-height:1.5;padding:9px 11px}
 #oracleScreen.kb .chips{flex-wrap:nowrap;overflow-x:auto;margin:6px 0;padding-bottom:2px;-webkit-overflow-scrolling:touch}
@@ -436,24 +439,39 @@ function priestSituation(){const foodDays=S.people.length?Math.floor(S.res.food/
  const low=S.people.filter(p=>p.mood<40);
  if(low.length)return`主啊，${low.map(p=>PERS[p.per].person).join("、")}心情低落。您的安慰與方向，能使他們重新振作。`;
  return`主啊，國度安穩：幸福 ${happiness()}，糧食 ${Math.floor(S.res.food)}，人口 ${S.people.length}。我在聽，請您說。`}
+let oracleScrollY=0,oracleLocked=false;
+function lockOracleScroll(){if(oracleLocked)return;oracleLocked=true;oracleScrollY=window.scrollY||0;
+ document.documentElement.classList.add("oracleLock");
+ document.body.style.top=(-oracleScrollY)+"px";document.body.classList.add("oracleLock")}
+function unlockOracleScroll(){if(!oracleLocked)return;oracleLocked=false;
+ document.documentElement.classList.remove("oracleLock");
+ document.body.classList.remove("oracleLock");document.body.style.top="";
+ window.scrollTo(0,oracleScrollY)}
 function syncOracleViewport(){const scr=$("oracleScreen"),vv=window.visualViewport;
  const h=vv?vv.height:window.innerHeight,top=vv?vv.offsetTop:0;
+ const kbh=scr.classList.contains("on")?Math.max(0,window.innerHeight-h-top):0;
  document.documentElement.style.setProperty("--vvh",h+"px");
  document.documentElement.style.setProperty("--vvtop",top+"px");
- scr.classList.toggle("kb",scr.classList.contains("on")&&window.innerHeight-h>100)}
+ document.documentElement.style.setProperty("--kbh",kbh+"px");
+ scr.classList.toggle("kb",scr.classList.contains("on")&&kbh>100)}
+$("oracleScreen").addEventListener("touchmove",e=>{
+ if(!e.target.closest(".mono,.chips,textarea"))e.preventDefault()},{passive:false});
 if(window.visualViewport){visualViewport.addEventListener("resize",syncOracleViewport,{passive:true});
  visualViewport.addEventListener("scroll",syncOracleViewport,{passive:true})}
 window.addEventListener("resize",syncOracleViewport,{passive:true});
 window.addEventListener("orientationchange",()=>setTimeout(syncOracleViewport,120));
-function openOracle(){
+function openOracle(){lockOracleScroll();
  $("oracleScreen").classList.add("on");syncOracleViewport();$("priestFig").innerHTML=icon("priest");
  $("priestStat").textContent=`🧎 ${moodIcon(S.priest.mood)}${Math.round(S.priest.mood)} · 🙏${Math.round(S.priest.faith)}`;
  $("oracleChips").innerHTML=CHIPS.map(c=>`<button class="chip" onclick="document.getElementById('oracleInput').value='${c}';oraclePreview()">${c}</button>`).join("");
  $("oracleInput").value="";oraclePreview();setTimeout(()=>{$("oracleInput").focus();syncOracleViewport()},60);
  setTimeout(syncOracleViewport,350)}
-function closeOracle(){const scr=$("oracleScreen");scr.classList.remove("on","kb");
+function closeOracle(){const scr=$("oracleScreen");$("oracleInput").blur();
+ scr.classList.remove("on","kb");
  document.documentElement.style.removeProperty("--vvh");
- document.documentElement.style.removeProperty("--vvtop");render()}
+ document.documentElement.style.removeProperty("--vvtop");
+ document.documentElement.style.removeProperty("--kbh");
+ unlockOracleScroll();render()}
 function oraclePreview(){const t=$("oracleInput").value.trim(),cost=oracleCostToday();
  if(!t){$("mono").textContent=priestSituation();
   $("oracleHint").textContent=cost===0?"🔆0":"🔆5";return}
