@@ -8,7 +8,7 @@
 body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,#0d1620,#162635);color:var(--t);min-height:100dvh}
 button{font-family:inherit;cursor:pointer;color:inherit}
 #app{max-width:560px;margin:0 auto;padding:6px 8px 74px}
-header{position:sticky;top:0;z-index:30;background:rgba(16,28,40,.72);backdrop-filter:blur(10px);padding:5px 6px 6px;border:1px solid rgba(56,80,106,.6);border-radius:0 0 14px 14px}
+header{position:sticky;top:0;z-index:30;background:rgba(16,28,40,.94);padding:5px 6px 6px;border:1px solid rgba(56,80,106,.6);border-radius:0 0 14px 14px}
 .tr{display:flex;justify-content:space-between;align-items:center;gap:8px}h1{font-size:14px;margin:0}h1 small{display:inline;font-size:10px;color:var(--g);margin-left:5px}
 .clock{text-align:right;font-size:10.5px;line-height:1.3}.clock b{color:var(--g);font-size:12px}
 .res{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:5px}
@@ -44,7 +44,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(16,28,40,.72);backdrop-f
 .g1{background:#7cab60}.g2{background:#71a257}.ft{background:#9a7a45}.pt{background:#c9b083}
 .bld{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:4;background:none;border:0;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);padding:0}
 .bld .bi{font-size:clamp(29px,8.6vw,42px);display:block;line-height:1}.bld .bi img{width:46px;height:46px;object-fit:contain}
-.bld small{font-size:11px;font-weight:700;background:rgba(16,28,40,.72);border-radius:999px;padding:2px 7px}
+.bld small{font-size:11px;font-weight:700;background:rgba(16,28,40,.94);border-radius:999px;padding:2px 7px}
 .prog{display:block;width:52px;height:6px;background:rgba(0,0,0,.45);border-radius:99px;margin:4px auto 0;overflow:hidden}.prog i{display:block;height:100%;background:var(--g)}
 .per{position:absolute;transform:translate(-50%,-88%);z-index:6;background:none;border:0;padding:0;text-align:center;transition:left 1s linear,top 1s linear}
 .per .face{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.4);margin:0 auto;overflow:hidden}
@@ -63,7 +63,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(16,28,40,.72);backdrop-f
 .or:disabled{opacity:.5}.or.active{border-color:var(--g);background:rgba(232,196,118,.12)}
 .log{font-size:13px;line-height:1.6;color:var(--m);max-height:210px;overflow:auto}
 .log div{padding:5px 0;border-top:1px solid rgba(56,80,106,.55)}.log div:first-child{border-top:0;color:var(--t)}
-nav{position:fixed;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:40;background:rgba(13,22,32,.72);backdrop-filter:blur(10px);border:1px solid rgba(56,80,106,.6);border-radius:16px;padding:4px 6px}
+nav{position:fixed;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:40;background:rgba(13,22,32,.94);border:1px solid rgba(56,80,106,.6);border-radius:16px;padding:4px 6px}
 nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 nav button{border:1px solid transparent;background:transparent;color:var(--m);border-radius:12px;padding:4px 4px;font-size:11.5px;font-weight:700;min-height:44px}
 nav .ni{display:block;font-size:17px;line-height:1.1}nav button.on{background:var(--p2);color:var(--g);border-color:var(--line)}
@@ -100,7 +100,7 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
 .lp{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #lpCard{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:95;background:rgba(20,34,48,.97);border:1px solid var(--g);border-radius:16px;padding:14px 16px;max-width:88vw;font-size:14px;line-height:1.6;display:none;box-shadow:0 12px 32px rgba(0,0,0,.5)}
 #lpCard.on{display:block}
-#gearBtn{position:fixed;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:45;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(13,22,32,.78);backdrop-filter:blur(8px);font-size:15px;padding:0}
+#gearBtn{position:fixed;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:45;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(13,22,32,.94);font-size:15px;padding:0}
 .panel{position:fixed;right:10px;bottom:calc(106px + env(safe-area-inset-bottom));z-index:46;background:rgba(20,34,48,.97);border:1px solid var(--line);border-radius:16px;padding:12px;display:none;width:210px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
 .panel.on{display:block}.panel button{width:100%;margin:4px 0}
 #godData{position:fixed;inset:0;z-index:85;background:linear-gradient(180deg,#0d1620,#162635);display:none;overflow:auto;padding:14px 14px 90px}
@@ -232,7 +232,7 @@ const MIRACLES={
  grace:{name:"神恩",icon:"miracle_grace",cost:15,cd:1440,desc:m=>`❤️ +${Math.round(25*m)} · 😊 +10`},
  lightning:{name:"閃電",icon:"miracle_lightning",cost:20,cd:1440,desc:m=>`🐺 −${Math.round(45*m)} · 😊 −3`}};
 /* ===== 狀態 ===== */
-const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.round(rnd(a,b)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const $=id=>document.getElementById(id),_hc=new WeakMap(),setHTML=(el,h)=>{if(el&&_hc.get(el)!==h){_hc.set(el,h);el.innerHTML=h}}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.round(rnd(a,b)), pick=a=>a[Math.floor(Math.random()*a.length)];
 let S=null, screen="colony", selLoc="forest", selFocus="auto", selPerson=null, modalQ=[];
 function newState(){return{v:1,time:480,speed:"demo",res:{...CFG.start},faith:CFG.start.faith,pts:CFG.start.pts,
  people:Object.keys(PERS).map((k,i)=>({id:i,per:k,x:3.5+i*.6,y:5.5+(i%2),tx:5,ty:5,act:"idle",label:"休息",mood:75,hp:100,hunger:20,until:0,bubble:"",bubbleUntil:0,explore:0,team:null,build:null})),
@@ -283,25 +283,25 @@ function renderHead(){const day=Math.floor(S.time/1440)+1,h=Math.floor(S.time%14
  $("speedBtn").textContent=S.speed==="demo"?"🐢 正式節奏":"⏩ 試玩加速";
  $("hVal").textContent=happiness();$("hName").textContent=happyName();$("hMul").textContent="×"+strength();
  const q=QUESTS[S.questStep],qi=["📜","🧭","🏗️","😊70","🐺"][S.questStep]||"✓",di=["🍞40","🧭","😊70","📜","❤️70","🪵🪨50"][S.daily.idx];
- $("questBar").innerHTML=`${icon("ui_quest")} <b>引導任務</b> ${qi} ${Math.min(S.questStep+1,5)}/5 <span style="color:var(--m)">· ${icon("ui_daily")} <b>每日任務</b> ${di}${S.daily.done?" ✓":" 0/1"}</span>`}
+ setHTML($("questBar"),`${icon("ui_quest")} <b>引導任務</b> ${qi} ${Math.min(S.questStep+1,5)}/5 <span style="color:var(--m)">· ${icon("ui_daily")} <b>每日任務</b> ${di}${S.daily.done?" ✓":" 0/1"}</span>`)}
 function renderWorld(){
- $("worldLocs").innerHTML=`<button class="loc lc" onclick="go('colony')"><span class="ic">${icon("map_colony")}</span><b>殖民地</b><small>👥${S.people.filter(p=>!p.team).length} · 😊${happiness()}</small></button>`+
-  Object.entries(LOCS).map(([k,l])=>`<button class="loc ${l.cls}" onclick="selectLocation('${k}')"><span class="ic">${icon("map_"+k)}</span><b>${l.name}</b><small>${l.label}</small></button>`).join("");
+ setHTML($("worldLocs"),`<button class="loc lc" onclick="go('colony')"><span class="ic">${icon("map_colony")}</span><b>殖民地</b><small>👥${S.people.filter(p=>!p.team).length} · 😊${happiness()}</small></button>`+
+  Object.entries(LOCS).map(([k,l])=>`<button class="loc ${l.cls}" onclick="selectLocation('${k}')"><span class="ic">${icon("map_"+k)}</span><b>${l.name}</b><small>${l.label}</small></button>`).join(""));
  const th=S.threat;
- $("threatPin").innerHTML=th.state==="warn"?`<div class="threatPin">${icon("threat_beast")}⚠️<br>⏳${Math.max(0,Math.ceil((th.warnAt+360-S.time)/60))}h</div>`
-  :th.state==="battle"?`<div class="threatPin">${icon("threat_beast")}⚔️<br>❤️${Math.ceil(th.hp)}/${th.max}</div>`:"";
+ setHTML($("threatPin"),th.state==="warn"?`<div class="threatPin">${icon("threat_beast")}⚠️<br>⏳${Math.max(0,Math.ceil((th.warnAt+360-S.time)/60))}h</div>`
+  :th.state==="battle"?`<div class="threatPin">${icon("threat_beast")}⚔️<br>❤️${Math.ceil(th.hp)}/${th.max}</div>`:"");
  const avail=S.people.filter(p=>!p.team&&!p.build),foodNeed=CFG.exploreFood;
  const focusName={auto:"🧭",food:"🍞",wood:"🪵",stone:"🪨",med:"💊"};
- $("dispatch").innerHTML=`<h3>${icon("map_"+selLoc)} ${LOCS[selLoc].name} 🧭</h3>
+ setHTML($("dispatch"),`<h3>${icon("map_"+selLoc)} ${LOCS[selLoc].name} 🧭</h3>
   <div class="mut">👥${avail.length} · 🍞−${foodNeed}${avail.length<2?" · ⚠️👥":S.res.food<foodNeed?" · ⚠️🍞":""}</div>
   <div class="chips">${Object.entries(focusName).map(([k,v])=>`<button class="chip ${selFocus===k?"on":""}" onclick="selFocus='${k}';render()">${v}</button>`).join("")}</div>
-  <button class="pri" ${avail.length<2||S.res.food<foodNeed?"disabled":""} onclick="dispatch()">🧭 ▶️</button>`;
- $("teams").innerHTML=S.teams.length?S.teams.map((t,i)=>`<div class="team"><span>${icon("map_"+t.loc)} ${t.members.map(id=>icon("p_"+S.people[id].per)+PERS[S.people[id].per].person).join(" ")}<br><span class="mut">⏳${Math.max(0,Math.ceil((t.returnAt-S.time)/60))}h ↩️🏘️</span></span><button class="ghost icobtn" onclick="recall(${i})" title="召回">↩️</button></div>`).join("")
-  :`<div class="mut">🧭 —</div>`;
+  <button class="pri" ${avail.length<2||S.res.food<foodNeed?"disabled":""} onclick="dispatch()">🧭 ▶️</button>`);
+ setHTML($("teams"),S.teams.length?S.teams.map((t,i)=>`<div class="team"><span>${icon("map_"+t.loc)} ${t.members.map(id=>icon("p_"+S.people[id].per)+PERS[S.people[id].per].person).join(" ")}<br><span class="mut">⏳${Math.max(0,Math.ceil((t.returnAt-S.time)/60))}h ↩️🏘️</span></span><button class="ghost icobtn" onclick="recall(${i})" title="召回">↩️</button></div>`).join("")
+  :`<div class="mut">🧭 —</div>`);
  const m=strength();
  $("miracleNote").textContent=`😊${happiness()} ⚡×${m}`+(S.threat.state==="battle"?` · 🐺❤️${Math.ceil(S.threat.hp)}/${S.threat.max}`:"");
- $("miracles").innerHTML=Object.entries(MIRACLES).map(([k,mi])=>{const cdLeft=Math.max(0,S.cd[k]-S.time);
-  return`<button class="or" ${S.pts<mi.cost||cdLeft>0?"disabled":""} onclick="castMiracle('${k}')"><span class="oi">${icon(mi.icon)}</span><b>${mi.name} · 🔆${mi.cost}</b><span>${mi.desc(m)}<br>${cdLeft>0?`⏳${Math.ceil(cdLeft/60)}h`:"▶️"}</span></button>`}).join("")}
+ setHTML($("miracles"),Object.entries(MIRACLES).map(([k,mi])=>{const cdLeft=Math.max(0,S.cd[k]-S.time);
+  return`<button class="or" ${S.pts<mi.cost||cdLeft>0?"disabled":""} onclick="castMiracle('${k}')"><span class="oi">${icon(mi.icon)}</span><b>${mi.name} · 🔆${mi.cost}</b><span>${mi.desc(m)}<br>${cdLeft>0?`⏳${Math.ceil(cdLeft/60)}h`:"▶️"}</span></button>`}).join(""))}
 function selectLocation(k){selLoc=k;render()}
 const TILES=[];for(let y=0;y<10;y++)for(let x=0;x<10;x++){let c=(x+y)%2?"g1":"g2",e="";
  if(y>=2&&y<=3&&x>=7)c="ft",e="🌱";if(x===5||y===5)c="pt";if(x===0&&y<3)e="🌲";if(x===9&&y>7)e="🪨";if(x===0&&y>7)e="🌿";
@@ -311,43 +311,45 @@ function buildingList(){const list=[{id:"church",name:"教堂",icon:"b_church",x
  for(const[id,b]of Object.entries(BUILDS)){if(id==="campUp"||id==="farmUp")continue;
   list.push({id,name:b.name,icon:b.icon,x:b.x,y:b.y,built:S.built[id],building:S.construction&&S.construction.id===id})}
  return list}
-function renderColony(){$("grid").innerHTML=TILES.join("");
- $("blds").innerHTML=buildingList().filter(b=>b.built||b.building).map(b=>{
+function renderColony(){setHTML($("grid"),TILES.join(""));
+ setHTML($("blds"),buildingList().filter(b=>b.built||b.building).map(b=>{
   const prog=b.building?`<span class="prog"><i style="width:${Math.round(S.construction.progress/S.construction.total*100)}%"></i></span>`:"";
-  return`<button class="bld" style="left:${b.x*10}%;top:${b.y*10}%" onclick="${b.click||""}"><span class="bi">${icon(b.building?"b_construction":b.icon)}</span><small>${b.building?"🚧":b.name}</small>${prog}</button>`}).join("");
- const now=Date.now();
- $("people").innerHTML=S.people.filter(p=>!p.team).map(p=>`<button class="per" style="left:${p.x*10}%;top:${p.y*10}%" onclick="selPerson=${p.id};render()">
+  return`<button class="bld" style="left:${b.x*10}%;top:${b.y*10}%" onclick="${b.click||""}"><span class="bi">${icon(b.building?"b_construction":b.icon)}</span><small>${b.building?"🚧":b.name}</small>${prog}</button>`}).join(""));
+ const now=Date.now(),vis=S.people.filter(p=>!p.team),pel=$("people");
+ const sig=vis.map(p=>p.id+":"+(p.bubble&&now<p.bubbleUntil?p.bubble:"")+":"+(p.hp<50||p.hunger>70?"!":moodIcon(p.mood))+":"+actIcon(p)).join("|");
+ if(pel.dataset.sig!==sig){pel.dataset.sig=sig;pel.innerHTML=vis.map(p=>`<button class="per" data-pid="${p.id}" style="left:${p.x*10}%;top:${p.y*10}%" onclick="selPerson=${p.id};render()">
   ${p.bubble&&now<p.bubbleUntil?`<span class="bub">${p.bubble}</span>`:""}
-  <span class="face" style="background:${PERS[p.per].color}">${icon("p_"+p.per)}<span class="badge">${p.hp<50||p.hunger>70?"⚠️":moodIcon(p.mood)}</span></span><small>${actIcon(p)} ${PERS[p.per].person}</small></button>`).join("");
+  <span class="face" style="background:${PERS[p.per].color}">${icon("p_"+p.per)}<span class="badge">${p.hp<50||p.hunger>70?"⚠️":moodIcon(p.mood)}</span></span><small>${actIcon(p)} ${PERS[p.per].person}</small></button>`).join("")}
+ else vis.forEach(p=>{const n=pel.querySelector(`[data-pid="${p.id}"]`);if(n){n.style.left=p.x*10+"%";n.style.top=p.y*10+"%"}});
  const h=S.time%1440/60;$("night").style.opacity=(h>=19||h<5)?.9:(h>=17||h<7)?.35:0;
  const p=S.people[selPerson]||S.people[0];
  if(p){const bar=(l,v,c)=>`<div class="bar"><label><span>${l}</span><span>${Math.round(v)}</span></label><div class="track"><div class="fill" style="width:${clamp(v,0,100)}%;background:${c}"></div></div></div>`;
-  $("detail").innerHTML=`<h3>${icon("p_"+p.per)} ${PERS[p.per].person} ${actIcon(p)}</h3>
+  setHTML($("detail"),`<h3>${icon("p_"+p.per)} ${PERS[p.per].person} ${actIcon(p)}</h3>
   <div class="bars">${bar(moodIcon(p.mood),p.mood,"#e8c476")}${bar("❤️",p.hp,"#7fc97f")}${bar("🍞",p.hunger,"#e07a6a")}</div>
-  <div class="chips">${S.people.map(x=>`<button class="chip ${x.id===p.id?"on":""}" onclick="selPerson=${x.id};render()">${icon("p_"+x.per)}${moodIcon(x.mood)} ${PERS[x.per].person}</button>`).join("")}</div>`}
- $("log").innerHTML=S.log.slice(0,12).map(t=>`<div>${t}</div>`).join("")||`<div>—</div>`}
+  <div class="chips">${S.people.map(x=>`<button class="chip ${x.id===p.id?"on":""}" onclick="selPerson=${x.id};render()">${icon("p_"+x.per)}${moodIcon(x.mood)} ${PERS[x.per].person}</button>`).join("")}</div>`)}
+ setHTML($("log"),S.log.slice(0,12).map(t=>`<div>${t}</div>`).join("")||`<div>—</div>`)}
 function costText(c){return Object.entries(c).map(([k,v])=>({food:"食物",wood:"木材",stone:"石材",med:"藥品"}[k])+v).join("、")}
 function canAfford(c){return Object.entries(c).every(([k,v])=>S.res[k]>=v)}
 function oracleCostToday(){return S.oracleFreeDay===Math.floor(S.time/1440)+1?5:0}
 function statusSym(x){const d=[];if(x.hunger>70)d.push("🍞⚠️");if(x.hp<50)d.push("❤️⚠️");if(x.mood<40)d.push("😟");return d.join(" ")}
 function renderChurch(){
- $("flagBox").innerHTML=icon("flag");
+ setHTML($("flagBox"),icon("flag"));
  const inCity=S.people.filter(x=>!x.team).length,avgM=Math.round(S.people.reduce((a,x)=>a+x.mood,0)/S.people.length);
  const hungry=S.people.filter(x=>x.hunger>70).length,hurt=S.people.filter(x=>x.hp<50).length,low=S.people.filter(x=>x.mood<40).length;
  const many=S.people.length>12;
- $("popOverview").innerHTML=`<div class="mut">👥<b style="color:var(--t)">${S.people.length}</b> 🏘️${inCity} 🧭${S.people.length-inCity} · ${moodIcon(avgM)}${avgM} · 🛏️${beds()}
+ setHTML($("popOverview"),`<div class="mut">👥<b style="color:var(--t)">${S.people.length}</b> 🏘️${inCity} 🧭${S.people.length-inCity} · ${moodIcon(avgM)}${avgM} · 🛏️${beds()}
   ${hungry?`· <span class="warn">🍞⚠️${hungry}</span>`:""}${hurt?`· <span class="warn">❤️⚠️${hurt}</span>`:""}${low?`· <span class="warn">😟${low}</span>`:""}</div>
   <div class="popgrid popscroll">${S.people.map(x=>many
    ?`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"👑":""}</div><b>${icon("p_"+x.per)} ${PERS[x.per].person}</b>${statusSym(x)?`<div>${statusSym(x)}</div>`:""}</button>`
-   :`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"👑":""}</div><span class="buff">${x.mood>=70?"✨":""}</span><span class="debuff">${statusSym(x)}</span><b>${icon("p_"+x.per)} ${PERS[x.per].person}</b><div class="prof">${x.prof||actIcon(x)}</div></button>`).join("")}</div>`;
+   :`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"👑":""}</div><span class="buff">${x.mood>=70?"✨":""}</span><span class="debuff">${statusSym(x)}</span><b>${icon("p_"+x.per)} ${PERS[x.per].person}</b><div class="prof">${x.prof||actIcon(x)}</div></button>`).join("")}</div>`);
  const projCount=(S.construction?1:0)+1;
  $("projCount").textContent=projCount;$("expCount").textContent=S.teams.length;
- $("doctrineBox").innerHTML=S.doctrine
+ setHTML($("doctrineBox"),S.doctrine
   ?`<div class="stone"><div class="carved">「${S.doctrine}」</div><div class="mut" style="margin-top:6px">🔒</div></div>`
   :`<div class="stone"><div class="mut">🪨 — 🔒</div>
     <div class="row" style="margin-top:10px"><input id="doctrineInput" maxlength="30" placeholder="✍️…" style="flex:2;border:1px solid var(--line);border-radius:11px;background:rgba(16,28,40,.85);color:var(--t);padding:10px;font-size:15px">
-    <button class="ghost" style="flex:1" onclick="inscribeDoctrine()">🪨✍️</button></div></div>`;
- $("oracleNow").innerHTML=S.oracle?`▶️「<b style="color:var(--g)">${S.oracle.text}</b>」📅${Math.floor(S.oracle.deadline/1440)+1} · 🔆+3 🙏+3 😊+4`:"📜 —";
+    <button class="ghost" style="flex:1" onclick="inscribeDoctrine()">🪨✍️</button></div></div>`);
+ setHTML($("oracleNow"),S.oracle?`▶️「<b style="color:var(--g)">${S.oracle.text}</b>」📅${Math.floor(S.oracle.deadline/1440)+1} · 🔆+3 🙏+3 😊+4`:"📜 —");
  $("oracleBtn").disabled=!!S.oracle;$("oracleBtn").textContent=S.oracle?"📜 ▶️":"📜 頒布神諭";
  $("oracleCost").textContent=oracleCostToday()===0?"🔆0 · ❓🔆0":"🔆5 · ❓🔆0"}
 let projOpen=null;
@@ -383,9 +385,11 @@ function lpDetail(kind){if(kind==="quest"){const q=QUESTS[S.questStep];
   rPts:["🔆 神明點數",Math.floor(S.pts),"施放奇蹟與頒布神諭"],rPop:["👥 人口",S.people.length,"🏘️ 城內 "+S.people.filter(x=>!x.team).length+" · 🧭 探索 "+S.teams.reduce((a,t)=>a+t.members.length,0)+" · 🛏️ 床位 "+beds()]};
  const r=resMap[kind.slice(4)];return r?`<b>${r[0]}</b> ${r[1]}<br>${r[2]}`:""}
 let lpTimer=null,lpFired=false;
-document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-lp]");if(!el)return;lpFired=false;
- lpTimer=setTimeout(()=>{lpFired=true;const c=$("lpCard");c.innerHTML=lpDetail(el.dataset.lp);c.classList.add("on")},1500)});
-["pointerup","pointercancel","pointermove"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer)));
+let lpX=0,lpY=0;
+document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-lp]");if(!el)return;lpFired=false;lpX=e.clientX;lpY=e.clientY;
+ clearTimeout(lpTimer);lpTimer=setTimeout(()=>{lpFired=true;const c=$("lpCard");c.innerHTML=lpDetail(el.dataset.lp);c.classList.add("on")},1500)},{passive:true});
+["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
+document.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-lpX)+Math.abs(e.clientY-lpY)>14)clearTimeout(lpTimer)},{passive:true});
 document.addEventListener("click",e=>{if(lpFired){e.preventDefault();e.stopPropagation();lpFired=false}},true);
 function inscribeDoctrine(){if(S.doctrine)return;const v=$("doctrineInput").value.trim();if(!v){toast("教義不可空白");return}
  if(!confirm(`刻下教義「${v}」？定了不可改。`))return;
@@ -615,12 +619,12 @@ function tick(){const dt=S.speed==="demo"?CFG.demoMinPerSec:CFG.normalMinPerSec;
  const period=Math.floor(S.time/360),day=Math.floor(S.time/1440);
  if(day>S.lastDay){S.lastDay=day;dailySettle(false)}
  else if(period>S.lastPeriod){S.lastPeriod=period;if(Math.random()<.25)autoEvent()}
- markDaily();checkQuests();save();render()}
+ markDaily();checkQuests();if(++tickN%10===0)save();render()}
 function toggleSpeed(){S.speed=S.speed==="demo"?"normal":"demo";toast(S.speed==="demo"?"試玩加速開啟":"正式節奏：1 日 = 2 小時現實");save();render()}
 function exportSave(){const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="colonial-god-sim-save.json";a.click();URL.revokeObjectURL(a.href)}
 function importSave(input){const f=input.files[0];if(!f)return;f.text().then(t=>{try{const s=JSON.parse(t);
  if(s&&s.v===1){S=s;save();render();toast("存檔已匯入")}else toast("存檔格式不正確")}catch(e){toast("匯入失敗")}})}
 function resetGame(){if(confirm("確定重新開始？現有進度會清除。")){localStorage.removeItem("cgs_v1");S=newState();selPerson=null;modalQ=[];save();go("colony");toast("新的國度開始了")}}
-load();go("colony");setInterval(tick,1000);
+let tickN=0;load();go("colony");setInterval(tick,1000);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});addEventListener("beforeunload",save);
 </script></body></html>
