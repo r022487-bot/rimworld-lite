@@ -97,6 +97,20 @@ nav .ni{display:block;font-size:17px;line-height:1.1}nav button.on{background:va
 .per .face{position:relative}
 details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card summary::-webkit-details-marker{display:none}
 .icobtn{font-size:17px!important}
+.lp{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#lpCard{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:95;background:rgba(20,34,48,.97);border:1px solid var(--g);border-radius:16px;padding:14px 16px;max-width:88vw;font-size:14px;line-height:1.6;display:none;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+#lpCard.on{display:block}
+#gearBtn{position:fixed;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:45;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(13,22,32,.78);backdrop-filter:blur(8px);font-size:15px;padding:0}
+.panel{position:fixed;right:10px;bottom:calc(106px + env(safe-area-inset-bottom));z-index:46;background:rgba(20,34,48,.97);border:1px solid var(--line);border-radius:16px;padding:12px;display:none;width:210px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.panel.on{display:block}.panel button{width:100%;margin:4px 0}
+#godData{position:fixed;inset:0;z-index:85;background:linear-gradient(180deg,#0d1620,#162635);display:none;overflow:auto;padding:14px 14px 90px}
+#godData.on{display:block}#godData .in{max-width:560px;margin:0 auto}
+.projline{display:flex;gap:8px}.projline button{flex:1;border:1px solid var(--line);background:var(--p2);border-radius:12px;padding:10px;font-size:19px;font-weight:700}
+.popscroll{max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.popcard{text-align:center;position:relative}.popcard .heroMark{font-size:13px;line-height:1;min-height:15px;color:var(--g)}
+.popcard .prof{font-size:15px}.popcard .buff{position:absolute;left:5px;top:22px;font-size:12px}.popcard .debuff{position:absolute;right:5px;top:22px;font-size:12px}
+.doctrineRow{display:flex;gap:10px;align-items:center}.doctrineRow .stone{flex:1}
+#flagBox{position:static;flex:none}
 @media(max-width:400px){.res{grid-template-columns:repeat(7,1fr)}.popgrid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <div id="app">
@@ -104,15 +118,15 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
  <div class="tr"><h1 title="殖民神明模擬">⛪🏘️</h1>
  <div class="clock"><b id="ckDay">第 1 日 · 早上</b><br><span id="ckTime">08:00</span> · <span id="ckSpeed">試玩加速</span></div></div>
  <div class="res">
-  <div>🍞<b id="rFood">32</b></div><div>🪵<b id="rWood">28</b></div><div>🪨<b id="rStone">22</b></div>
-  <div>💊<b id="rMed">4</b></div><div>🙏<b id="rFaith">10</b></div><div>🔆<b id="rPts">20</b></div><div>👥<b id="rPop">6</b></div>
+  <div class="lp" data-lp="res:rFood">🍞<b id="rFood">32</b></div><div class="lp" data-lp="res:rWood">🪵<b id="rWood">28</b></div><div class="lp" data-lp="res:rStone">🪨<b id="rStone">22</b></div>
+  <div class="lp" data-lp="res:rMed">💊<b id="rMed">4</b></div><div class="lp" data-lp="res:rFaith">🙏<b id="rFaith">10</b></div><div class="lp" data-lp="res:rPts">🔆<b id="rPts">20</b></div><div class="lp" data-lp="res:rPop">👥<b id="rPop">6</b></div>
  </div>
  <div class="happy"><span>😊 <b id="hVal">75</b> <span id="hName"></span></span><span>⚡ <b id="hMul">×1.25</b></span></div>
- <div class="quest" id="questBar"></div>
+ <div class="quest lp" id="questBar" data-lp="quest"></div>
 </header>
 
 <section class="screen" id="s-world">
- <div class="sh"><h2>🗺️</h2></div>
+ <div class="sh"><h2>🗺️</h2><button class="ghost icobtn" onclick="openGodData()" title="神之數據">📊</button></div>
  <div class="world" id="worldMap"><div class="sea"></div>
   <div class="decor" style="top:44px;right:6px;font-size:88px">🏔️</div>
   <div class="decor" style="top:138px;left:2px;font-size:58px;line-height:.95">🌲🌳<br>🌳🌲</div>
@@ -120,6 +134,7 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
  </div>
  <div class="card" id="dispatch" style="margin-top:12px"></div>
  <div class="card"><h3>🧭</h3><div id="teams"></div></div>
+ <div class="card"><h3>⚡</h3><div class="mut" style="margin-bottom:10px" id="miracleNote"></div><div class="og" id="miracles"></div></div>
 </section>
 
 <section class="screen" id="s-colony">
@@ -130,19 +145,14 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
 </section>
 
 <section class="screen" id="s-church">
- <div class="hero"><div id="flagBox"></div><div class="big" id="churchIcon">⛪</div><h2>⛪</h2>
- <div class="mut" id="priestLine"></div></div>
- <div class="card"><h3>👥</h3><div id="popOverview"></div></div>
- <div class="card"><h3>🏗️</h3><div id="projects"></div></div>
- <div class="card"><h3>🪨 教義石壁</h3><div id="doctrineBox"></div></div>
- <div class="card"><h3>📜</h3><div id="oracleNow" class="mut" style="margin-bottom:10px"></div>
-  <button class="pri" id="oracleBtn" onclick="openOracle()">頒布神諭</button>
+ <div class="card"><button class="pri" id="oracleBtn" onclick="openOracle()">頒布神諭</button>
   <div class="mut" style="margin-top:7px" id="oracleCost"></div></div>
- <div class="card"><h3>⚡</h3><div class="mut" style="margin-bottom:10px" id="miracleNote"></div><div class="og" id="miracles"></div></div>
- <div class="card"><h3>⚙️</h3>
-  <div class="row"><button class="ghost" id="speedBtn" onclick="toggleSpeed()"></button><button class="ghost" onclick="exportSave()" title="匯出存檔">⬇️💾</button></div>
-  <div class="row" style="margin-top:8px"><button class="ghost" onclick="document.getElementById('imp').click()" title="匯入存檔">⬆️💾</button><button class="ghost" onclick="resetGame()" title="重新開始">🔄</button></div>
-  <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importSave(this)"></div>
+ <div class="card"><h3>🪨 教義石壁</h3><div class="doctrineRow"><div id="doctrineBox" style="flex:1"></div><div id="flagBox"></div></div></div>
+ <div class="card" style="padding:10px 14px"><div id="oracleNow" class="mut"></div></div>
+ <div class="card" style="padding:10px 14px"><div class="projline">
+  <button onclick="toggleProj('proj')">🏗️ <span id="projCount">0</span></button>
+  <button onclick="toggleProj('exp')">🧭 <span id="expCount">0</span></button></div></div>
+ <div class="card"><h3>👥</h3><div id="popOverview"></div></div>
 </section>
 </div>
 <div id="oracleScreen">
@@ -154,6 +164,20 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
  <div class="mut" id="oracleHint" style="margin:7px 2px"></div>
  <button class="pri" onclick="issueTextOracle()">📜 頒布神諭</button>
 </div>
+<button id="gearBtn" onclick="toggleSettings()" title="設定">⚙️</button>
+<div class="panel" id="settingsPanel">
+ <button class="ghost" id="speedBtn" onclick="toggleSpeed()"></button>
+ <button class="ghost" onclick="exportSave()">⬇️💾 匯出備份</button>
+ <button class="ghost" onclick="document.getElementById('imp').click()">⬆️💾 匯入備份</button>
+ <button class="ghost" onclick="resetGame()">🔄 重開</button>
+ <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importSave(this)">
+</div>
+<div class="panel" id="projPanel" style="left:10px;right:10px;width:auto;bottom:calc(120px + env(safe-area-inset-bottom))"></div>
+<div id="lpCard" onclick="this.classList.remove('on')"></div>
+<div id="godData"><div class="in">
+ <div class="tr"><b style="font-size:20px">📊 神之數據</b><button class="ghost icobtn" onclick="closeGodData()">↩️</button></div>
+ <div id="godDataBody" style="margin-top:12px"></div>
+</div></div>
 <nav><div class="in">
 <button id="n-world" onclick="go('world')"><span class="ni">🗺️</span></button>
 <button id="n-colony" onclick="go('colony')"><span class="ni">🏘️</span></button>
@@ -256,10 +280,10 @@ function renderHead(){const day=Math.floor(S.time/1440)+1,h=Math.floor(S.time%14
  $("ckSpeed").textContent=S.speed==="demo"?"⏩":"🐢";
  $("rFood").textContent=Math.floor(S.res.food);$("rWood").textContent=Math.floor(S.res.wood);$("rStone").textContent=Math.floor(S.res.stone);
  $("rMed").textContent=Math.floor(S.res.med);$("rFaith").textContent=Math.round(S.faith);$("rPts").textContent=Math.floor(S.pts);$("rPop").textContent=S.people.length;
+ $("speedBtn").textContent=S.speed==="demo"?"🐢 正式節奏":"⏩ 試玩加速";
  $("hVal").textContent=happiness();$("hName").textContent=happyName();$("hMul").textContent="×"+strength();
- const q=QUESTS[S.questStep];
- $("questBar").innerHTML=q?`${icon("ui_quest")} <b>${S.questStep+1}/5</b> ${q.text} <span style="color:var(--m)">· ${icon("ui_daily")} ${DAILY[S.daily.idx]}${S.daily.done?" ✓":""}</span>`
-  :`${icon("ui_quest")} ✓ <span style="color:var(--m)">· ${icon("ui_daily")} ${DAILY[S.daily.idx]}${S.daily.done?" ✓":""}</span>`}
+ const q=QUESTS[S.questStep],qi=["📜","🧭","🏗️","😊70","🐺"][S.questStep]||"✓",di=["🍞40","🧭","😊70","📜","❤️70","🪵🪨50"][S.daily.idx];
+ $("questBar").innerHTML=`${icon("ui_quest")} <b>引導任務</b> ${qi} ${Math.min(S.questStep+1,5)}/5 <span style="color:var(--m)">· ${icon("ui_daily")} <b>每日任務</b> ${di}${S.daily.done?" ✓":" 0/1"}</span>`}
 function renderWorld(){
  $("worldLocs").innerHTML=`<button class="loc lc" onclick="go('colony')"><span class="ic">${icon("map_colony")}</span><b>殖民地</b><small>👥${S.people.filter(p=>!p.team).length} · 😊${happiness()}</small></button>`+
   Object.entries(LOCS).map(([k,l])=>`<button class="loc ${l.cls}" onclick="selectLocation('${k}')"><span class="ic">${icon("map_"+k)}</span><b>${l.name}</b><small>${l.label}</small></button>`).join("");
@@ -273,7 +297,11 @@ function renderWorld(){
   <div class="chips">${Object.entries(focusName).map(([k,v])=>`<button class="chip ${selFocus===k?"on":""}" onclick="selFocus='${k}';render()">${v}</button>`).join("")}</div>
   <button class="pri" ${avail.length<2||S.res.food<foodNeed?"disabled":""} onclick="dispatch()">🧭 ▶️</button>`;
  $("teams").innerHTML=S.teams.length?S.teams.map((t,i)=>`<div class="team"><span>${icon("map_"+t.loc)} ${t.members.map(id=>icon("p_"+S.people[id].per)+PERS[S.people[id].per].person).join(" ")}<br><span class="mut">⏳${Math.max(0,Math.ceil((t.returnAt-S.time)/60))}h ↩️🏘️</span></span><button class="ghost icobtn" onclick="recall(${i})" title="召回">↩️</button></div>`).join("")
-  :`<div class="mut">🧭 —</div>`}
+  :`<div class="mut">🧭 —</div>`;
+ const m=strength();
+ $("miracleNote").textContent=`😊${happiness()} ⚡×${m}`+(S.threat.state==="battle"?` · 🐺❤️${Math.ceil(S.threat.hp)}/${S.threat.max}`:"");
+ $("miracles").innerHTML=Object.entries(MIRACLES).map(([k,mi])=>{const cdLeft=Math.max(0,S.cd[k]-S.time);
+  return`<button class="or" ${S.pts<mi.cost||cdLeft>0?"disabled":""} onclick="castMiracle('${k}')"><span class="oi">${icon(mi.icon)}</span><b>${mi.name} · 🔆${mi.cost}</b><span>${mi.desc(m)}<br>${cdLeft>0?`⏳${Math.ceil(cdLeft/60)}h`:"▶️"}</span></button>`}).join("")}
 function selectLocation(k){selLoc=k;render()}
 const TILES=[];for(let y=0;y<10;y++)for(let x=0;x<10;x++){let c=(x+y)%2?"g1":"g2",e="";
  if(y>=2&&y<=3&&x>=7)c="ft",e="🌱";if(x===5||y===5)c="pt";if(x===0&&y<3)e="🌲";if(x===9&&y>7)e="🪨";if(x===0&&y>7)e="🌿";
@@ -301,19 +329,19 @@ function renderColony(){$("grid").innerHTML=TILES.join("");
 function costText(c){return Object.entries(c).map(([k,v])=>({food:"食物",wood:"木材",stone:"石材",med:"藥品"}[k])+v).join("、")}
 function canAfford(c){return Object.entries(c).every(([k,v])=>S.res[k]>=v)}
 function oracleCostToday(){return S.oracleFreeDay===Math.floor(S.time/1440)+1?5:0}
-function renderChurch(){$("churchIcon").innerHTML=icon("b_church");
+function statusSym(x){const d=[];if(x.hunger>70)d.push("🍞⚠️");if(x.hp<50)d.push("❤️⚠️");if(x.mood<40)d.push("😟");return d.join(" ")}
+function renderChurch(){
  $("flagBox").innerHTML=icon("flag");
- $("priestLine").innerHTML=`🧎 ${moodIcon(S.priest.mood)}${Math.round(S.priest.mood)} · 🙏${Math.round(S.priest.faith)}`;
  const inCity=S.people.filter(x=>!x.team).length,avgM=Math.round(S.people.reduce((a,x)=>a+x.mood,0)/S.people.length);
  const hungry=S.people.filter(x=>x.hunger>70).length,hurt=S.people.filter(x=>x.hp<50).length,low=S.people.filter(x=>x.mood<40).length;
+ const many=S.people.length>12;
  $("popOverview").innerHTML=`<div class="mut">👥<b style="color:var(--t)">${S.people.length}</b> 🏘️${inCity} 🧭${S.people.length-inCity} · ${moodIcon(avgM)}${avgM} · 🛏️${beds()}
   ${hungry?`· <span class="warn">🍞⚠️${hungry}</span>`:""}${hurt?`· <span class="warn">❤️⚠️${hurt}</span>`:""}${low?`· <span class="warn">😟${low}</span>`:""}</div>
-  <div class="popgrid">${S.people.map(x=>`<button class="popcard" onclick="selPerson=${x.id};go('colony')"><b>${icon("p_"+x.per)} ${PERS[x.per].person}</b>${statLine(x)}</button>`).join("")}</div>`;
- const proj=[];
- if(S.construction){const c=S.construction;proj.push(`🚧 ${BUILDS[c.id].name} ${Math.round(c.progress/c.total*100)}% ${c.workers.map(i=>icon("p_"+S.people[i].per)).join("")}<span class="prog" style="width:100%"><i style="width:${Math.round(c.progress/c.total*100)}%"></i></span>`)}
- S.teams.forEach(t=>proj.push(`🧭 ${LOCS[t.loc].name} ${t.members.map(i=>icon("p_"+S.people[i].per)).join("")} ⏳${Math.max(0,Math.ceil((t.returnAt-S.time)/60))}h`));
- proj.push(`🌾${S.built.farmUp?" Lv2":""} 🍞+${S.built.farmUp?CFG.farmYield2:CFG.farmYield}/📅 · ✅ ${Object.entries(S.built).filter(([,v])=>v).map(([k])=>BUILDS[k].name).join(" ")||"—"}`);
- $("projects").innerHTML=proj.map(t=>`<div class="mut" style="padding:4px 0;border-top:1px solid rgba(56,80,106,.5)">${t}</div>`).join("");
+  <div class="popgrid popscroll">${S.people.map(x=>many
+   ?`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"👑":""}</div><b>${icon("p_"+x.per)} ${PERS[x.per].person}</b>${statusSym(x)?`<div>${statusSym(x)}</div>`:""}</button>`
+   :`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"👑":""}</div><span class="buff">${x.mood>=70?"✨":""}</span><span class="debuff">${statusSym(x)}</span><b>${icon("p_"+x.per)} ${PERS[x.per].person}</b><div class="prof">${x.prof||actIcon(x)}</div></button>`).join("")}</div>`;
+ const projCount=(S.construction?1:0)+1;
+ $("projCount").textContent=projCount;$("expCount").textContent=S.teams.length;
  $("doctrineBox").innerHTML=S.doctrine
   ?`<div class="stone"><div class="carved">「${S.doctrine}」</div><div class="mut" style="margin-top:6px">🔒</div></div>`
   :`<div class="stone"><div class="mut">🪨 — 🔒</div>
@@ -321,12 +349,44 @@ function renderChurch(){$("churchIcon").innerHTML=icon("b_church");
     <button class="ghost" style="flex:1" onclick="inscribeDoctrine()">🪨✍️</button></div></div>`;
  $("oracleNow").innerHTML=S.oracle?`▶️「<b style="color:var(--g)">${S.oracle.text}</b>」📅${Math.floor(S.oracle.deadline/1440)+1} · 🔆+3 🙏+3 😊+4`:"📜 —";
  $("oracleBtn").disabled=!!S.oracle;$("oracleBtn").textContent=S.oracle?"📜 ▶️":"📜 頒布神諭";
- $("oracleCost").textContent=oracleCostToday()===0?"🔆0 · ❓🔆0":"🔆5 · ❓🔆0";
- const m=strength();
- $("miracleNote").textContent=`😊${happiness()} ⚡×${m}`+(S.threat.state==="battle"?` · 🐺❤️${Math.ceil(S.threat.hp)}/${S.threat.max}`:"");
- $("miracles").innerHTML=Object.entries(MIRACLES).map(([k,mi])=>{const cdLeft=Math.max(0,S.cd[k]-S.time);
-  return`<button class="or" ${S.pts<mi.cost||cdLeft>0?"disabled":""} onclick="castMiracle('${k}')"><span class="oi">${icon(mi.icon)}</span><b>${mi.name} · 🔆${mi.cost}</b><span>${mi.desc(m)}<br>${cdLeft>0?`⏳${Math.ceil(cdLeft/60)}h`:"▶️"}</span></button>`}).join("");
- $("speedBtn").textContent=S.speed==="demo"?"🐢":"⏩"}
+ $("oracleCost").textContent=oracleCostToday()===0?"🔆0 · ❓🔆0":"🔆5 · ❓🔆0"}
+let projOpen=null;
+function toggleProj(kind){const panel=$("projPanel");
+ if(projOpen===kind){projOpen=null;panel.classList.remove("on");return}
+ projOpen=kind;let rows=[];
+ if(kind==="proj"){if(S.construction){const c=S.construction;rows.push(`🚧 ${BUILDS[c.id].name} ${Math.round(c.progress/c.total*100)}% ${c.workers.map(i=>icon("p_"+S.people[i].per)).join("")}`)}
+  rows.push(`🌾${S.built.farmUp?" Lv2":""} 🍞+${S.built.farmUp?CFG.farmYield2:CFG.farmYield}/📅 · ✅ ${Object.entries(S.built).filter(([,v])=>v).map(([k])=>BUILDS[k].name).join(" ")||"—"}`)}
+ else{S.teams.forEach(t=>rows.push(`🧭 ${LOCS[t.loc].name} ${t.members.map(i=>icon("p_"+S.people[i].per)).join("")} ⏳${Math.max(0,Math.ceil((t.returnAt-S.time)/60))}h`));
+  if(!rows.length)rows.push("🧭 —")}
+ panel.innerHTML=`<b>${kind==="proj"?"🏗️ 工程":"🧭 探索"}</b>`+rows.map(t=>`<div class="mut" style="padding:6px 0;border-top:1px solid rgba(56,80,106,.5)">${t}</div>`).join("");
+ panel.classList.add("on")}
+function toggleSettings(){$("settingsPanel").classList.toggle("on")}
+function openGodData(){const inCity=S.people.filter(x=>!x.team).length;
+ const built=Object.entries(S.built).filter(([,v])=>v).map(([k])=>BUILDS[k].name).join(" ")||"—";
+ $("godDataBody").innerHTML=`<div class="card"><h3>🏘️ 殖民地</h3><div class="mut">
+ 👥 ${S.people.length}（🏘️${inCity} · 🧭${S.people.length-inCity}）· 🛏️${beds()}<br>
+ 😊 幸福 ${happiness()}（${happyName()}）· ⚡×${strength()} · 🙏 信仰 ${Math.round(S.faith)} · 🔆 點數 ${Math.floor(S.pts)}<br>
+ 🍞${Math.floor(S.res.food)} 🪵${Math.floor(S.res.wood)} 🪨${Math.floor(S.res.stone)} 💊${Math.floor(S.res.med)}<br>
+ 🏗️ ${S.construction?BUILDS[S.construction.id].name+" "+Math.round(S.construction.progress/S.construction.total*100)+"%":"—"} · 🧭 探索隊 ${S.teams.length}<br>
+ ✅ 建築 ${built}<br>🪨 教義 ${S.doctrine?"「"+S.doctrine+"」":"—"}<br>
+ 📜 神諭 ${S.oracle?"「"+S.oracle.text+"」":"—"} · 🐺 ${S.threat.state==="battle"?"⚔️":S.threat.state==="warn"?"⚠️":"—"}</div></div>`;
+ $("godData").classList.add("on")}
+function closeGodData(){$("godData").classList.remove("on")}
+/* 長按 1.5 秒詳情 */
+function lpDetail(kind){if(kind==="quest"){const q=QUESTS[S.questStep];
+  return`📜 <b>任務詳情</b><br>${q?"引導："+q.text+"（"+(S.questStep+1)+"/5）":"引導任務 ✓"}<br>每日：${DAILY[S.daily.idx]}${S.daily.done?" ✓":""}`}
+ if(kind.startsWith("person:")){const x=S.people[+kind.slice(7)];if(!x)return"";
+  return`${icon("p_"+x.per)} <b>${PERS[x.per].person}</b>（${PERS[x.per].name}）${x.hero?" 👑":""}<br>${moodIcon(x.mood)} 心情 ${Math.round(x.mood)} · ❤️ ${Math.round(x.hp)} · 🍞 飢餓 ${Math.round(x.hunger)}<br>${actIcon(x)} ${x.label}${x.team?" · 🧭 探索中":""}`}
+ const resMap={rFood:["🍞 食物",Math.floor(S.res.food),"農田每日 +"+(S.built.farmUp?CFG.farmYield2:CFG.farmYield)+"，約可支撐 "+(S.people.length?Math.floor(S.res.food/S.people.length):0)+" 日"],
+  rWood:["🪵 木材",Math.floor(S.res.wood),"建設材料，探索森林取得"],rStone:["🪨 石材",Math.floor(S.res.stone),"建設材料，探索高山取得"],
+  rMed:["💊 藥品",Math.floor(S.res.med),"治療傷者"],rFaith:["🙏 信仰",Math.round(S.faith),"民眾對神明的信任"],
+  rPts:["🔆 神明點數",Math.floor(S.pts),"施放奇蹟與頒布神諭"],rPop:["👥 人口",S.people.length,"🏘️ 城內 "+S.people.filter(x=>!x.team).length+" · 🧭 探索 "+S.teams.reduce((a,t)=>a+t.members.length,0)+" · 🛏️ 床位 "+beds()]};
+ const r=resMap[kind.slice(4)];return r?`<b>${r[0]}</b> ${r[1]}<br>${r[2]}`:""}
+let lpTimer=null,lpFired=false;
+document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-lp]");if(!el)return;lpFired=false;
+ lpTimer=setTimeout(()=>{lpFired=true;const c=$("lpCard");c.innerHTML=lpDetail(el.dataset.lp);c.classList.add("on")},1500)});
+["pointerup","pointercancel","pointermove"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer)));
+document.addEventListener("click",e=>{if(lpFired){e.preventDefault();e.stopPropagation();lpFired=false}},true);
 function inscribeDoctrine(){if(S.doctrine)return;const v=$("doctrineInput").value.trim();if(!v){toast("教義不可空白");return}
  if(!confirm(`刻下教義「${v}」？定了不可改。`))return;
  S.doctrine=v;log(`教義刻上石壁：「${v}」。民眾默念，心中有了方向。`);toast("教義已刻");save();render()}
