@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--vvh:100dvh;--vvtop:0px;--kbh:0px;--bg:#101c28;--p:#1c2b3a;--p2:#24374a;--line:#38506a;--t:#f3ead8;--m:#b8c4cf;--g:#e8c476;--g2:#c99b3f;--r:16px}
-body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,#0d1620,#162635);color:var(--t);min-height:100dvh}
+html{background:#0d1620}body{margin:0;background-color:#0d1620;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,#0d1620,#162635);color:var(--t);min-height:100dvh}
 html.oracleLock,body.oracleLock{overflow:hidden;overscroll-behavior:none}
 body.oracleLock{position:fixed;left:0;right:0;width:100%}
 button{font-family:inherit;cursor:pointer;color:inherit}
@@ -86,10 +86,10 @@ nav .ni{display:block;font-size:17px;line-height:1.1}nav button.on{background:va
 .popcard b{font-size:12.5px}.warn{color:#ffb3a3;font-weight:700}
 .stone{background:linear-gradient(180deg,#3a4654,#2b3542);border:1px solid #55657a;border-radius:14px;padding:14px;text-align:center}
 .stone .carved{font-size:19px;letter-spacing:2px;color:#f3ead8;text-shadow:0 1px 2px #000;line-height:1.6}
-#oracleScreen{position:fixed;inset:0;width:100%;height:100dvh;z-index:90;background:linear-gradient(180deg,#241c10,#162635 55%);display:none;flex-direction:column;padding:14px max(14px,calc((100vw - 560px)/2 + 14px)) calc(14px + env(safe-area-inset-bottom) + var(--kbh));overflow:hidden;overscroll-behavior:none;touch-action:none}
+#oracleScreen{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;min-height:100dvh;background-color:#162635;z-index:90;background:linear-gradient(180deg,#241c10,#162635 55%);display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) max(14px,calc((100vw - 560px)/2 + 14px)) calc(14px + env(safe-area-inset-bottom) + var(--kbh));overflow:hidden;overscroll-behavior:none;touch-action:none}
 #oracleScreen>*{flex:none}#oracleScreen .priestScene{flex:1 1 auto}
 #oracleScreen .mono,#oracleScreen .chips,#oracleScreen textarea{touch-action:auto}
-#oracleScreen.kb{padding-top:8px;padding-bottom:calc(8px + var(--kbh))}
+#oracleScreen.kb{padding-top:calc(64px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + var(--kbh))}
 #oracleScreen.kb .priestFig{font-size:50px}
 #oracleScreen.kb .mono{font-size:13px;line-height:1.5;padding:9px 11px}
 #oracleScreen.kb .chips{flex-wrap:nowrap;overflow-x:auto;margin:6px 0;padding-bottom:2px;-webkit-overflow-scrolling:touch}
