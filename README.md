@@ -1,2 +1,5 @@
-# rimworld-lite
-A simplified RimWorld-style colony sim PWA
+# 殖民神明模擬
+
+玩家扮演神明下宏觀神諭，殖民者由 AI 自主生活。2A 上半試玩版：介面半透明、教堂人口總覽與教義石壁、神諭按鈕與神父獨白、取消祈禱、文字神諭本地理解。
+
+開啟 index.html 或 GitHub Pages 試玩，iPhone Safari 加入主畫面。
