@@ -352,7 +352,7 @@ function renderChurch(){
     <div class="row" style="margin-top:10px"><input id="doctrineInput" maxlength="30" placeholder="✍️…" style="flex:2;border:1px solid var(--line);border-radius:11px;background:rgba(16,28,40,.85);color:var(--t);padding:10px;font-size:15px">
     <button class="ghost" style="flex:1" onclick="inscribeDoctrine()">🪨✍️</button></div></div>`);
  setHTML($("oracleNow"),S.oracle?`▶️「<b style="color:var(--g)">${S.oracle.text}</b>」📅${Math.floor(S.oracle.deadline/1440)+1} · 🔆+3 🙏+3 😊+4`:"📜 —");
- $("oracleBtn").disabled=!!S.oracle;$("oracleBtn").textContent=S.oracle?"📜 ▶️":"📜 頒布神諭";
+ $("oracleBtn").disabled=S.pts<oracleCostToday();$("oracleBtn").textContent="📜 頒布神諭";
  $("oracleCost").textContent=oracleCostToday()===0?"🔆0 · ❓🔆0":"🔆5 · ❓🔆0"}
 let projOpen=null;
 function toggleProj(kind){const panel=$("projPanel");
@@ -428,7 +428,7 @@ function priestSituation(){const foodDays=S.people.length?Math.floor(S.res.food/
  const low=S.people.filter(p=>p.mood<40);
  if(low.length)return`主啊，${low.map(p=>PERS[p.per].person).join("、")}心情低落。您的安慰與方向，能使他們重新振作。`;
  return`主啊，國度安穩：幸福 ${happiness()}，糧食 ${Math.floor(S.res.food)}，人口 ${S.people.length}。我在聽，請您說。`}
-function openOracle(){if(S.oracle){toast("已有神諭進行中");return}
+function openOracle(){
  $("oracleScreen").classList.add("on");$("priestFig").innerHTML=icon("priest");
  $("priestStat").textContent=`🧎 ${moodIcon(S.priest.mood)}${Math.round(S.priest.mood)} · 🙏${Math.round(S.priest.faith)}`;
  $("oracleChips").innerHTML=CHIPS.map(c=>`<button class="chip" onclick="document.getElementById('oracleInput').value='${c}';oraclePreview()">${c}</button>`).join("");
