@@ -88,7 +88,8 @@ nav .ni{display:block;font-size:17px;line-height:1.1}nav button.on{background:va
 .stone .carved{font-size:19px;letter-spacing:2px;color:#f3ead8;text-shadow:0 1px 2px #000;line-height:1.6}
 #oracleScreen{position:fixed;left:0;right:0;top:var(--vvtop);width:100%;height:var(--vvh);max-height:var(--vvh);background-color:#162635;z-index:90;background:linear-gradient(180deg,#241c10,#162635 55%);display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) max(14px,calc((100vw - 560px)/2 + 14px)) calc(10px + env(safe-area-inset-bottom));overflow:hidden;overscroll-behavior:none;touch-action:none}
 #oracleScreen>*{flex:none}#oracleScreen .priestScene{flex:1 1 auto;min-height:0}
-#oracleScreen .mono,#oracleScreen .chips,#oracleScreen textarea{touch-action:auto}
+#oracleScreen .mono,#oracleScreen textarea{touch-action:pan-y;overscroll-behavior:contain}
+#oracleScreen .chips{touch-action:pan-x;overscroll-behavior:contain}
 #oracleScreen .chips{flex:none}#oracleScreen .oracleInputWrap{flex:none;position:relative}
 #oracleScreen.kb{display:grid;grid-template-rows:64px 40px 46px 18px;gap:6px;align-content:start;height:var(--vvh);max-height:var(--vvh);background:#162635;padding-top:calc(64px + env(safe-area-inset-top,0px));padding-bottom:8px}
 #oracleScreen.kb .tr,#oracleScreen.kb #priestStat{display:none}
@@ -461,8 +462,24 @@ function syncOracleViewport(){const scr=$("oracleScreen"),vv=window.visualViewpo
  document.documentElement.style.setProperty("--vvtop",top+"px");
  document.documentElement.style.setProperty("--kbh",kbh+"px");
  scr.classList.toggle("kb",scr.classList.contains("on")&&kbh>100)}
-$("oracleScreen").addEventListener("touchmove",e=>{
- if(!e.target.closest(".mono,.chips,textarea,#oracleSendBtn"))e.preventDefault()},{passive:false});
+let oracleTouchX=0,oracleTouchY=0;
+$("oracleScreen").addEventListener("touchstart",e=>{const t=e.touches[0];if(t){oracleTouchX=t.clientX;oracleTouchY=t.clientY}},{passive:true});
+function oracleTouchMove(e){
+ if(!oracleLocked)return;
+ e.stopPropagation();
+ const t=e.touches[0];if(!t){e.preventDefault();return}
+ const dx=t.clientX-oracleTouchX,dy=t.clientY-oracleTouchY;
+ const chips=e.target.closest?e.target.closest(".chips"):null;
+ if(chips&&Math.abs(dx)>Math.abs(dy))return; // 建議詞只准橫向捲動
+ const box=e.target.closest?e.target.closest(".mono,textarea"):null;
+ if(box&&box.scrollHeight>box.clientHeight+1){
+  const atTop=box.scrollTop<=0,atBottom=box.scrollTop+box.clientHeight>=box.scrollHeight-1;
+  if(!((dy>0&&atTop)||(dy<0&&atBottom)))return; // 獨白/輸入框內部捲動，不傳播到後方
+ }
+ e.preventDefault()}
+$("oracleScreen").addEventListener("touchmove",oracleTouchMove,{passive:false});
+document.addEventListener("touchmove",e=>{if(oracleLocked&&!$("oracleScreen").contains(e.target))e.preventDefault()},{passive:false,capture:true});
+$("oracleScreen").addEventListener("wheel",e=>{if(!e.target.closest(".mono,textarea"))e.preventDefault()},{passive:false});
 if(window.visualViewport){visualViewport.addEventListener("resize",syncOracleViewport,{passive:true});
  visualViewport.addEventListener("scroll",syncOracleViewport,{passive:true})}
 window.addEventListener("resize",syncOracleViewport,{passive:true});
