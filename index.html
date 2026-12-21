@@ -90,18 +90,17 @@ nav .ni{display:block;font-size:17px;line-height:1.1}nav button.on{background:va
 #oracleScreen>*{flex:none}#oracleScreen .priestScene{flex:1 1 auto;min-height:0}
 #oracleScreen .mono,#oracleScreen .chips,#oracleScreen textarea{touch-action:auto}
 #oracleScreen .chips{flex:none}#oracleScreen #oracleInput{flex:none}#oracleScreen .pri{flex:none}
-#oracleScreen.kb{padding-top:calc(72px + env(safe-area-inset-top,0px));padding-bottom:8px}
-#oracleScreen.kb .tr b{font-size:16px!important}#oracleScreen.kb .tr .ghost{padding:5px 10px}
-#oracleScreen.kb #priestStat{font-size:11px;margin-top:2px!important;line-height:1.3}
-#oracleScreen.kb .priestScene{flex:1 1 auto;min-height:64px;padding-top:4px;align-items:stretch}
-#oracleScreen.kb .priestFig{font-size:42px;align-self:center}
-#oracleScreen.kb .mono{font-size:13px;line-height:1.5;padding:9px 11px;height:100%;max-height:100%}
-#oracleScreen.kb .chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:6px 0;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#oracleScreen.kb{display:grid;grid-template-rows:64px 40px 46px 18px 48px;gap:6px;align-content:start;height:auto;max-height:calc(var(--vvh) - 4px);padding-top:calc(64px + env(safe-area-inset-top,0px));padding-bottom:8px}
+#oracleScreen.kb .tr,#oracleScreen.kb #priestStat{display:none}
+#oracleScreen.kb .priestScene{min-height:0;height:64px;padding:0;align-items:center;overflow:hidden}
+#oracleScreen.kb .priestFig{font-size:36px}
+#oracleScreen.kb .mono{font-size:13px;line-height:1.45;padding:8px 11px;height:64px;max-height:64px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#oracleScreen.kb .chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:0;padding:0;height:40px;align-items:center;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #oracleScreen.kb .chips::-webkit-scrollbar{display:none}
-#oracleScreen.kb .chip{flex:none;padding:6px 10px;font-size:12.5px}
-#oracleScreen.kb #oracleInput{height:46px;padding:9px 11px}
-#oracleScreen.kb #oracleHint{margin:3px 2px!important;font-size:11px;line-height:1.3}
-#oracleScreen.kb .pri{padding:10px}
+#oracleScreen.kb .chip{flex:none;padding:6px 10px;font-size:12.5px;height:34px}
+#oracleScreen.kb #oracleInput{height:46px;min-height:46px;max-height:46px;padding:9px 11px}
+#oracleScreen.kb #oracleHint{margin:0!important;font-size:11px;line-height:18px;height:18px;overflow:hidden}
+#oracleScreen.kb .pri{height:48px;padding:0}
 #oracleScreen.on{display:flex}
 .priestScene{flex:1;display:flex;align-items:flex-start;gap:10px;padding-top:8px;min-height:0;overflow:hidden}
 .priestFig{font-size:96px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));transition:font-size .25s ease}
@@ -445,7 +444,7 @@ function priestSituation(){const foodDays=S.people.length?Math.floor(S.res.food/
  const low=S.people.filter(p=>p.mood<40);
  if(low.length)return`主啊，${low.map(p=>PERS[p.per].person).join("、")}心情低落。您的安慰與方向，能使他們重新振作。`;
  return`主啊，國度安穩：幸福 ${happiness()}，糧食 ${Math.floor(S.res.food)}，人口 ${S.people.length}。我在聽，請您說。`}
-let oracleScrollY=0,oracleLocked=false,oracleBaseH=0;
+let oracleScrollY=0,oracleLocked=false,oracleBaseH=0,oracleSyncTimer=0;
 function lockOracleScroll(){if(oracleLocked)return;oracleLocked=true;oracleScrollY=window.scrollY||0;
  document.documentElement.classList.add("oracleLock");
  document.body.style.top=(-oracleScrollY)+"px";document.body.classList.add("oracleLock")}
@@ -467,15 +466,15 @@ if(window.visualViewport){visualViewport.addEventListener("resize",syncOracleVie
  visualViewport.addEventListener("scroll",syncOracleViewport,{passive:true})}
 window.addEventListener("resize",syncOracleViewport,{passive:true});
 window.addEventListener("orientationchange",()=>{oracleBaseH=0;setTimeout(syncOracleViewport,120)});
-$("oracleInput").addEventListener("focus",()=>{syncOracleViewport();setTimeout(syncOracleViewport,120);setTimeout(syncOracleViewport,350)});
+$("oracleInput").addEventListener("focus",()=>{syncOracleViewport();setTimeout(syncOracleViewport,120);setTimeout(syncOracleViewport,350);clearInterval(oracleSyncTimer);oracleSyncTimer=setInterval(syncOracleViewport,400)});
 $("oracleInput").addEventListener("blur",()=>setTimeout(syncOracleViewport,120));
 function openOracle(){oracleBaseH=Math.max(window.innerHeight,window.visualViewport?visualViewport.height:0);lockOracleScroll();
  $("oracleScreen").classList.add("on");syncOracleViewport();$("priestFig").innerHTML=icon("priest");
  $("priestStat").textContent=`🧎 ${moodIcon(S.priest.mood)}${Math.round(S.priest.mood)} · 🙏${Math.round(S.priest.faith)}`;
  $("oracleChips").innerHTML=CHIPS.map(c=>`<button class="chip" onclick="document.getElementById('oracleInput').value='${c}';oraclePreview()">${c}</button>`).join("");
  $("oracleInput").value="";oraclePreview();setTimeout(()=>{$("oracleInput").focus();syncOracleViewport()},60);
- setTimeout(syncOracleViewport,350)}
-function closeOracle(){const scr=$("oracleScreen");oracleBaseH=0;$("oracleInput").blur();
+ setTimeout(syncOracleViewport,350);clearInterval(oracleSyncTimer);oracleSyncTimer=setInterval(syncOracleViewport,400)}
+function closeOracle(){const scr=$("oracleScreen");oracleBaseH=0;clearInterval(oracleSyncTimer);$("oracleInput").blur();
  scr.classList.remove("on","kb");
  document.documentElement.style.removeProperty("--vvh");
  document.documentElement.style.removeProperty("--vvtop");
