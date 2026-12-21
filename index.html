@@ -91,7 +91,7 @@ nav .ni{display:block;font-size:17px;line-height:1.1}nav button.on{background:va
 #oracleScreen .mono,#oracleScreen textarea{touch-action:pan-y;overscroll-behavior:contain}
 #oracleScreen .chips{touch-action:pan-x;overscroll-behavior:contain}
 #oracleScreen .chips{flex:none}#oracleScreen .oracleInputWrap{flex:none;position:relative}
-#oracleScreen.kb{display:grid;grid-template-rows:64px 40px 46px 18px;gap:6px;align-content:start;height:var(--vvh);max-height:var(--vvh);background:#162635;padding-top:calc(64px + env(safe-area-inset-top,0px));padding-bottom:8px}
+#oracleScreen.kb{display:grid;grid-template-rows:64px 40px minmax(120px,1fr) 18px;gap:6px;align-content:stretch;height:var(--vvh);max-height:var(--vvh);background:#162635;padding-top:calc(64px + env(safe-area-inset-top,0px));padding-bottom:8px}
 #oracleScreen.kb .tr,#oracleScreen.kb #priestStat{display:none}
 #oracleScreen.kb .priestScene{min-height:0;height:64px;padding:0;align-items:center;overflow:hidden}
 #oracleScreen.kb .priestFig{font-size:36px}
@@ -99,7 +99,7 @@ nav .ni{display:block;font-size:17px;line-height:1.1}nav button.on{background:va
 #oracleScreen.kb .chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:0;padding:0;height:40px;align-items:center;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #oracleScreen.kb .chips::-webkit-scrollbar{display:none}
 #oracleScreen.kb .chip{flex:none;padding:6px 10px;font-size:12.5px;height:34px}
-#oracleScreen.kb .oracleInputWrap{height:46px}#oracleScreen.kb #oracleInput{height:46px;min-height:46px;max-height:46px;padding:9px 56px 9px 11px}
+#oracleScreen.kb .oracleInputWrap{height:auto;min-height:120px}#oracleScreen.kb #oracleInput{height:100%;min-height:120px;max-height:none;padding:12px 56px 12px 12px}#oracleScreen.kb #oracleSendBtn{top:auto;bottom:10px;transform:none}
 #oracleScreen.kb #oracleHint{margin:0!important;font-size:11px;line-height:18px;height:18px;overflow:hidden}
 #oracleScreen.on{display:flex}
 #oracleScreen.on.kb{display:grid}
