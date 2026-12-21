@@ -150,6 +150,24 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
 .swatch[data-color="#ffffff"]{border-color:#9aa7b4}
 #doctrineSettingInput{width:100%;border:1.5px solid var(--g);border-radius:13px;background:rgba(16,28,40,.9);color:var(--t);font-size:18px;padding:13px;font-family:inherit}
 #doctrineSettingInput:disabled{opacity:.75}
+#s-colony{padding-top:0}
+#s-colony.on{display:block;position:fixed;inset:0;z-index:20;background:#79a95f}
+#s-colony .cwrap{position:absolute;inset:0;border:0;border-radius:0;aspect-ratio:auto}
+.colonyTools{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:12;display:flex;flex-direction:column;gap:9px}
+.colonyTools button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.75);background:rgba(16,28,40,.78);color:#fff;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.35);padding:0}
+.colonyTools button.on{border-color:var(--g);background:rgba(90,66,18,.92);color:var(--g)}
+#colonyPanel{position:absolute;z-index:13;width:min(320px,calc(100vw - 76px));max-height:min(62dvh,520px);display:none;flex-direction:column;background:rgba(16,28,40,.82);backdrop-filter:blur(8px);border:1px solid rgba(232,196,118,.65);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.45);overflow:hidden}
+#colonyPanel.on{display:flex}
+#colonyPanelHead{flex:none;display:flex;align-items:center;gap:8px;padding:9px 12px;background:rgba(36,55,74,.9);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#colonyPanelHead:active{cursor:grabbing}
+#colonyPanelTitle{flex:1;font-weight:800;font-size:14px}
+#colonyPanelClose{border:0;background:transparent;color:var(--t);font-size:17px;padding:2px 4px}
+#colonyPanelBody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:10px 12px}
+#colonyPanelBody .card{background:transparent;border:0;padding:0;margin:0}
+#colonyPanelBody .log{max-height:none}
+.colonyPerson{display:flex;width:100%;align-items:center;gap:8px;text-align:left;border:1px solid rgba(56,80,106,.7);background:rgba(36,55,74,.72);border-radius:11px;padding:8px 10px;margin:0 0 7px;font-size:13px}
+.colonyPerson.on{border-color:var(--g);background:rgba(232,196,118,.18)}
+.colonyPerson .stats{margin-left:auto}
 @media(max-width:400px){.res{grid-template-columns:repeat(7,1fr)}.popgrid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <div id="app">
@@ -177,10 +195,21 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
 </section>
 
 <section class="screen" id="s-colony">
- <div class="sh"><h2>🏘️</h2></div>
- <div class="cwrap"><div class="grid" id="grid"></div><div id="blds"></div><div id="people"></div><div class="night" id="night"></div></div>
- <div class="card" id="detail" style="margin-top:12px"></div>
- <details class="card"><summary>📜 ▸</summary><div class="log" id="log" style="margin-top:8px"></div></details>
+ <div class="cwrap"><div class="grid" id="grid"></div><div id="blds"></div><div id="people"></div><div class="night" id="night"></div>
+  <div class="colonyTools">
+   <button id="ct-detail" onclick="toggleColonyPanel('detail')" title="人物詳情" aria-label="人物詳情">🦉</button>
+   <button id="ct-people" onclick="toggleColonyPanel('people')" title="人口列表" aria-label="人口列表">👥</button>
+   <button id="ct-log" onclick="toggleColonyPanel('log')" title="日誌" aria-label="日誌">📜</button>
+  </div>
+  <div id="colonyPanel">
+   <div id="colonyPanelHead"><span>⠿</span><span id="colonyPanelTitle"></span><button id="colonyPanelClose" onclick="toggleColonyPanel(colonyPanelKind)" aria-label="關閉">✕</button></div>
+   <div id="colonyPanelBody">
+    <div class="card" id="detail"></div>
+    <div id="colonyPeople"></div>
+    <div class="log" id="log"></div>
+   </div>
+  </div>
+ </div>
 </section>
 
 <section class="screen" id="s-church">
@@ -404,7 +433,7 @@ function renderColony(){setHTML($("grid"),TILES.join(""));
  const inner=p=>`${p.bubble&&now<p.bubbleUntil?`<span class="bub">${p.bubble}</span>`:""}
   <span class="face" style="background:${PERS[p.per].color}">${icon("p_"+p.per)}<span class="badge">${p.hp<50||p.hunger>70?"⚠️":moodIcon(p.mood)}</span></span><small>${actIcon(p)} ${PERS[p.per].person}</small>`;
  const nodes=[...pel.children];
- if(nodes.length!==vis.length||vis.some((p,i)=>+nodes[i].dataset.pid!==p.id)){pel.dataset.sig=sig;pel.innerHTML=vis.map(p=>`<button class="per" data-pid="${p.id}" style="left:${px(p)}%;top:${py(p)}%" onclick="selPerson=${p.id};render()">${inner(p)}</button>`).join("")}
+ if(nodes.length!==vis.length||vis.some((p,i)=>+nodes[i].dataset.pid!==p.id)){pel.dataset.sig=sig;pel.innerHTML=vis.map(p=>`<button class="per" data-pid="${p.id}" style="left:${px(p)}%;top:${py(p)}%" onclick="selPerson=${p.id};openColonyPanel('detail');render()">${inner(p)}</button>`).join("")}
  else{const changed=pel.dataset.sig!==sig;pel.dataset.sig=sig;vis.forEach((p,i)=>{const n=nodes[i];if(changed)n.innerHTML=inner(p);n.style.left=px(p)+"%";n.style.top=py(p)+"%"})}
  const h=S.time%1440/60;$("night").style.opacity=(h>=19||h<5)?.9:(h>=17||h<7)?.35:0;
  const p=S.people[selPerson]||S.people[0];
@@ -412,7 +441,38 @@ function renderColony(){setHTML($("grid"),TILES.join(""));
   setHTML($("detail"),`<h3>${icon("p_"+p.per)} ${PERS[p.per].person} ${actIcon(p)}</h3>
   <div class="bars">${bar(moodIcon(p.mood),p.mood,"#e8c476")}${bar("❤️",p.hp,"#7fc97f")}${bar("🍞",p.hunger,"#e07a6a")}</div>
   <div class="chips">${S.people.map(x=>`<button class="chip ${x.id===p.id?"on":""}" onclick="selPerson=${x.id};render()">${icon("p_"+x.per)}${moodIcon(x.mood)} ${PERS[x.per].person}</button>`).join("")}</div>`)}
- setHTML($("log"),S.log.slice(0,12).map(t=>`<div>${t}</div>`).join("")||`<div>—</div>`)}
+ setHTML($("colonyPeople"),S.people.map(x=>`<button class="colonyPerson ${x.id===(S.people[selPerson]||S.people[0]).id?"on":""}" onclick="selPerson=${x.id};openColonyPanel('detail');render()"><span>${icon("p_"+x.per)} <b>${PERS[x.per].person}</b></span>${statLine(x)}</button>`).join(""));
+ setHTML($("log"),S.log.slice(0,12).map(t=>`<div>${t}</div>`).join("")||`<div>—</div>`);
+ syncColonyPanel()}
+
+let colonyPanelKind=null;
+function colonyPanelPos(){try{return JSON.parse(localStorage.getItem("cgs_colony_panel_pos")||"null")}catch(e){return null}}
+function placeColonyPanel(){const panel=$("colonyPanel"),wrap=document.querySelector("#s-colony .cwrap");if(!panel||!wrap)return;
+ const pos=colonyPanelPos();let x=pos&&isFinite(pos.x)?pos.x:66,y=pos&&isFinite(pos.y)?pos.y:70;
+ x=clamp(x,4,Math.max(4,wrap.clientWidth-panel.offsetWidth-4));y=clamp(y,4,Math.max(4,wrap.clientHeight-panel.offsetHeight-76));
+ panel.style.left=x+"px";panel.style.top=y+"px"}
+function syncColonyPanel(){const panel=$("colonyPanel");if(!panel)return;
+ panel.classList.toggle("on",!!colonyPanelKind);
+ ["detail","people","log"].forEach(k=>{const b=$("ct-"+k);if(b)b.classList.toggle("on",colonyPanelKind===k)});
+ $("detail").style.display=colonyPanelKind==="detail"?"":"none";
+ $("colonyPeople").style.display=colonyPanelKind==="people"?"":"none";
+ $("log").style.display=colonyPanelKind==="log"?"":"none";
+ $("colonyPanelTitle").textContent={detail:"🦉 人物詳情",people:"👥 人口列表",log:"📜 日誌"}[colonyPanelKind]||"";
+ if(colonyPanelKind)placeColonyPanel()}
+function openColonyPanel(kind){colonyPanelKind=kind;syncColonyPanel()}
+function toggleColonyPanel(kind){colonyPanelKind=colonyPanelKind===kind?null:kind;syncColonyPanel()}
+(function(){let drag=null;
+ document.addEventListener("pointerdown",e=>{const head=e.target.closest("#colonyPanelHead");if(!head||e.target.closest("#colonyPanelClose"))return;
+  const panel=$("colonyPanel");drag={id:e.pointerId,dx:e.clientX-panel.offsetLeft,dy:e.clientY-panel.offsetTop};head.setPointerCapture(e.pointerId);e.preventDefault()});
+ document.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const panel=$("colonyPanel"),wrap=document.querySelector("#s-colony .cwrap");
+  let x=clamp(e.clientX-drag.dx,4,Math.max(4,wrap.clientWidth-panel.offsetWidth-4));
+  let y=clamp(e.clientY-drag.dy,4,Math.max(4,wrap.clientHeight-panel.offsetHeight-76));
+  panel.style.left=x+"px";panel.style.top=y+"px";e.preventDefault()});
+ const end=e=>{if(!drag||e.pointerId!==drag.id)return;const panel=$("colonyPanel");
+  try{localStorage.setItem("cgs_colony_panel_pos",JSON.stringify({x:panel.offsetLeft,y:panel.offsetTop}))}catch(err){}
+  drag=null};
+ document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+ addEventListener("resize",placeColonyPanel)})();
 function costText(c){return Object.entries(c).map(([k,v])=>({food:"食物",wood:"木材",stone:"石材",med:"藥品"}[k])+v).join("、")}
 function canAfford(c){return Object.entries(c).every(([k,v])=>S.res[k]>=v)}
 function oracleCostToday(){return S.oracleFreeDay===Math.floor(S.time/1440)+1?5:0}
