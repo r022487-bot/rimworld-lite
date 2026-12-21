@@ -119,6 +119,10 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
 .lp{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #lpCard{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:95;background:rgba(20,34,48,.97);border:1px solid var(--g);border-radius:16px;padding:14px 16px;max-width:88vw;font-size:14px;line-height:1.6;display:none;box-shadow:0 12px 32px rgba(0,0,0,.5)}
 #lpCard.on{display:block}
+#lpRing{position:fixed;z-index:96;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none;display:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}
+#lpRing.on{display:block}
+#lpRing .lpBg{fill:rgba(16,28,40,.55);stroke:rgba(243,234,216,.35);stroke-width:4}
+#lpRing .lpFg{fill:none;stroke:var(--g);stroke-width:4;stroke-linecap:round;stroke-dasharray:150.8;stroke-dashoffset:150.8}
 #gearBtn{position:fixed;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:45;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(13,22,32,.94);font-size:15px;padding:0}
 .panel{position:fixed;right:10px;bottom:calc(106px + env(safe-area-inset-bottom));z-index:46;background:rgba(20,34,48,.97);border:1px solid var(--line);border-radius:16px;padding:12px;display:none;width:210px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
 .panel.on{display:block}.panel button{width:100%;margin:4px 0}
@@ -192,6 +196,7 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
 </div>
 <div class="panel" id="projPanel" style="left:10px;right:10px;width:auto;bottom:calc(120px + env(safe-area-inset-bottom))"></div>
 <div id="lpCard" onclick="this.classList.remove('on')"></div>
+<svg id="lpRing" viewBox="0 0 54 54" aria-hidden="true"><circle class="lpBg" cx="27" cy="27" r="24"></circle><circle class="lpFg" id="lpRingFg" cx="27" cy="27" r="24" transform="rotate(-90 27 27)"></circle></svg>
 <div id="godData"><div class="in">
  <div class="tr"><b style="font-size:20px">📊 神之數據</b><button class="ghost icobtn" onclick="closeGodData()">↩️</button></div>
  <div id="godDataBody" style="margin-top:12px"></div>
@@ -258,9 +263,25 @@ function newState(){return{v:1,time:480,speed:"demo",res:{...CFG.start},faith:CF
  teams:[],oracle:null,doctrine:"",oracleFreeDay:0,priest:{mood:60,faith:60},questStep:0,daily:{idx:ri(0,5),done:false,day:1},flags:{},
  threat:{state:"none",warnAt:CFG.threatFirstWarn,hp:0,max:0,endsAt:0,count:0,rainShield:false},
  cd:{rain:0,grace:0,lightning:0},deathPenalty:0,lastPeriod:1,lastDay:0,log:[],savedAt:Date.now()}}
-function save(){S.savedAt=Date.now();try{localStorage.setItem("cgs_v1",JSON.stringify(S))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem("cgs_v1"));if(s&&s.v===1){S=s;migrate();offline();return}}catch(e){}S=newState();log("民眾在這片土地安頓下來，望向教堂，等待神諭。")}
+const SAVE_KEY="cgs_v1",SAVE_BACKUP_KEY="cgs_v1_backup",SAVE_VERSION=1;
+function saveChecksum(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
+function validSave(s){return !!(s&&s.v===SAVE_VERSION&&typeof s.time==="number"&&s.res&&Array.isArray(s.people)&&s.people.length)}
+function packSave(state){const payload=JSON.stringify(state);return JSON.stringify({version:SAVE_VERSION,savedAt:state.savedAt,checksum:saveChecksum(payload),payload})}
+function unpackSave(raw){if(!raw)return null;try{const o=JSON.parse(raw);
+ if(o&&typeof o.payload==="string"){if(o.version!==SAVE_VERSION||o.checksum!==saveChecksum(o.payload))return null;
+  const s=JSON.parse(o.payload);return validSave(s)?s:null}
+ return validSave(o)?o:null}catch(e){return null}}
+function save(){S.savedAt=Date.now();try{const packed=packSave(S),prev=localStorage.getItem(SAVE_KEY);
+  if(prev&&unpackSave(prev))localStorage.setItem(SAVE_BACKUP_KEY,prev);
+  localStorage.setItem(SAVE_KEY,packed);
+  if(!unpackSave(localStorage.getItem(SAVE_KEY))&&prev)localStorage.setItem(SAVE_KEY,prev)}catch(e){}}
+function load(){let s=null;try{s=unpackSave(localStorage.getItem(SAVE_KEY))||unpackSave(localStorage.getItem(SAVE_BACKUP_KEY))}catch(e){}
+ if(s){S=s;migrate();offline();save();return}
+ S=newState();log("民眾在這片土地安頓下來，望向教堂，等待神諭。")}
 function migrate(){delete S.prays;if(S.doctrine===undefined)S.doctrine="";if(!S.oracleFreeDay)S.oracleFreeDay=0;
+ if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.teams))S.teams=[];if(!S.built)S.built={};
+ if(!S.cd)S.cd={rain:0,grace:0,lightning:0};if(!S.flags)S.flags={};if(!S.daily)S.daily={idx:0,done:false,day:1};
+ if(!S.threat)S.threat={state:"none",warnAt:S.time+CFG.threatFirstWarn,hp:0,max:0,endsAt:0,count:0,rainShield:false};
  if(!S.priest)S.priest={mood:60,faith:60};
  if(S.oracle&&S.oracle.type&&!S.oracle.intent){const map={develop:["gather","發展"],bless:["rest","庇佑"],explore:["explore","探索"]};
   const m=map[S.oracle.type]||["gather","神諭"];S.oracle.intent=m[0];S.oracle.label=m[1];S.oracle.text=m[1];delete S.oracle.type}}
@@ -404,12 +425,26 @@ function lpDetail(kind){if(kind==="quest"){const q=QUESTS[S.questStep];
   rMed:["💊 藥品",Math.floor(S.res.med),"治療傷者"],rFaith:["🙏 信仰",Math.round(S.faith),"民眾對神明的信任"],
   rPts:["🔆 神明點數",Math.floor(S.pts),"施放奇蹟與頒布神諭"],rPop:["👥 人口",S.people.length,"🏘️ 城內 "+S.people.filter(x=>!x.team).length+" · 🧭 探索 "+S.teams.reduce((a,t)=>a+t.members.length,0)+" · 🛏️ 床位 "+beds()]};
  const r=resMap[kind.slice(4)];return r?`<b>${r[0]}</b> ${r[1]}<br>${r[2]}`:""}
-let lpTimer=null,lpFired=false;
-let lpX=0,lpY=0;
-document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-lp]");if(!el)return;lpFired=false;lpX=e.clientX;lpY=e.clientY;
- clearTimeout(lpTimer);lpTimer=setTimeout(()=>{lpFired=true;const c=$("lpCard");c.innerHTML=lpDetail(el.dataset.lp);c.classList.add("on")},1500)},{passive:true});
-["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpTimer),{passive:true}));
-document.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-lpX)+Math.abs(e.clientY-lpY)>14)clearTimeout(lpTimer)},{passive:true});
+let lpTimer=null,lpRaf=null,lpFired=false,lpPointerId=null,lpX=0,lpY=0;
+const LP_MS=1500,LP_MOVE_PX=12,LP_CIRC=150.8;
+function lpCancel(){clearTimeout(lpTimer);lpTimer=null;cancelAnimationFrame(lpRaf);lpRaf=null;lpPointerId=null;
+ const r=$("lpRing");if(r)r.classList.remove("on")}
+document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-lp]");
+ if(!el||e.isPrimary===false||(e.pointerType==="mouse"&&e.button!==0))return;
+ lpCancel();lpFired=false;lpPointerId=e.pointerId;lpX=e.clientX;lpY=e.clientY;
+ const ring=$("lpRing"),fg=$("lpRingFg"),t0=performance.now();
+ ring.style.left=lpX+"px";ring.style.top=lpY+"px";fg.style.strokeDashoffset=LP_CIRC;ring.classList.add("on");
+ const step=now=>{if(lpPointerId===null)return;const k=Math.min(1,(now-t0)/LP_MS);
+  fg.style.strokeDashoffset=LP_CIRC*(1-k);if(k<1)lpRaf=requestAnimationFrame(step)};
+ lpRaf=requestAnimationFrame(step);
+ lpTimer=setTimeout(()=>{lpFired=true;lpCancel();if(navigator.vibrate)navigator.vibrate(10);
+  const c=$("lpCard");c.innerHTML=lpDetail(el.dataset.lp);c.classList.add("on")},LP_MS)},{passive:true});
+["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,e=>{
+ if(lpPointerId!==null&&e.pointerId===lpPointerId)lpCancel()},{passive:true}));
+document.addEventListener("pointermove",e=>{if(lpPointerId!==null&&e.pointerId===lpPointerId&&
+ Math.hypot(e.clientX-lpX,e.clientY-lpY)>LP_MOVE_PX)lpCancel()},{passive:true});
+document.addEventListener("scroll",()=>{if(lpPointerId!==null)lpCancel()},{passive:true,capture:true});
+document.addEventListener("contextmenu",e=>{if(e.target.closest("[data-lp]"))e.preventDefault()});
 document.addEventListener("click",e=>{if(lpFired){e.preventDefault();e.stopPropagation();lpFired=false}},true);
 function inscribeDoctrine(){if(S.doctrine)return;const v=$("doctrineInput").value.trim();if(!v){toast("教義不可空白");return}
  if(!confirm(`刻下教義「${v}」？定了不可改。`))return;
@@ -663,9 +698,12 @@ function decide(p){const hour=S.time%1440/60;
   label={farm:"種田",trees:"砍樹",stone:"採石",gather:"聚腳",church:"敬拜",camp:"休息"}[spot]}
  p.label=label;[p.tx,p.ty]=[SPOTS[spot][0]+rnd(-.7,.7),SPOTS[spot][1]+rnd(-.5,.9)];
  p.tx=clamp(p.tx,.5,9.5);p.ty=clamp(p.ty,.5,9.5)}
-function peopleTick(dt){for(const p of S.people){if(p.team)continue;
+let peopleFrame=0;
+function peopleTick(dt){const batches=Math.min(4,Math.max(1,Math.ceil(S.people.length/3))),batch=peopleFrame++%batches;
+ for(const p of S.people){if(p.team)continue;
   p.hunger=clamp(p.hunger+dt/1440*55,0,100);
-  if(S.time>=p.until){decide(p);p.until=S.time+rnd(50,110)}
+  const urgent=p.until===0||S.threat.state==="battle"||p.hp<45||(p.hunger>65&&S.res.food>0);
+  if(S.time>=p.until&&(urgent||p.id%batches===batch)){decide(p);p.until=S.time+rnd(50,110)}
   const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy),step=.32*PERS[p.per].work;
   if(dist>.08){p.x+=dx/dist*Math.min(step,dist);p.y+=dy/dist*Math.min(step,dist)}
   else{ /* 到達後的小產出與狀態 */
@@ -673,7 +711,7 @@ function peopleTick(dt){for(const p of S.people){if(p.team)continue;
    if(p.label==="睡覺")p.hp=clamp(p.hp+.4,0,100);
    if((p.label==="就醫"||p.label==="休息養傷"))p.hp=clamp(p.hp+(S.built.medical?1.2:.6),0,100);
    if(Math.random()<.025*PERS[p.per].work){if(p.label==="砍樹")S.res.wood+=1;if(p.label==="採石")S.res.stone+=1;if(p.label==="種田"&&Math.random()<.5)S.res.food+=1}}
-  if(Math.random()<.012){const cat=p.hp<50?"hurt":S.threat.state!=="none"?"fear":p.label==="食飯"?"eat":p.mood>=75?"happy":"work";say(p,cat)}}}
+  if(p.id%batches===batch&&Math.random()<.012*batches){const cat=p.hp<50?"hurt":S.threat.state!=="none"?"fear":p.label==="食飯"?"eat":p.mood>=75?"happy":"work";say(p,cat)}}}
 /* ===== 主循環 ===== */
 function tick(){const dt=S.speed==="demo"?CFG.demoMinPerSec:CFG.normalMinPerSec;S.time+=dt;
  peopleTick(dt);
@@ -687,10 +725,11 @@ function tick(){const dt=S.speed==="demo"?CFG.demoMinPerSec:CFG.normalMinPerSec;
  else if(period>S.lastPeriod){S.lastPeriod=period;if(Math.random()<.25)autoEvent()}
  markDaily();checkQuests();if(++tickN%10===0)save();render()}
 function toggleSpeed(){S.speed=S.speed==="demo"?"normal":"demo";toast(S.speed==="demo"?"試玩加速開啟":"正式節奏：1 日 = 2 小時現實");save();render()}
-function exportSave(){const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+function exportSave(){S.savedAt=Date.now();const blob=new Blob([JSON.stringify(JSON.parse(packSave(S)),null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="colonial-god-sim-save.json";a.click();URL.revokeObjectURL(a.href)}
-function importSave(input){const f=input.files[0];if(!f)return;f.text().then(t=>{try{const s=JSON.parse(t);
- if(s&&s.v===1){S=s;save();render();toast("存檔已匯入")}else toast("存檔格式不正確")}catch(e){toast("匯入失敗")}})}
-function resetGame(){if(confirm("確定重新開始？現有進度會清除。")){localStorage.removeItem("cgs_v1");S=newState();selPerson=null;modalQ=[];save();go("colony");toast("新的國度開始了")}}
+function importSave(input){const f=input.files[0];input.value="";if(!f)return;f.text().then(t=>{
+ const s=unpackSave(t);
+ if(s){S=s;migrate();save();render();toast("存檔已匯入")}else toast("存檔格式或校驗不正確")}).catch(()=>toast("匯入失敗"))}
+function resetGame(){if(confirm("確定重新開始？現有進度會清除。")){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BACKUP_KEY);S=newState();selPerson=null;modalQ=[];save();go("colony");toast("新的國度開始了")}}
 let tickN=0;load();go("colony");setInterval(tick,1000);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});addEventListener("beforeunload",save);
 </script></body></html>
