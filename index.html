@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#1c2b3a"><title>殖民神明模擬 · 2A上半</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--vvh:100dvh;--vvtop:0px;--kbh:0px;--vvBottom:0px;--navBottom:calc(16px + env(safe-area-inset-bottom,0px) + var(--vvBottom));--navClear:calc(96px + env(safe-area-inset-bottom,0px) + var(--vvBottom));--bg:#101c28;--p:#1c2b3a;--p2:#24374a;--line:#38506a;--t:#f3ead8;--m:#b8c4cf;--g:#e8c476;--g2:#c99b3f;--r:16px}
+:root{--vvh:100dvh;--vvtop:0px;--kbh:0px;--vvBottom:0px;--navBottom:calc(16px + env(safe-area-inset-bottom,0px) + var(--vvBottom));--navClear:calc(136px + env(safe-area-inset-bottom,0px) + var(--vvBottom));--bg:#101c28;--p:#1c2b3a;--p2:#24374a;--line:#38506a;--t:#f3ead8;--m:#b8c4cf;--g:#e8c476;--g2:#c99b3f;--r:16px}
 html{background:#0d1620}body{margin:0;background-color:#0d1620;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,#0d1620,#162635);color:var(--t);min-height:100dvh}
 html.oracleLock,body.oracleLock{overflow:hidden;overscroll-behavior:none}
 body.oracleLock{position:fixed;left:0;right:0;width:100%}
@@ -71,13 +71,6 @@ nav button{pointer-events:auto;width:56px;height:56px;flex:none;border:2px solid
 nav .ni{display:block;font-size:24px;line-height:1}nav button.on{background:rgba(232,196,118,.22);border-color:var(--g);box-shadow:0 0 0 3px rgba(232,196,118,.45),0 4px 14px rgba(0,0,0,.3)}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px) + var(--vvBottom));transform:translateX(-50%) translateY(20px);background:#f3ead8;color:#24374a;font-weight:700;font-size:14px;border-radius:999px;padding:11px 18px;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
-#modal{position:fixed;inset:0;background:rgba(5,10,16,.62);z-index:80;display:none;align-items:flex-end;justify-content:center}
-#modal.on{display:flex}
-.mbox{background:var(--p);border:1px solid var(--line);border-radius:20px 20px 0 0;max-width:560px;width:100%;padding:18px}
-.mbox .who{display:flex;gap:12px;align-items:center;margin-bottom:8px}
-.mbox .av{width:52px;height:52px;border-radius:50%;background:var(--p2);display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;flex:none}
-.mbox .av img{width:100%;height:100%;object-fit:cover}
-.mbox p{font-size:16px;line-height:1.6;margin:6px 0 14px}
 #flagBox{position:absolute;top:10px;right:12px;width:52px;height:52px;border:1.5px dashed rgba(232,196,118,.75);border-radius:10px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:28px;color:#24374a}
 #flagBox img{width:100%;height:100%;object-fit:contain;border-radius:9px}
 #flagBox small{position:absolute;bottom:-15px;left:0;right:0;font-size:9px;color:var(--m)}
@@ -148,13 +141,11 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
 .flagTool:disabled{opacity:.4}
 .swatch{width:42px;height:42px;border-radius:50%;padding:0}
 .swatch[data-color="#ffffff"]{border-color:#9aa7b4}
-#doctrineSettingInput{width:100%;border:1.5px solid var(--g);border-radius:13px;background:rgba(16,28,40,.9);color:var(--t);font-size:18px;padding:13px;font-family:inherit}
-#doctrineSettingInput:disabled{opacity:.75}
 #s-colony{padding-top:0}
 #s-colony.on{display:block;position:fixed;inset:0;z-index:20;background:#79a95f}
 #s-colony .cwrap{position:absolute;inset:0;border:0;border-radius:0;aspect-ratio:auto}
 .colonyTools,.worldTools{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:12;display:flex;flex-direction:column;gap:9px}
-.colonyTools button,.worldTools button{width:46px;height:46px;border-radius:50%;border:2px solid rgba(232,196,118,.75);background:linear-gradient(180deg,rgba(238,241,245,.92),rgba(205,212,220,.88));color:#26313c;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:0}
+.colonyTools button,.worldTools button{width:46px;height:46px;border-radius:50%;border:2px solid rgba(232,196,118,.75);background:linear-gradient(180deg,rgba(199,207,216,.95),rgba(150,161,173,.92));color:#1d2833;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:0}
 .colonyTools button.on,.worldTools button.on{border-color:var(--g2);background:rgba(232,196,118,.55);box-shadow:0 0 0 3px rgba(232,196,118,.45),0 4px 14px rgba(0,0,0,.3)}
 #s-world{padding-top:0}
 #s-world.on{display:block;position:fixed;inset:0;z-index:20}
@@ -162,73 +153,98 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
 #colonyWrap{touch-action:none}
 #colonyWorld{position:absolute;left:0;top:0;width:333.33%;aspect-ratio:1;transform-origin:0 0;will-change:transform}
 #colonyWorld .grid,#colonyWorld #blds,#colonyWorld #people,#colonyWorld .night{position:absolute;inset:0}
-.mapPanel{position:absolute;z-index:13;width:min(252px,calc(100vw - 84px));max-height:min(46dvh,430px);display:none;flex-direction:column;background:linear-gradient(180deg,rgba(238,241,245,.96),rgba(205,212,220,.94));color:#26313c;border:2px solid var(--g);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.4);overflow:hidden;will-change:transform}
+.mapPanel{position:absolute;z-index:13;width:min(252px,calc(100vw - 84px));max-height:min(46dvh,430px);display:none;flex-direction:column;background:linear-gradient(180deg,rgba(199,207,216,.97),rgba(150,161,173,.96));color:#1d2833;border:2px solid var(--g);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.4);overflow:hidden;will-change:transform}
 .mapPanel.on{display:flex}
-.mapPanelHead{flex:none;display:flex;align-items:center;gap:8px;padding:8px 11px;background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(190,198,208,.65));border-bottom:1px solid rgba(201,155,63,.6);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mapPanelHead{flex:none;display:flex;align-items:center;gap:8px;padding:8px 11px;background:linear-gradient(180deg,rgba(226,232,238,.74),rgba(190,198,208,.65));border-bottom:1px solid rgba(201,155,63,.6);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .mapPanelHead:active{cursor:grabbing}
 .mapPanelTitle{flex:1;font-weight:800;font-size:14px}
-.mapPanelClose{border:0;background:transparent;color:#26313c;font-size:17px;padding:2px 4px}
+.mapPanelClose{border:0;background:transparent;color:#1d2833;font-size:17px;padding:2px 4px}
 .mapPanelBody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:9px 10px;scrollbar-width:none}
 .mapPanelBody::-webkit-scrollbar{display:none}
-.mapPanelBody .card{background:transparent;border:0;padding:0;margin:0;color:#26313c}
+.mapPanelBody .card{background:transparent;border:0;padding:0;margin:0;color:#1d2833}
 .mapPanelBody .log{max-height:none;color:#3c4a57}
 .mapPanelBody .log div{border-top-color:rgba(90,105,120,.35)}
-.mapPanelBody .log div:first-child{color:#26313c}
-.mapPanelBody .mut{color:#4a5a68}
-.mapPanelBody .chip{background:rgba(255,255,255,.65);border-color:rgba(120,135,150,.7);color:#26313c;padding:6px 9px;font-size:12.5px}
+.mapPanelBody .log div:first-child{color:#1d2833}
+.mapPanelBody .mut{color:#2f3f4d}
+.mapPanelBody .chip{background:rgba(226,232,238,.74);border-color:rgba(120,135,150,.7);color:#1d2833;padding:6px 9px;font-size:12.5px}
 .mapPanelBody .chip.on{background:var(--g);border-color:var(--g2);color:#2a1f08}
-.mapPanelBody .or{background:rgba(255,255,255,.6);border-color:rgba(120,135,150,.7);color:#26313c;padding:10px}
-.mapPanelBody .or span{color:#4a5a68}
+.mapPanelBody .or{background:rgba(226,232,238,.72);border-color:rgba(120,135,150,.7);color:#1d2833;padding:10px}
+.mapPanelBody .or span{color:#2f3f4d}
 .mapPanelBody .team{border-top-color:rgba(90,105,120,.35)}
-.mapPanelBody .bar label{color:#4a5a68}
+.mapPanelBody .bar label{color:#2f3f4d}
 .mapPanelBody .track{background:rgba(38,49,60,.25)}
-.mapPanelBody .ghost{border-color:rgba(120,135,150,.8);color:#26313c}
-.colonyPerson{display:flex;width:100%;align-items:center;gap:6px;text-align:left;border:1px solid rgba(120,135,150,.65);background:rgba(255,255,255,.55);color:#26313c;border-radius:11px;padding:7px 8px;margin:0 0 6px;font-size:12.5px}
+.mapPanelBody .ghost{border-color:rgba(120,135,150,.8);color:#1d2833}
+.colonyPerson{display:flex;width:100%;align-items:center;gap:6px;text-align:left;border:1px solid rgba(120,135,150,.65);background:rgba(226,232,238,.66);color:#1d2833;border-radius:11px;padding:7px 8px;margin:0 0 6px;font-size:12.5px}
 .colonyPerson.on{border-color:var(--g2);background:rgba(232,196,118,.35)}
 .colonyPerson .stats{margin-left:auto;gap:4px;font-size:11px}
 .mapPanelBody .minibar{width:20px}
 .mapPanelBody .og{grid-template-columns:1fr}
 .mapPanelBody .bars{gap:6px}
 
-/* ===== 銀底金框：教堂 / 神之數據 / 教義石壁 ===== */
-body.screen-church{background:linear-gradient(180deg,#dfe4ea,#c3ccd6);color:#26313c}
-body.screen-church header{background:linear-gradient(180deg,rgba(238,241,245,.97),rgba(205,212,220,.95));border:2px solid var(--g);color:#26313c}
-body.screen-church .res div{background:rgba(255,255,255,.6);border-color:rgba(201,155,63,.65);color:#4a5a68}
-body.screen-church .res b{color:#26313c}
-body.screen-church .happy{background:rgba(232,196,118,.3);border-color:var(--g2);color:#26313c}
+/* ===== 銀底金框：教堂 / 神之數據 / 教義聖文 ===== */
+body.screen-church{background:linear-gradient(180deg,#aeb9c4,#87939f);color:#1d2833}
+body.screen-church #app{padding-bottom:calc(var(--navClear) + 28px)}
+#s-church .popscroll{max-height:260px}
+body.screen-church header{background:linear-gradient(180deg,rgba(199,207,216,.98),rgba(155,166,178,.96));border:2px solid var(--g);color:#1d2833}
+body.screen-church .res div{background:rgba(226,232,238,.72);border-color:rgba(201,155,63,.65);color:#2f3f4d}
+body.screen-church .res b{color:#1d2833}
+body.screen-church .happy{background:rgba(232,196,118,.3);border-color:var(--g2);color:#1d2833}
 body.screen-church .happy b{color:#8a6420}
-body.screen-church .quest{background:rgba(255,255,255,.55);border-color:rgba(201,155,63,.65);color:#26313c}
+body.screen-church .quest{background:rgba(226,232,238,.66);border-color:rgba(201,155,63,.65);color:#1d2833}
 body.screen-church .quest b{color:#8a6420}
 body.screen-church .clock b{color:#8a6420}
 body.screen-church h1 small{color:#8a6420}
-.silverPage .card,#s-church .card{background:linear-gradient(180deg,rgba(238,241,245,.98),rgba(205,212,220,.96));border:2px solid var(--g);color:#26313c;box-shadow:0 8px 22px rgba(38,49,60,.22)}
-.silverPage .mut,#s-church .mut{color:#4a5a68}
-.silverPage .ghost,#s-church .ghost{border-color:rgba(201,155,63,.8);color:#26313c;background:rgba(255,255,255,.55)}
-#s-church .projline button{background:rgba(255,255,255,.6);border:1.5px solid var(--g2);color:#26313c}
-#s-church .popcard{background:rgba(255,255,255,.6);border:1px solid rgba(201,155,63,.7);color:#26313c}
+.silverPage .card,#s-church .card{background:linear-gradient(180deg,rgba(199,207,216,.98),rgba(155,166,178,.97));border:2px solid var(--g);color:#1d2833;box-shadow:0 8px 22px rgba(38,49,60,.22)}
+.silverPage .mut,#s-church .mut{color:#2f3f4d}
+.silverPage .ghost,#s-church .ghost{border-color:rgba(201,155,63,.8);color:#1d2833;background:rgba(226,232,238,.66)}
+#s-church .projline button{background:rgba(226,232,238,.72);border:1.5px solid var(--g2);color:#1d2833}
+#s-church .popcard{background:rgba(226,232,238,.72);border:1px solid rgba(201,155,63,.7);color:#1d2833}
 #s-church .popcard .heroMark{color:#8a6420}
-#doctrineStoneBtn{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(190,198,208,.8));border:2px solid var(--g2);color:#26313c}
-#godData,#doctrineSettings{background:linear-gradient(180deg,#dfe4ea,#c3ccd6);color:#26313c}
-#doctrineSettingInput{background:rgba(255,255,255,.85);color:#26313c;border-color:var(--g2)}
-.flagTool{background:rgba(255,255,255,.65);border-color:rgba(201,155,63,.75);color:#26313c}
+#doctrineStoneBtn{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(190,198,208,.8));border:2px solid var(--g2);color:#1d2833}
+#godData,#doctrineSettings{background:linear-gradient(180deg,#aeb9c4,#87939f);color:#1d2833}
+.flagTool{background:rgba(226,232,238,.74);border-color:rgba(201,155,63,.75);color:#1d2833}
 .flagTool.on{color:#8a6420}
 .doctrineMode{display:flex;gap:8px;margin:10px 0}
-.doctrineMode label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid rgba(201,155,63,.75);background:rgba(255,255,255,.6);border-radius:12px;padding:10px;font-weight:700;cursor:pointer}
+.doctrineMode label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid rgba(201,155,63,.75);background:rgba(226,232,238,.72);border-radius:12px;padding:10px;font-weight:700;cursor:pointer}
 .doctrineMode label:has(input:checked){background:rgba(232,196,118,.45);border-color:var(--g2)}
-#doctrinePreview{border:1.5px dashed var(--g2);border-radius:12px;padding:11px 13px;background:rgba(255,255,255,.55);line-height:1.65;overflow-wrap:anywhere}
+#doctrinePreview{border:1.5px dashed var(--g2);border-radius:12px;padding:11px 13px;background:rgba(226,232,238,.66);line-height:1.65;overflow-wrap:anywhere}
 .miracleSetting{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(120,135,150,.45)}
 .miracleSetting:first-of-type{border-top:0}
 .miracleSetting .msIcon{font-size:26px}
 .miracleSetting label{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap}
 .miracleSetting input{width:20px;height:20px;accent-color:var(--g2);vertical-align:-4px}
+/* ===== 教義聖文：一頁紙五條 ===== */
+#flagOnlyWrap{display:none;text-align:center;padding:6px 0 2px}
+#flagOnlyWrap.on{display:block}
+#flagOnlyWrap .flagPole{display:inline-flex;align-items:flex-start;filter:drop-shadow(0 8px 14px rgba(29,40,51,.35))}
+#flagOnlyWrap .pole{width:7px;height:190px;background:linear-gradient(90deg,#4a3421,#7a5a36,#4a3421);border-radius:99px;position:relative;flex:none}
+#flagOnlyWrap .pole:before{content:"";position:absolute;top:-13px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3cf,var(--g) 60%,var(--g2))}
+#flagOnlyWrap .flagFace{width:min(300px,68vw);aspect-ratio:3/2;border:2px solid var(--g2);border-radius:4px 14px 14px 4px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;font-size:64px;margin-top:4px}
+#flagOnlyWrap .flagFace img{width:100%;height:100%;object-fit:cover;display:block}
+.doctrinePaper{background:linear-gradient(180deg,#f6ecd4,#eadfc2)!important;border:2px solid var(--g2)!important;color:#33291a!important}
+.doctrinePaper h3{text-align:center;letter-spacing:6px;font-size:20px}
+.doctrineItem{padding:11px 2px;border-top:1px solid rgba(169,124,36,.45)}
+.doctrineItem:first-of-type{border-top:0}
+.doctrineHead{display:flex;align-items:center;gap:10px}
+.doctrineSeal{flex:none;width:30px;height:30px;border-radius:7px;background:#b33a32;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.doctrineText{flex:1;font-size:19px;font-weight:800;letter-spacing:2px;overflow-wrap:anywhere}
+.doctrineNote{margin:7px 0 0 40px;background:rgba(255,251,238,.72);border:1px solid rgba(169,124,36,.45);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.6;color:#4a3d28}
+.doctrineInput{flex:1;min-width:0;border:1.5px dashed var(--g2);border-radius:11px;background:rgba(255,251,238,.85);color:#33291a;font-size:17px;padding:11px;font-family:inherit}
+.doctrineSetBtn{flex:none;border:0;border-radius:11px;background:linear-gradient(180deg,var(--g),var(--g2));color:#2a1f08;font-weight:800;padding:11px 13px}
+.doctrineMeta{margin:5px 0 0 40px;font-size:12px;color:#6a5a3d}
+#doctrineStoneBtn .stoneFlag{width:74px;height:54px;font-size:34px}
+.claimLine{display:flex;align-items:center;gap:9px;margin-top:10px;background:rgba(226,232,238,.66);border:1.5px solid var(--g2);border-radius:12px;padding:9px 11px}
+.claimLine .claimText{flex:1;font-size:13px;line-height:1.5}
+.claimLine button{flex:none;border:0;border-radius:11px;background:linear-gradient(180deg,var(--g),var(--g2));color:#2a1f08;font-weight:800;padding:10px 14px}
+.claimLine button:disabled{opacity:.45}
 /* ===== 奇蹟圓形技能圖示（拖拉施放） ===== */
 .skillGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;justify-items:center;padding:4px 0}
 .skillBtn{position:relative;width:64px;height:64px;border-radius:50%;border:3px solid var(--g);background:radial-gradient(circle at 35% 30%,#fff8e6,#e8c476 55%,#b98a2e);color:#2a1f08;font-size:30px;line-height:1;padding:0;box-shadow:0 5px 14px rgba(0,0,0,.35),inset 0 -6px 12px rgba(90,60,10,.35);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .skillBtn:active{transform:scale(.94)}
 .skillBtn.off{filter:grayscale(.85);opacity:.55}
-.skillBtn .skillCost{position:absolute;right:-5px;bottom:-3px;background:#26313c;color:#f3ead8;border:1.5px solid var(--g);border-radius:999px;font-size:11px;font-weight:800;padding:2px 6px;line-height:1.2}
+.skillBtn .skillCost{position:absolute;right:-5px;bottom:-3px;background:#1d2833;color:#f3ead8;border:1.5px solid var(--g);border-radius:999px;font-size:11px;font-weight:800;padding:2px 6px;line-height:1.2}
 .skillBtn .skillCd{position:absolute;inset:0;border-radius:50%;background:rgba(16,28,40,.62);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
-.skillName{font-size:12px;font-weight:800;text-align:center;margin-top:3px;color:#26313c}
+.skillName{font-size:12px;font-weight:800;text-align:center;margin-top:3px;color:#1d2833}
 .skillWrap{display:flex;flex-direction:column;align-items:center}
 #skillGhost{position:fixed;z-index:97;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid var(--g);background:radial-gradient(circle at 35% 30%,#fff8e6,#e8c476 55%,#b98a2e);display:none;align-items:center;justify-content:center;font-size:30px;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.45);opacity:.94}
 #skillGhost.on{display:flex}
@@ -238,7 +254,7 @@ body.screen-church h1 small{color:#8a6420}
 .mapPanelBody{flex:1;min-height:0}
 .panelResize{position:absolute;right:0;bottom:0;width:34px;height:34px;z-index:5;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 5px 3px 0;color:#8a6420;font-size:17px;font-weight:800;cursor:nwse-resize;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #projPanel{position:fixed;z-index:46}
-#projPanel .mapPanelBody .mut{color:#4a5a68}
+#projPanel .mapPanelBody .mut{color:#2f3f4d}
 @media(max-width:400px){.res{grid-template-columns:repeat(7,1fr)}.popgrid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <div id="app">
@@ -294,14 +310,15 @@ body.screen-church h1 small{color:#8a6420}
 </section>
 
 <section class="screen" id="s-church">
- <div class="card"><button class="pri" id="oracleBtn" onclick="openOracle()">頒布神諭</button>
-  <div class="mut" style="margin-top:7px" id="oracleCost"></div></div>
- <div class="card"><h3>🪨 教義石壁</h3><button id="doctrineStoneBtn" onclick="openDoctrineSettings()" aria-label="開啟教義與旗幟設定"></button></div>
+ <div class="card"><button class="pri" id="oracleBtn" onclick="openOracle()">📜 頒布神諭</button>
+  <div class="mut" style="margin-top:7px" id="oracleCost"></div>
+  <div class="claimLine"><div class="claimText" id="ptsClaimText"></div><button id="ptsClaimBtn" onclick="claimDailyPoints()">🔆 領取點數</button></div></div>
+ <div class="card"><h3>📜 教義聖文</h3><button id="doctrineStoneBtn" onclick="openDoctrineSettings()" aria-label="開啟教義聖文與旗幟設定"></button></div>
  <div class="card" style="padding:10px 14px"><div id="oracleNow" class="mut"></div></div>
  <div class="card" style="padding:10px 14px"><div class="projline">
-  <button onclick="toggleProj('proj')">🏗️ <span id="projCount">0</span></button>
-  <button onclick="toggleProj('exp')">🧭 <span id="expCount">0</span></button></div></div>
- <div class="card"><h3>👥</h3><div id="popOverview"></div></div>
+  <button onclick="toggleProj('proj')">🏗️ 工程進行中 <span id="projCount">0</span></button>
+  <button onclick="toggleProj('exp')">🧭 探索隊 <span id="expCount">0</span></button></div></div>
+ <div class="card"><h3>👥 人口總覽</h3><div id="popOverview"></div></div>
 </section>
 </div>
 <div id="oracleScreen">
@@ -333,8 +350,9 @@ body.screen-church h1 small{color:#8a6420}
  <div id="godDataBody" style="margin-top:12px"></div>
 </div></div>
 <div id="doctrineSettings" class="silverPage"><div class="in">
- <div class="tr"><b style="font-size:20px">🪨 教義石壁</b><button class="ghost icobtn" onclick="closeDoctrineSettings()" title="返回" aria-label="返回">↩️</button></div>
- <div class="card" style="margin-top:12px"><h3>🚩 旗幟 <span id="flagLock" class="mut"></span></h3>
+ <div class="tr"><b style="font-size:20px">📜 教義聖文</b><button class="ghost icobtn" onclick="closeDoctrineSettings()" title="返回" aria-label="返回">↩️</button></div>
+ <div id="flagOnlyWrap" aria-label="已定旗幟"></div>
+ <div class="card" id="flagSetWrap" style="margin-top:12px"><h3>🚩 旗幟 <span id="flagLock" class="mut"></span></h3>
   <canvas id="flagCanvas" width="600" height="400" aria-label="旗幟畫布"></canvas>
   <div id="flagTools">
    <div class="flagTools" id="flagBgTools" aria-label="旗幟底色">
@@ -352,16 +370,7 @@ body.screen-church h1 small{color:#8a6420}
    <button class="pri" id="flagSaveBtn" style="margin-top:12px" onclick="inscribeFlag()">🚩🔒 定下旗幟</button>
   </div>
  </div>
- <div class="card"><h3>🪨 教義 <span id="doctrineLock" class="mut"></span></h3>
-  <input id="doctrineSettingInput" maxlength="10" placeholder="✍️ 自由寫，10字內" oninput="doctrineCount()" onfocus="setTimeout(()=>this.scrollIntoView({block:'center'}),300)">
-  <div class="mut" style="display:flex;justify-content:space-between;margin-top:7px"><span>定了不可改</span><span id="doctrineCharCount">0/10</span></div>
-  <div class="doctrineMode" role="radiogroup" aria-label="教義刻法">
-   <label><input type="radio" name="doctrineMode" value="raw" checked onchange="doctrineCount()">🪨 原文刻下</label>
-   <label><input type="radio" name="doctrineMode" value="beautify" onchange="doctrineCount()">🧎 神父美化</label>
-  </div>
-  <div class="mut" style="margin-bottom:5px">石壁預覽</div><div id="doctrinePreview">—</div>
-  <button class="pri" id="doctrineSaveBtn" style="margin-top:12px" onclick="inscribeDoctrine()">🪨🔒 刻下教義</button>
- </div>
+ <div class="card doctrinePaper"><h3>教義聖文</h3><div id="doctrineList"></div></div>
 </div></div>
 <nav><div class="in">
 <button id="n-world" onclick="go('world')"><span class="ni">🗺️</span></button>
@@ -369,16 +378,15 @@ body.screen-church h1 small{color:#8a6420}
 <button id="n-church" onclick="go('church')"><span class="ni">⛪</span></button>
 </div></nav>
 <div id="toast"></div>
-<div id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 <script>
 "use strict";
 /* ===== 美術預留：日後填圖片路徑/網址即換圖，留空自動用 emoji 佔位 ===== */
 const ASSETS={map_colony:"",map_sea:"",map_forest:"",map_mountain:"",map_threat:"",bg_world:"",bg_church:"",
  b_church:"",b_camp:"",b_farm:"",b_warehouse:"",b_medical:"",b_wall:"",b_construction:"",
  p_cautious:"",p_brave:"",p_diligent:"",p_lazy:"",p_timid:"",p_free:"",
- miracle_rain:"",miracle_grace:"",miracle_lightning:"",threat_beast:"",ui_quest:"",ui_daily:"",flag:"",priest:"",doctrine_stone:""};
+ miracle_rain:"",miracle_grace:"",miracle_lightning:"",miracle_revive:"",threat_beast:"",ui_quest:"",ui_daily:"",flag:"",priest:"",doctrine_sacred:""};
 const FALLBACK={map_colony:"🏘️",map_sea:"🌊",map_forest:"🌲",map_mountain:"⛰️",map_threat:"🐺",b_church:"⛪",b_camp:"🏕️",b_farm:"🌾",b_warehouse:"🏚️",b_medical:"🏥",b_wall:"🧱",b_construction:"🚧",
- p_cautious:"🦉",p_brave:"🦁",p_diligent:"🐜",p_lazy:"🦥",p_timid:"🐰",p_free:"🦅",miracle_rain:"🌧️",miracle_grace:"🕊️",miracle_lightning:"⚡",threat_beast:"🐺",ui_quest:"📜",ui_daily:"🌅",flag:"🚩",priest:"🧎"};
+ p_cautious:"🦉",p_brave:"🦁",p_diligent:"🐜",p_lazy:"🦥",p_timid:"🐰",p_free:"🦅",miracle_rain:"🌧️",miracle_grace:"🕊️",miracle_lightning:"⚡",miracle_revive:"✨",threat_beast:"🐺",ui_quest:"📜",ui_daily:"🌅",flag:"🚩",priest:"🧎"};
 function icon(k){const a=ASSETS[k];return a?`<img src="${a}" alt="">`:(FALLBACK[k]||"✨")}
 /* ===== 數值集中管理 ===== */
 const CFG={start:{food:32,wood:28,stone:22,med:4,faith:10,pts:20},demoMinPerSec:6,normalMinPerSec:0.2,
@@ -413,18 +421,19 @@ const BUILDS={
  campUp:{name:"營地擴充",icon:"b_camp",x:33.5,y:35.7,cost:{wood:14},min:360,desc:"床位 6 → 9"},
  farmUp:{name:"農田升級",icon:"b_farm",x:46.2,y:35.7,cost:{wood:10,stone:4},min:360,desc:"產糧 8 → 13／日"}};
 const MIRACLES={
- rain:{name:"降雨",icon:"miracle_rain",cost:10,cd:720,desc:m=>`農田即時 +${Math.round(8*m)} 食物；戰鬥中野獸傷害減半`},
- grace:{name:"神恩",icon:"miracle_grace",cost:15,cd:1440,desc:m=>`❤️ +${Math.round(25*m)} · 😊 +10`},
- lightning:{name:"閃電",icon:"miracle_lightning",cost:20,cd:1440,desc:m=>`🐺 −${Math.round(45*m)} · 😊 −3`}};
+ rain:{name:"降雨",icon:"miracle_rain",cost:15,cd:720,desc:m=>`農田即時 +${Math.round(8*m)} 食物；戰鬥中野獸傷害減半`},
+ grace:{name:"神恩",icon:"miracle_grace",cost:25,cd:1440,desc:m=>`❤️ +${Math.round(25*m)} · 😊 +10`},
+ lightning:{name:"閃電",icon:"miracle_lightning",cost:45,cd:1440,desc:m=>`🐺 −${Math.round(45*m)} · 😊 −3`},
+ revive:{name:"復活",icon:"miracle_revive",cost:90,cd:43200,desc:m=>`令一名死者復活，❤️ 回復至 50（死後 2 遊戲日內）`}};
 /* ===== 狀態 ===== */
 const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),_hc=new WeakMap(),setHTML=(el,h)=>{if(el&&_hc.get(el)!==h){_hc.set(el,h);el.innerHTML=h}}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.round(rnd(a,b)), pick=a=>a[Math.floor(Math.random()*a.length)];
-let S=null, screen="colony", selLoc="forest", selFocus="auto", selPerson=null, modalQ=[];
+let S=null, screen="colony", selLoc="forest", selFocus="auto", selPerson=null;
 function newState(){return{v:1,time:480,speed:"demo",res:{...CFG.start},faith:CFG.start.faith,pts:CFG.start.pts,
- people:Object.keys(PERS).map((k,i)=>({id:i,per:k,x:36.4+i*1.44,y:41.2+(i%2)*2.4,tx:40,ty:40,act:"idle",label:"休息",mood:75,hp:100,hunger:20,until:0,bubble:"",bubbleUntil:0,explore:0,team:null,build:null})),
+ people:Object.keys(PERS).map((k,i)=>({id:i,per:k,x:36.4+i*1.44,y:41.2+(i%2)*2.4,tx:40,ty:40,act:"idle",label:"休息",mood:75,hp:100,hunger:20,faith:55,until:0,bubble:"",bubbleUntil:0,explore:0,team:null,build:null})),
  built:{warehouse:false,medical:false,wall:false,campUp:false,farmUp:false},construction:null,
- teams:[],oracle:null,doctrine:"",doctrineRaw:"",doctrineBeautified:false,mapV:2,miraclePrefs:{rain:{show:true},grace:{show:true},lightning:{show:true},confirm:false},flagImage:"",flagBg:"#ffffff",oracleFreeDay:0,priest:{mood:60,faith:60},questStep:0,daily:{idx:ri(0,5),done:false,day:1},flags:{},
+ teams:[],oracle:null,doctrine:"",doctrineRaw:"",doctrineBeautified:false,doctrines:[null,null,null,null,null],ptsClaim:{bank:0,lastDay:""},mapV:2,miraclePrefs:{rain:{show:true},grace:{show:true},lightning:{show:true},revive:{show:true},confirm:false},flagImage:"",flagBg:"#ffffff",oracleFreeDay:0,priest:{mood:60,faith:60},questStep:0,daily:{idx:ri(0,5),done:false,day:1},flags:{},
  threat:{state:"none",warnAt:CFG.threatFirstWarn,hp:0,max:0,endsAt:0,count:0,rainShield:false},
- cd:{rain:0,grace:0,lightning:0},deathPenalty:0,lastPeriod:1,lastDay:0,log:[],savedAt:Date.now()}}
+ cd:{rain:0,grace:0,lightning:0,revive:0},deathPenalty:0,lastPeriod:1,lastDay:0,log:[],savedAt:Date.now()}}
 const SAVE_KEY="cgs_v1",SAVE_BACKUP_KEY="cgs_v1_backup",SAVE_VERSION=1;
 function saveChecksum(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
 function validSave(s){return !!(s&&s.v===SAVE_VERSION&&typeof s.time==="number"&&s.res&&Array.isArray(s.people)&&s.people.length)}
@@ -438,10 +447,23 @@ function save(){S.savedAt=Date.now();try{const packed=packSave(S),prev=localStor
   localStorage.setItem(SAVE_KEY,packed);
   if(!unpackSave(localStorage.getItem(SAVE_KEY))&&prev)localStorage.setItem(SAVE_KEY,prev)}catch(e){}}
 function load(){let s=null;try{s=unpackSave(localStorage.getItem(SAVE_KEY))||unpackSave(localStorage.getItem(SAVE_BACKUP_KEY))}catch(e){}
- if(s){S=s;migrate();offline();save();return}
- S=newState();log("民眾在這片土地安頓下來，望向教堂，等待神諭。")}
+ if(s){S=s;migrate();offline();accrueDailyPoints();save();return}
+ S=newState();accrueDailyPoints();log("民眾在這片土地安頓下來，望向教堂，等待神諭。")}
 function migrate(){delete S.prays;if(typeof S.doctrine!=="string")S.doctrine="";
  if(typeof S.doctrineRaw!=="string")S.doctrineRaw=S.doctrine;if(typeof S.doctrineBeautified!=="boolean")S.doctrineBeautified=false;
+ if(!Array.isArray(S.doctrines))S.doctrines=[];
+ S.doctrines=S.doctrines.slice(0,5);while(S.doctrines.length<5)S.doctrines.push(null);
+ S.doctrines=S.doctrines.map(d=>d&&typeof d==="object"&&typeof d.text==="string"&&d.text?d:null);
+ if(!S.doctrines.some(Boolean)&&S.doctrine)S.doctrines[0]={text:S.doctrine,raw:S.doctrineRaw||S.doctrine,beautified:!!S.doctrineBeautified,note:"",readyAt:0};
+ const _usedNotes=new Set();
+ S.doctrines.forEach(d=>{if(!d)return;if(typeof d.raw!=="string")d.raw=d.text;
+  if(typeof d.note!=="string"||!d.note)d.note=priestExplain(d.raw||d.text,_usedNotes);
+  _usedNotes.add(d.note);if(typeof d.readyAt!=="number")d.readyAt=0});
+ syncLegacyDoctrine();
+ if(!S.ptsClaim||typeof S.ptsClaim!=="object")S.ptsClaim={bank:0,lastDay:""};
+ if(!isFinite(+S.ptsClaim.bank)||+S.ptsClaim.bank<0)S.ptsClaim.bank=0;
+ if(typeof S.ptsClaim.lastDay!=="string")S.ptsClaim.lastDay="";
+ S.people.forEach(p=>{if(!isFinite(+p.faith))p.faith=55;p.faith=clamp(+p.faith,0,100)});
  if(!S.miraclePrefs||typeof S.miraclePrefs!=="object")S.miraclePrefs={};
  for(const k of Object.keys(MIRACLES)){if(!S.miraclePrefs[k]||typeof S.miraclePrefs[k]!=="object")S.miraclePrefs[k]={show:true};
   if(typeof S.miraclePrefs[k].show!=="boolean")S.miraclePrefs[k].show=true}
@@ -451,7 +473,7 @@ function migrate(){delete S.prays;if(typeof S.doctrine!=="string")S.doctrine="";
  if(typeof S.flagImage!=="string"||!/^data:image\/(png|jpeg|webp);base64,/.test(S.flagImage))S.flagImage="";
  if(S.flagBg!=="#000000"&&S.flagBg!=="#ffffff")S.flagBg="#ffffff";if(!S.oracleFreeDay)S.oracleFreeDay=0;
  if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.teams))S.teams=[];if(!S.built)S.built={};
- if(!S.cd)S.cd={rain:0,grace:0,lightning:0};if(!S.flags)S.flags={};if(!S.daily)S.daily={idx:0,done:false,day:1};
+ if(!S.cd||typeof S.cd!=="object")S.cd={};for(const k of Object.keys(MIRACLES))if(!isFinite(+S.cd[k]))S.cd[k]=0;if(!S.flags)S.flags={};if(!S.daily)S.daily={idx:0,done:false,day:1};
  if(!S.threat)S.threat={state:"none",warnAt:S.time+CFG.threatFirstWarn,hp:0,max:0,endsAt:0,count:0,rainShield:false};
  if(!S.priest)S.priest={mood:60,faith:60};
  if(S.oracle&&S.oracle.type&&!S.oracle.intent){const map={develop:["gather","發展"],bless:["rest","庇佑"],explore:["explore","探索"]};
@@ -463,18 +485,34 @@ function offline(){const realMin=(Date.now()-(S.savedAt||Date.now()))/60000;if(r
   S.time+=gameMin;log(`離線期間過了約 ${days} 遊戲日，民眾自行生活，無人死去。`)}}
 function log(t){S.log.unshift(t);S.log=S.log.slice(0,40)}
 let toastT=null;function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),2600)}
-function showDialog(per,line){modalQ.push({per,line});if(modalQ.length===1)renderModal()}
-function renderModal(){const m=modalQ[0];if(!m){$("modal").classList.remove("on");return}
- const p=S.people.find(x=>x.per===m.per),name=p?PERS[m.per].person+"（"+PERS[m.per].name+"）":"民眾";
- $("mbox").innerHTML=`<div class="who"><div class="av">${icon("p_"+m.per)}</div><b>${name}</b></div><p>「${m.line}」</p><button class="pri" onclick="closeModal()">知道了</button>`;
- $("modal").classList.add("on")}
-function closeModal(){modalQ.shift();renderModal()}
+function showDialog(per,line){const p=S.people.find(x=>x.per===per);
+ const name=p?PERS[per].person:"民眾";log(`${name}：「${line}」`);
+ if(p&&!p.team){p.bubble=line;p.bubbleUntil=Date.now()+6000}}
 /* ===== 幸福與神力 ===== */
 function happiness(){const ps=S.people;if(!ps.length)return 0;
  const mood=ps.reduce((a,p)=>a+p.mood,0)/ps.length,hp=ps.reduce((a,p)=>a+p.hp,0)/ps.length;
  return clamp(Math.round(mood*(0.6+0.4*hp/100)-S.deathPenalty),0,100)}
 function strength(){const h=happiness();return h>=85?1.5:h>=70?1.25:h>=50?1:h>=30?.8:.6}
 function happyName(){const h=happiness();return h>=85?"榮耀":h>=70?"蒙福":h>=50?"平穩":h>=30?"動搖":"衰弱"}
+function settlementScale(){const n=S.people.length;
+ return n>=60?{name:"城市",cap:60}:n>=30?{name:"小鎮",cap:40}:n>=15?{name:"村落",cap:25}:{name:"營地",cap:15}}
+function believerCount(){return S.people.reduce((a,p)=>a+((+p.faith||0)>50?(p.fanatic?3:1):0),0)}
+function dailyPointsAmount(){const cap=settlementScale().cap;
+ return clamp(Math.round(believerCount()*strength()*0.5),Math.ceil(cap*0.4),cap)}
+function localDayKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dayKeyDiff(a,b){const pa=a.split("-").map(Number),pb=b.split("-").map(Number);
+ if(pa.length!==3||pb.length!==3||pa.some(isNaN)||pb.some(isNaN))return 0;
+ return Math.round((Date.UTC(pb[0],pb[1]-1,pb[2])-Date.UTC(pa[0],pa[1]-1,pa[2]))/86400000)}
+function accrueDailyPoints(){if(!S.ptsClaim)S.ptsClaim={bank:0,lastDay:""};
+ const today=localDayKey(),cap=settlementScale().cap;
+ if(!S.ptsClaim.lastDay){S.ptsClaim.bank=Math.min(cap*2,(+S.ptsClaim.bank||0)+dailyPointsAmount());S.ptsClaim.lastDay=today;return true}
+ const diff=dayKeyDiff(S.ptsClaim.lastDay,today);
+ if(diff>0){S.ptsClaim.bank=Math.min(cap*2,(+S.ptsClaim.bank||0)+dailyPointsAmount()*Math.min(diff,2));
+  S.ptsClaim.lastDay=today;return true}
+ return false}
+function claimDailyPoints(){accrueDailyPoints();const amt=Math.floor(S.ptsClaim.bank||0);
+ if(amt<=0){toast("今日點數已領取，明日 00:00 再來");return}
+ S.pts+=amt;S.ptsClaim.bank=0;log(`領取每日神力點數 +${amt}。`);toast(`🔆 點數 +${amt}`);save();render()}
 function beds(){return S.built.campUp?9:6}
 function periodName(){const h=Math.floor(S.time%1440/60);return h>=6&&h<12?"早上":h<18?"中午":h<24?"晚上":"凌晨"}
 /* ===== 渲染 ===== */
@@ -700,20 +738,24 @@ function canAfford(c){return Object.entries(c).every(([k,v])=>S.res[k]>=v)}
 function oracleCostToday(){return S.oracleFreeDay===Math.floor(S.time/1440)+1?5:0}
 function statusSym(x){const d=[];if(x.hunger>70)d.push("🍞⚠️");if(x.hp<50)d.push("❤️⚠️");if(x.mood<40)d.push("😟");return d.join(" ")}
 function renderChurch(){
- setHTML($("doctrineStoneBtn"),`<span class="stoneTop"><span class="stoneFlag">${S.flagImage?`<img src="${S.flagImage}" alt="旗幟">`:icon("flag")}</span><span class="stoneText">${S.doctrine?"「"+esc(S.doctrine)+"」 🔒":"🪨 —"}</span><span class="stoneGo">›</span></span>`);
+ const doctrineSet=S.doctrines.filter(Boolean).length;
+ setHTML($("doctrineStoneBtn"),`<span class="stoneTop"><span class="stoneFlag">${S.flagImage?`<img src="${S.flagImage}" alt="旗幟圖示">`:icon("flag")}</span><span class="stoneText">教義聖文 · 已定 ${doctrineSet}/5 條<br><small>按下進入</small></span><span class="stoneGo">›</span></span>`);
  const inCity=S.people.filter(x=>!x.team).length,avgM=Math.round(S.people.reduce((a,x)=>a+x.mood,0)/S.people.length);
  const hungry=S.people.filter(x=>x.hunger>70).length,hurt=S.people.filter(x=>x.hp<50).length,low=S.people.filter(x=>x.mood<40).length;
  const many=S.people.length>12;
- setHTML($("popOverview"),`<div class="mut">👥<b style="color:#26313c">${S.people.length}</b> 🏘️${inCity} 🧭${S.people.length-inCity} · ${moodIcon(avgM)}${avgM} · 🛏️${beds()}
+ setHTML($("popOverview"),`<div class="mut">👥<b style="color:#1d2833">${S.people.length}</b> 🏘️${inCity} 🧭${S.people.length-inCity} · ${moodIcon(avgM)}${avgM} · 🛏️${beds()}
   ${hungry?`· <span class="warn">🍞⚠️${hungry}</span>`:""}${hurt?`· <span class="warn">❤️⚠️${hurt}</span>`:""}${low?`· <span class="warn">😟${low}</span>`:""}</div>
   <div class="popgrid popscroll">${S.people.map(x=>many
    ?`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"👑":""}</div><b>${icon("p_"+x.per)} ${PERS[x.per].person}</b>${statusSym(x)?`<div>${statusSym(x)}</div>`:""}</button>`
    :`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"👑":""}</div><span class="buff">${x.mood>=70?"✨":""}</span><span class="debuff">${statusSym(x)}</span><b>${icon("p_"+x.per)} ${PERS[x.per].person}</b><div class="prof">${x.prof||actIcon(x)}</div></button>`).join("")}</div>`);
  const projCount=(S.construction?1:0)+1;
  $("projCount").textContent=projCount;$("expCount").textContent=S.teams.length;
- setHTML($("oracleNow"),S.oracle?`▶️「<b style="color:#8a6420">${S.oracle.text}</b>」📅${Math.floor(S.oracle.deadline/1440)+1} · 🔆+3 🙏+3 😊+4`:"📜 —");
+ setHTML($("oracleNow"),S.oracle?`📜 <b>神諭進行中</b>：「<b style="color:#8a6420">${esc(S.oracle.text)}</b>」· 期限第 ${Math.floor(S.oracle.deadline/1440)+1} 日 · 完成獎勵 🔆+3 🙏+3 😊+4`:"📜 <b>神諭進行中</b>：現時無神諭進行中");
  $("oracleBtn").disabled=S.pts<oracleCostToday();$("oracleSendBtn").disabled=S.pts<oracleCostToday();$("oracleBtn").textContent="📜 頒布神諭";
- $("oracleCost").textContent=oracleCostToday()===0?"🔆0 · ❓🔆0":"🔆5 · ❓🔆0"}
+ $("oracleCost").textContent=oracleCostToday()===0?"今日首道神諭免費（🔆0）· 無法理解不扣點（🔆0）":"其後每道神諭 🔆5 · 無法理解不扣點（🔆0）";
+ accrueDailyPoints();const _scale=settlementScale(),_bank=Math.floor(S.ptsClaim.bank||0);
+ $("ptsClaimText").innerHTML=`🔆 <b>每日點數</b>：可領 <b>${_bank}</b> 點<br>每日 00:00 重置 · 可累積 2 日 · ${_scale.name}上限 ${_scale.cap}／日（保底 ${Math.ceil(_scale.cap*0.4)}）`;
+ $("ptsClaimBtn").disabled=_bank<=0;$("ptsClaimBtn").textContent=_bank>0?`🔆 領取 ${_bank} 點`:"今日已領取"}
 function toggleProj(kind){const panel=$("projPanel");
  if(projOpen===kind){closeProj();return}
  projOpen=kind;let rows=[];
@@ -738,7 +780,8 @@ function openGodData(){const inCity=S.people.filter(x=>!x.team).length;
  😊 幸福 ${happiness()}（${happyName()}）· ⚡×${strength()} · 🙏 信仰 ${Math.round(S.faith)} · 🔆 點數 ${Math.floor(S.pts)}<br>
  🍞${Math.floor(S.res.food)} 🪵${Math.floor(S.res.wood)} 🪨${Math.floor(S.res.stone)} 💊${Math.floor(S.res.med)}<br>
  🏗️ ${S.construction?BUILDS[S.construction.id].name+" "+Math.round(S.construction.progress/S.construction.total*100)+"%":"—"} · 🧭 探索隊 ${S.teams.length}<br>
- ✅ 建築 ${built}<br>🪨 教義 ${S.doctrine?"「"+esc(S.doctrine)+"」"+(S.doctrineBeautified?`（神父美化 · 原文「${esc(S.doctrineRaw)}」）`:""):"—"} · 🚩 ${S.flagImage?"🔒":"—"}<br>
+ ✅ 建築 ${built}<br>📜 教義聖文 ${S.doctrines.filter(Boolean).length}/5${S.doctrines.filter(Boolean).length?"："+S.doctrines.filter(Boolean).map(d=>"「"+esc(d.raw||d.text)+"」").join(" "):""} · 🚩 旗幟 ${S.flagImage?"已定 🔒":"未定"}<br>
+ 🔆 每日點數：可領 ${Math.floor(S.ptsClaim.bank||0)}（${settlementScale().name}上限 ${settlementScale().cap}／日，保底 ${Math.ceil(settlementScale().cap*0.4)}，信徒 ${believerCount()} × 幸福倍率 ×${strength()} × 0.5，每日 00:00 重置，可累積 2 日）<br>
  📜 神諭 ${S.oracle?"「"+S.oracle.text+"」":"—"} · 🐺 ${S.threat.state==="battle"?"⚔️":S.threat.state==="warn"?"⚠️":"—"}</div></div>
  <div class="card"><h3>⚡ 奇蹟詳細設定</h3>
  <div class="mut">世界地圖拖拉圓形技能圖示至目標施放，長按 1.5 秒看資訊。幸福倍率 ⚡×${m} 影響效果與冷卻。</div>
@@ -758,7 +801,7 @@ function lpDetail(kind){if(kind.startsWith("miracle:")){const k=kind.slice(8),mi
  const resMap={rFood:["🍞 食物",Math.floor(S.res.food),"農田每日 +"+(S.built.farmUp?CFG.farmYield2:CFG.farmYield)+"，約可支撐 "+(S.people.length?Math.floor(S.res.food/S.people.length):0)+" 日"],
   rWood:["🪵 木材",Math.floor(S.res.wood),"建設材料，探索森林取得"],rStone:["🪨 石材",Math.floor(S.res.stone),"建設材料，探索高山取得"],
   rMed:["💊 藥品",Math.floor(S.res.med),"治療傷者"],rFaith:["🙏 信仰",Math.round(S.faith),"民眾對神明的信任"],
-  rPts:["🔆 神明點數",Math.floor(S.pts),"施放奇蹟與頒布神諭"],rPop:["👥 人口",S.people.length,"🏘️ 城內 "+S.people.filter(x=>!x.team).length+" · 🧭 探索 "+S.teams.reduce((a,t)=>a+t.members.length,0)+" · 🛏️ 床位 "+beds()]};
+  rPts:["🔆 神明點數",Math.floor(S.pts),"施放奇蹟與頒布神諭；每日 00:00 可領 "+Math.floor(S.ptsClaim.bank||0)+" 點（可累積 2 日）"],rPop:["👥 人口",S.people.length,"🏘️ 城內 "+S.people.filter(x=>!x.team).length+" · 🧭 探索 "+S.teams.reduce((a,t)=>a+t.members.length,0)+" · 🛏️ 床位 "+beds()]};
  const r=resMap[kind.slice(4)];return r?`<b>${r[0]}</b> ${r[1]}<br>${r[2]}`:""}
 let lpTimer=null,lpRaf=null,lpFired=false,lpPointerId=null,lpX=0,lpY=0;
 const LP_MS=1500,LP_MOVE_PX=12,LP_CIRC=150.8;
@@ -781,7 +824,7 @@ document.addEventListener("pointermove",e=>{if(lpPointerId!==null&&e.pointerId==
 document.addEventListener("scroll",()=>{if(lpPointerId!==null)lpCancel()},{passive:true,capture:true});
 document.addEventListener("contextmenu",e=>{if(e.target.closest("[data-lp]"))e.preventDefault()});
 document.addEventListener("click",e=>{if(lpFired){e.preventDefault();e.stopPropagation();lpFired=false}},true);
-/* ===== 教義石壁設定：旗幟在上、教義在下，各自定下後不可改 ===== */
+/* ===== 教義聖文設定：旗幟在上、一頁紙五條教義 ===== */
 const FLAG_COLORS=["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#8e24aa","#000000","#ffffff"];
 let flagDraft={bg:"#ffffff",strokes:[]},flagColor=FLAG_COLORS[0],flagSize=12,flagEraser=false,flagDrawing=null;
 function flagPoint(e){const c=$("flagCanvas"),r=c.getBoundingClientRect();
@@ -808,30 +851,44 @@ function setFlagColor(color){flagColor=color;flagEraser=false;syncFlagTools()}
 function setFlagSize(size){flagSize=size;syncFlagTools()}
 function toggleFlagEraser(){flagEraser=!flagEraser;syncFlagTools()}
 function undoFlagStroke(){if(S.flagImage||!flagDraft.strokes.length)return;flagDraft.strokes.pop();drawFlagDraft()}
-function priestBeautify(v){const t=v.trim();
- const theme=/糧|食|農|豐/.test(t)?"願土地豐盛，眾人有糧，心中無懼"
-  :/守|護|牆|防|安/.test(t)?"願家園得守護，風雨之中，眾人彼此扶持"
-  :/愛|善|助|扶|和/.test(t)?"願眾人彼此相愛，扶弱濟貧，同行於光明"
-  :/信|神|敬|拜/.test(t)?"願信心如燈長明，眾人仰望神明，心懷敬畏與盼望"
-  :"願此言如燈照路、如種入土，在眾人心中生長，世代守之";
- return`神明垂聽子民之心：「${t}」。${theme}。`}
-function doctrineMode(){const r=document.querySelector('input[name="doctrineMode"]:checked');return r?r.value:"raw"}
-function doctrineCount(){const input=$("doctrineSettingInput"),n=[...input.value].length;
- $("doctrineCharCount").textContent=n+"/10";
- const v=input.value.trim(),prev=$("doctrinePreview");
- if(prev)prev.textContent=S.doctrine?S.doctrine:(v?(doctrineMode()==="beautify"?priestBeautify(v):v):"—");
- return n}
+const PRIEST_UNKNOWN=["神父無法領悟此等深奧神文。","神父默然，尚未參透此義。","此義如霧，神父仍在尋路。","神父低頭沉思，未敢妄言。","天機深遠，神父只窺一角。","神父捧讀良久，仍未得其門。","此文如星，神父望之而敬。","神父合掌默想，未敢輕解。","義理幽深，神父願再參悟。","神父自愧愚鈍，未明神意。"];
+function priestExplain(v,used=new Set()){const t=(v||"").trim();
+ const themes=[
+  [/糧|食|農|豐|耕/,"神父：土地不會辜負流汗的人，糧倉滿，心才安。"],
+  [/守|護|牆|防|安|家園/,"神父：牆內是家人，牆外是試煉；守護不是恐懼，是愛。"],
+  [/愛|善|助|扶|和|仁/,"神父：對弱者伸手，就是對神伸手。"],
+  [/信|神|敬|拜|禱/,"神父：信心如燈，照亮眾人前行的路。"],
+  [/勤|工|勞|作/,"神父：雙手不停，家園便一日日長成。"],
+  [/自由|自主|自在/,"神父：神明給人選擇，眾人也要為選擇負責。"],
+  [/智|學|知|書|文/,"神父：求知使人明辨，不輕信、不盲從。"],
+  [/平|靜|寧/,"神父：心安之處，便是家園安穩之處。"],
+  [/勇|戰|勝|強/,"神父：勇氣不是不怕，是怕仍站在家人前面。"],
+  [/節|儉|惜|省/,"神父：珍惜每一分物資，是對明天的守護。"],
+  [/生|育|子|傳|世代/,"神父：孩子是土地的種子，要用愛與耐心養育。"],
+  [/死|葬|念|憶/,"神父：記住離去的人，活著的人才知珍惜。"]];
+ for(const[re,note]of themes)if(re.test(t)&&!used.has(note))return note;
+ return PRIEST_UNKNOWN.find(x=>!used.has(x))||PRIEST_UNKNOWN[0]}
+function syncLegacyDoctrine(){const d=S.doctrines.find(Boolean);
+ S.doctrine=d?d.text:"";S.doctrineRaw=d?(d.raw||d.text):"";S.doctrineBeautified=!!(d&&d.beautified)}
+function doctrineNoteText(d){return S.time<(d.readyAt||0)?"神父領悟中……":(d.note||"神父領悟中……")}
+function renderDoctrineList(){const nums=["一","二","三","四","五"];
+ setHTML($("doctrineList"),S.doctrines.map((d,i)=>d
+  ?`<div class="doctrineItem"><div class="doctrineHead"><span class="doctrineSeal">${nums[i]}</span><span class="doctrineText">${esc(d.text)}</span><span>🔒</span></div>
+    <div class="doctrineNote">${esc(doctrineNoteText(d))}</div>
+    <div class="doctrineMeta">已定 · ${[...(d.raw||d.text)].length}/10 · 不可改</div></div>`
+  :`<div class="doctrineItem"><div class="doctrineHead"><span class="doctrineSeal">${nums[i]}</span>
+    <input class="doctrineInput" id="doctrineInput-${i}" maxlength="10" placeholder="設定第${nums[i]}條教義，10字內" aria-label="第${nums[i]}條教義">
+    <button class="doctrineSetBtn" onclick="inscribeDoctrine(${i})">定下</button></div>
+    <div class="doctrineMeta">自由寫 · 最多10字 · 定了不可改 · 神父將在下方書寫解釋</div></div>`).join(""))}
 function openDoctrineSettings(){const colors=$("flagColorTools");
  if(colors&&!colors.children.length)colors.innerHTML=FLAG_COLORS.map(c=>
   `<button class="flagTool swatch" data-color="${c}" style="background:${c}" onclick="setFlagColor('${c}')" aria-label="畫筆顏色 ${c}"></button>`).join("");
- $("flagLock").textContent=S.flagImage?"🔒 已定，不可改":"未定";
- $("flagTools").style.display=S.flagImage?"none":"block";
- if(S.flagImage)drawSavedFlag();else drawFlagDraft();
- const input=$("doctrineSettingInput");input.value=S.doctrine?(S.doctrineRaw||S.doctrine):"";input.disabled=!!S.doctrine;
- document.querySelectorAll('input[name="doctrineMode"]').forEach(r=>{
-  r.checked=r.value===(S.doctrineBeautified?"beautify":"raw");r.disabled=!!S.doctrine});
- $("doctrineLock").textContent=S.doctrine?"🔒 已定，不可改":"未定";
- $("doctrineSaveBtn").style.display=S.doctrine?"none":"block";doctrineCount();
+ const flagSet=!!S.flagImage;
+ $("flagOnlyWrap").classList.toggle("on",flagSet);
+ $("flagSetWrap").style.display=flagSet?"none":"block";
+ if(flagSet)$("flagOnlyWrap").innerHTML=`<span class="flagPole"><span class="pole"></span><span class="flagFace"><img src="${S.flagImage}" alt="已定旗幟"></span></span>`;
+ else{$("flagLock").textContent="未定";$("flagTools").style.display="block";drawFlagDraft()}
+ renderDoctrineList();
  $("doctrineSettings").classList.add("on");$("doctrineSettings").scrollTop=0}
 function closeDoctrineSettings(){flagDrawing=null;$("doctrineSettings").classList.remove("on");render()}
 function inscribeFlag(){if(S.flagImage)return;
@@ -840,13 +897,14 @@ function inscribeFlag(){if(S.flagImage)return;
  const c=$("flagCanvas");drawFlagDraft();
  S.flagImage=c.toDataURL("image/png");S.flagBg=flagDraft.bg;
  log("旗幟掛上教堂，民眾望見，心中有了標記。");toast("旗幟已定");save();openDoctrineSettings();render()}
-function inscribeDoctrine(){if(S.doctrine)return;const input=$("doctrineSettingInput");
+function inscribeDoctrine(i){if(S.doctrines[i])return;const input=$("doctrineInput-"+i);if(!input)return;
  const v=input.value.trim();if(!v){toast("教義不可空白");return}
  if([...v].length>10){toast("教義最多10字");return}
- const beautify=doctrineMode()==="beautify",finalText=beautify?priestBeautify(v):v;
- if(!confirm(`刻下教義「${finalText}」？定了不可改。`))return;
- S.doctrine=finalText;S.doctrineRaw=v;S.doctrineBeautified=beautify;
- log(`教義刻上石壁：「${finalText}」。民眾默念，心中有了方向。`);toast("教義已刻");save();openDoctrineSettings();render()}
+ if(!confirm(`定下第${["一","二","三","四","五"][i]}條教義「${v}」？定了不可改。`))return;
+ const used=new Set(S.doctrines.filter(Boolean).map(d=>d.note));
+ S.doctrines[i]={text:v,raw:v,beautified:false,note:priestExplain(v,used),readyAt:S.time+360};
+ syncLegacyDoctrine();
+ log(`教義聖文添上一條：「${v}」。神父領悟中。`);toast("教義已定");save();renderDoctrineList();render()}
 (function bindFlagCanvas(){const c=$("flagCanvas");if(!c)return;
  c.addEventListener("pointerdown",e=>{if(S.flagImage||e.isPrimary===false||(e.pointerType==="mouse"&&e.button!==0))return;
   e.preventDefault();c.setPointerCapture(e.pointerId);$("doctrineSettings").classList.add("drawing");document.body.style.overflow="hidden";
@@ -1020,6 +1078,7 @@ function finishTeam(t){const members=t.members.map(i=>S.people[i]);
  log(`探索隊從${LOCS[t.loc].name}回來，帶回${{food:"食物",wood:"木材",stone:"石材",med:"藥品"}[focusRes]} ${amt}${extra}。`);
  toast(`探索回來：+${amt}`);if(Math.random()<.45)autoEvent();checkQuests();save()}
 function castMiracle(k,target){const mi=MIRACLES[k],m=strength();if(S.pts<mi.cost||S.time<S.cd[k])return;
+ if(k==="revive"&&!S.people.some(p=>p.dead||p.hp<=0)){toast("現時無死者可復活");return}
  S.pts-=mi.cost;S.cd[k]=S.time+mi.cd/m;S.faith=clamp(S.faith+2,0,100);
  if(k==="rain"){const gain=Math.round(8*m);S.res.food+=gain;
   if(S.threat.state==="battle"){S.threat.rainShield=true;log(`降雨降臨，農田得水，野獸攻勢被雨勢削弱。`)}
@@ -1031,6 +1090,12 @@ function castMiracle(k,target){const mi=MIRACLES[k],m=strength();if(S.pts<mi.cos
   if(S.threat.state==="battle"){const dmg=Math.round(45*m);S.threat.hp-=dmg;log(`閃電劈向野獸群，造成 ${dmg} 傷害！民眾既敬畏又害怕。`);toast(`閃電造成 ${dmg} 傷害`)}
   else{log("閃電劃破天空，民眾受驚。力量若無守護的對象，便只剩恐懼。");toast("閃電落下，民眾心情 −3")}
   showDialog("timid","天啊！那道光……幸好是幫我們的。")}
+ if(k==="revive"){const dead=S.people.filter(p=>p.dead||p.hp<=0)
+   .sort((a,b)=>(a.deathAt||0)-(b.deathAt||0))[0];
+  if(dead){dead.dead=false;dead.hp=50;delete dead.deathAt;moodAll(6);
+   log(`${PERS[dead.per].person}由復活奇蹟喚回，生命回復至 50。民眾敬畏落淚。`);
+   toast(`復活：${PERS[dead.per].person} 回來了`);
+   showDialog(dead.per,"我……回來了？謝謝神明，再給我一次機會。")}}
  checkThreatEnd();save();render()}
 
 /* ===== 奇蹟拖拉施放（參照王者榮耀技能圖示） ===== */
@@ -1075,7 +1140,7 @@ function autoEvent(){const kind=pick(["resource","refugee","medicine"]),p=pick(S
   else log("民眾商量後留守家園，資源點留待日後。")}
  if(kind==="refugee"){const accept=S.people.length<beds()&&S.res.food>12;
   if(accept){const per=pick(Object.keys(PERS));
-   S.people.push({id:S.people.length,per,x:40,y:44.8,tx:40,ty:40,act:"idle",label:"休息",mood:70,hp:90,hunger:30,until:0,bubble:"",bubbleUntil:0,explore:0,team:null,build:null});
+   S.people.push({id:S.people.length,per,x:40,y:44.8,tx:40,ty:40,act:"idle",label:"休息",mood:70,hp:90,hunger:30,faith:40,until:0,bubble:"",bubbleUntil:0,explore:0,team:null,build:null});
    log(`流民求收留，民眾按教義與餘糧自行決定接納，人口增至 ${S.people.length}。`);toast("新民眾加入")}
   else log(S.people.length>=beds()?"流民求收留，但沒有空床，民眾只能送上乾糧目送他們離開。":"糧食緊張，民眾商量後婉拒流民，心中不安。")}
  if(kind==="medicine"){const hurt=S.people.filter(x=>x.hp<60).sort((a,b)=>a.hp-b.hp)[0];
@@ -1119,13 +1184,11 @@ function dailySettle(offlineMode){const day=Math.floor(S.time/1440)+1;
  const eat=S.people.reduce((a,p)=>a+CFG.foodPerPersonDay*PERS[p.per].food,0);
  const farm=S.built.farmUp?CFG.farmYield2:CFG.farmYield;
  S.res.food=Math.max(0,S.res.food-eat+farm);
- const healthy=S.people.filter(p=>p.hp>=50).length;
- const gain=Math.round(healthy*strength());S.pts+=gain;
  S.people.forEach(p=>{if(S.res.food>0)p.mood+=2;if(p.hunger>70)p.mood-=6;if(p.hp<50)p.mood-=3;
   p.mood+=clamp(65-p.mood,-2,2);p.mood=clamp(p.mood,0,100);
   p.hp=clamp(p.hp+(S.built.medical?12:6),0,100);p.hunger=clamp(p.hunger-30,0,100)});
  S.deathPenalty=Math.max(0,S.deathPenalty-3);
- if(!offlineMode){log(`日結：農田 +${farm} 食物，全員耗糧 ${Math.round(eat)}，神力點數 +${gain}（幸福 ${happiness()}，倍率 ×${strength()}）。`);
+ if(!offlineMode){log(`日結：農田 +${farm} 食物，全員耗糧 ${Math.round(eat)}（幸福 ${happiness()}，倍率 ×${strength()}）。神力點數於每日 00:00 領取。`);
   S.daily={idx:ri(0,5),done:false,day};if(Math.random()<.6)autoEvent()}
  checkQuests()}
 /* ===== 民眾生活 ===== */
@@ -1163,6 +1226,10 @@ function peopleTick(dt){const batches=Math.min(4,Math.max(1,Math.ceil(S.people.l
   if(p.id%batches===batch&&Math.random()<.012*batches){const cat=p.hp<50?"hurt":S.threat.state!=="none"?"fear":p.label==="食飯"?"eat":p.mood>=75?"happy":"work";say(p,cat)}}}
 /* ===== 主循環 ===== */
 function tick(){const dt=S.speed==="demo"?CFG.demoMinPerSec:CFG.normalMinPerSec;S.time+=dt;
+ if(accrueDailyPoints())save();
+ if($("doctrineSettings").classList.contains("on")&&S.doctrines.some(d=>d&&d.readyAt&&S.time>=d.readyAt&&!d.noteShown)){
+  S.doctrines.forEach(d=>{if(d&&S.time>=(d.readyAt||0))d.noteShown=true});
+  if(!document.activeElement||!document.activeElement.classList.contains("doctrineInput"))renderDoctrineList()}
  peopleTick(dt);
  if(S.construction){const c=S.construction;const rate=c.workers.reduce((a,i)=>a+PERS[S.people[i].per].work,0)/2;
   c.progress+=dt*rate;if(c.progress>=c.total)finishBuild()}
@@ -1178,7 +1245,7 @@ function exportSave(){S.savedAt=Date.now();const blob=new Blob([JSON.stringify(J
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="colonial-god-sim-save.json";a.click();URL.revokeObjectURL(a.href)}
 function importSave(input){const f=input.files[0];input.value="";if(!f)return;f.text().then(t=>{
  const s=unpackSave(t);
- if(s){S=s;migrate();flagDraft={bg:S.flagBg,strokes:[]};closeDoctrineSettings();save();render();toast("存檔已匯入")}else toast("存檔格式或校驗不正確")}).catch(()=>toast("匯入失敗"))}
-function resetGame(){if(confirm("確定重新開始？現有進度會清除。")){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BACKUP_KEY);S=newState();selPerson=null;modalQ=[];flagDraft={bg:"#ffffff",strokes:[]};closeDoctrineSettings();save();go("colony");toast("新的國度開始了")}}
+ if(s){S=s;migrate();accrueDailyPoints();flagDraft={bg:S.flagBg,strokes:[]};closeDoctrineSettings();save();render();toast("存檔已匯入")}else toast("存檔格式或校驗不正確")}).catch(()=>toast("匯入失敗"))}
+function resetGame(){if(confirm("確定重新開始？現有進度會清除。")){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BACKUP_KEY);S=newState();accrueDailyPoints();selPerson=null;flagDraft={bg:"#ffffff",strokes:[]};closeDoctrineSettings();save();go("colony");toast("新的國度開始了")}}
 let tickN=0;load();go("colony");setInterval(tick,1000);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});addEventListener("beforeunload",save);
 </script></body></html>
