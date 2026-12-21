@@ -248,7 +248,7 @@ body.screen-church h1 small{color:#8a6420}
 .skillWrap{display:flex;flex-direction:column;align-items:center}
 #skillGhost{position:fixed;z-index:97;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid var(--g);background:radial-gradient(circle at 35% 30%,#fff8e6,#e8c476 55%,#b98a2e);display:none;align-items:center;justify-content:center;font-size:30px;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.45);opacity:.94}
 #skillGhost.on{display:flex}
-.loc.dropHot,.threatPin.dropHot{outline:4px solid var(--g);outline-offset:3px}
+.worldSite.dropHot,.threatPin.dropHot{outline:4px solid var(--g);outline-offset:3px}
 /* ===== 小型列表自由縮放 ===== */
 .mapPanel{min-width:170px;min-height:120px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 110px)}
 .mapPanelBody{flex:1;min-height:0}
@@ -256,28 +256,68 @@ body.screen-church h1 small{color:#8a6420}
 #projPanel{position:fixed;z-index:46}
 #projPanel .mapPanelBody .mut{color:#2f3f4d}
 @media(max-width:400px){.res{grid-template-columns:repeat(7,1fr)}.popgrid{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== 本批：世界大地圖 / 神聖使命 / 銀底金框 ===== */
+#pointsHud{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:48;background:linear-gradient(180deg,rgba(199,207,216,.97),rgba(150,161,173,.96));color:#1d2833;border:2px solid var(--g);border-radius:999px;padding:7px 12px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+body.screen-church #pointsHud{display:none}
+#worldInner{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;touch-action:none}
+#fogLayer{position:absolute;inset:0;z-index:5;pointer-events:none;mix-blend-mode:multiply}
+.worldSite{position:absolute;transform:translate(-50%,-50%);z-index:6;border:2px solid rgba(255,255,255,.9);background:rgba(16,28,40,.88);color:#fff;border-radius:15px;padding:7px 9px;min-width:82px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.32)}
+.worldSite .ic{font-size:27px;display:block;line-height:1.15}.worldSite small{display:block;color:#d8e6ef;font-size:11px;margin-top:2px}
+.worldSite.enemy{border-color:#ffb3a3;background:rgba(110,28,20,.92)}.worldSite.neutral{border-color:#9ad8d0}.worldSite.reserved{border-style:dashed;border-color:var(--g)}
+.worldSite.dropHot{outline:4px solid var(--g);outline-offset:3px}
+.terrainTag{position:absolute;z-index:1;font-size:34px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.22));pointer-events:none}
+#worldZoom{position:absolute;right:10px;top:calc(58px + env(safe-area-inset-top,0px));z-index:14;display:flex;flex-direction:column;gap:8px}
+#worldZoom button{width:42px;height:42px;border-radius:50%;border:2px solid rgba(232,196,118,.8);background:linear-gradient(180deg,rgba(199,207,216,.96),rgba(150,161,173,.94));color:#1d2833;font-size:19px;font-weight:900}
+#worldMiraclesWrap .skillGrid{grid-template-columns:1fr;max-height:min(58dvh,520px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:6px 2px;scrollbar-width:none}
+#worldMiraclesWrap .skillGrid::-webkit-scrollbar{display:none}
+#worldPanel.miraclesMode{width:118px;min-width:108px}
+#beasts{position:absolute;inset:0;z-index:8;pointer-events:none}
+.beast{position:absolute;transform:translate(-50%,-88%);text-align:center;transition:left 1s linear,top 1s linear;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
+.beast .bf{font-size:34px;line-height:1}.beast small{display:block;background:rgba(120,30,20,.94);color:#fff;border:1.5px solid #ffb3a3;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:900;white-space:nowrap}
+#missionInfo{position:fixed;inset:0;z-index:88;background:linear-gradient(180deg,#aeb9c4,#87939f);color:#1d2833;display:none;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px var(--navClear)}
+#missionInfo.on{display:block}#missionInfo .in{max-width:560px;margin:0 auto}
+.missionProgress{height:12px;background:rgba(38,49,60,.22);border-radius:99px;overflow:hidden;margin:8px 0}.missionProgress i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--g2))}
+.quest{cursor:pointer;text-align:left;width:100%;font-family:inherit}
+#settingsPanel{background:linear-gradient(180deg,rgba(199,207,216,.98),rgba(155,166,178,.97));border:2px solid var(--g);color:#1d2833;bottom:calc(86px + env(safe-area-inset-bottom,0px) + var(--vvBottom))}
+#settingsPanel .ghost{border-color:rgba(201,155,63,.85);background:rgba(226,232,238,.72);color:#1d2833}
+#oracleScreen{background:linear-gradient(180deg,#aeb9c4,#87939f);color:#1d2833}
+#oracleScreen.kb{background:linear-gradient(180deg,#aeb9c4,#87939f)}
+#oracleScreen .ghost{border-color:rgba(201,155,63,.85);background:rgba(226,232,238,.72);color:#1d2833}
+#oracleScreen .chip{background:rgba(226,232,238,.78);border-color:rgba(201,155,63,.8);color:#1d2833}
+#oracleScreen .mut{color:#2f3f4d}
+#oracleInput{background:rgba(246,236,212,.96);color:#33291a;border-color:var(--g2)}
+#doctrineSettings{padding-top:calc(14px + env(safe-area-inset-top,0px));scroll-padding-top:calc(70px + env(safe-area-inset-top,0px));scroll-padding-bottom:45dvh}
+.doctrineInput{scroll-margin-top:90px;scroll-margin-bottom:45dvh}
+#flagOnlyWrap .pole{height:118px}
+#flagOnlyWrap .flagFace{width:min(190px,52vw)}
+#doctrineStoneBtn .stoneFlag{width:58px;height:42px;font-size:26px}
+nav .in{gap:18px;max-width:500px}
+#gearBtn{position:static;width:56px;height:56px;flex:none;border:2px solid rgba(232,196,118,.55);background:rgba(255,255,255,.16);border-radius:50%;padding:0}
+.threatPin{z-index:7}
 </style></head><body>
 <div id="app">
 <header>
- <div class="tr"><h1 title="殖民神明模擬">⛪🏘️</h1>
+ <div class="tr"><h1 id="colonyTitle" title="殖民神明模擬">⛪🏘️ 晨光營地</h1>
  <div class="clock"><b id="ckDay">第 1 日 · 早上</b><br><span id="ckTime">08:00</span> · <span id="ckSpeed">試玩加速</span></div></div>
  <div class="res">
   <div class="lp" data-lp="res:rFood">🍞<b id="rFood">32</b></div><div class="lp" data-lp="res:rWood">🪵<b id="rWood">28</b></div><div class="lp" data-lp="res:rStone">🪨<b id="rStone">22</b></div>
   <div class="lp" data-lp="res:rMed">💊<b id="rMed">4</b></div><div class="lp" data-lp="res:rFaith">🙏<b id="rFaith">10</b></div><div class="lp" data-lp="res:rPts">🔆<b id="rPts">20</b></div><div class="lp" data-lp="res:rPop">👥<b id="rPop">6</b></div>
  </div>
  <div class="happy"><span>😊 <b id="hVal">75</b> <span id="hName"></span></span><span>⚡ <b id="hMul">×1.25</b></span></div>
- <div class="quest lp" id="questBar" data-lp="quest"></div>
+ <button class="quest" id="questBar" onclick="openMissionInfo()" aria-label="開啟神聖使命資訊"></button>
 </header>
 
 <section class="screen" id="s-world">
- <div class="world" id="worldMap"><div class="sea"></div>
-  <div class="decor" style="top:44px;right:6px;font-size:88px">🏔️</div>
-  <div class="decor" style="top:138px;left:2px;font-size:58px;line-height:.95">🌲🌳<br>🌳🌲</div>
-  <div id="worldLocs"></div><div id="threatPin"></div>
+ <div class="world" id="worldMap"><div id="worldInner"><div class="sea"></div>
+  <div class="terrainTag" style="top:6%;left:42%">🏜️</div><div class="terrainTag" style="top:12%;right:4%;font-size:76px">🏔️</div>
+  <div class="terrainTag" style="top:25%;left:3%;font-size:52px;line-height:.95">🌲🌳<br>🌳🌲</div>
+  <div class="terrainTag" style="top:58%;left:8%">🏞️</div><div class="terrainTag" style="top:66%;right:8%">🌾</div>
+  <div id="worldLocs"></div><div id="threatPin"></div><div id="fogLayer"></div></div>
+  <div id="worldZoom"><button onclick="zoomWorld(1.2)" aria-label="世界地圖放大">＋</button><button onclick="zoomWorld(1/1.2)" aria-label="世界地圖縮小">－</button></div>
   <div class="worldTools">
    <button onclick="openGodData()" title="神之數據" aria-label="神之數據">📊</button>
-   <button id="wt-dispatch" onclick="toggleWorldPanel('dispatch')" title="探索派遣" aria-label="探索派遣">🧭</button>
-   <button id="wt-teams" onclick="toggleWorldPanel('teams')" title="探索隊" aria-label="探索隊">👥</button>
+   <button id="wt-teams" onclick="toggleWorldPanel('teams')" title="AI探索隊" aria-label="AI探索隊">🧭</button>
    <button id="wt-miracles" onclick="toggleWorldPanel('miracles')" title="奇蹟" aria-label="奇蹟">⚡</button>
   </div>
   <div id="worldPanel" class="mapPanel">
@@ -292,7 +332,7 @@ body.screen-church h1 small{color:#8a6420}
 </section>
 
 <section class="screen" id="s-colony">
- <div class="cwrap" id="colonyWrap"><div id="colonyWorld"><canvas class="grid" id="grid" width="1600" height="1600" aria-label="殖民地 80×80 地圖"></canvas><div id="blds"></div><div id="people"></div><div class="night" id="night"></div></div>
+ <div class="cwrap" id="colonyWrap"><div id="colonyWorld"><canvas class="grid" id="grid" width="1600" height="1600" aria-label="殖民地 80×80 地圖"></canvas><div id="blds"></div><div id="beasts"></div><div id="people"></div><div class="night" id="night"></div></div>
   <div class="colonyTools">
    <button id="ct-detail" onclick="toggleColonyPanel('detail')" title="人物詳情" aria-label="人物詳情">🦉</button>
    <button id="ct-people" onclick="toggleColonyPanel('people')" title="人口列表" aria-label="人口列表">👥</button>
@@ -329,7 +369,7 @@ body.screen-church h1 small{color:#8a6420}
  <div class="oracleInputWrap"><textarea id="oracleInput" rows="2" maxlength="60" placeholder="✍️📜…" oninput="oraclePreview()"></textarea><button id="oracleSendBtn" onclick="issueTextOracle()" title="頒布神諭" aria-label="頒布神諭">📜</button></div>
  <div class="mut" id="oracleHint" style="margin:7px 2px"></div>
 </div>
-<button id="gearBtn" onclick="toggleSettings()" title="設定">⚙️</button>
+<button id="pointsHud" onclick="claimDailyPoints()" title="神明點數，每日領取" aria-label="神明點數">🔆 0</button>
 <div class="panel" id="settingsPanel">
  <button class="ghost" id="speedBtn" onclick="toggleSpeed()"></button>
  <button class="ghost" onclick="exportSave()">⬇️💾 匯出備份</button>
@@ -345,6 +385,10 @@ body.screen-church h1 small{color:#8a6420}
 <div id="skillGhost"></div>
 <div id="lpCard" onclick="this.classList.remove('on')"></div>
 <svg id="lpRing" viewBox="0 0 54 54" aria-hidden="true"><circle class="lpBg" cx="27" cy="27" r="24"></circle><circle class="lpFg" id="lpRingFg" cx="27" cy="27" r="24" transform="rotate(-90 27 27)"></circle></svg>
+<div id="missionInfo" class="silverPage"><div class="in">
+ <div class="tr"><b style="font-size:20px">📜 神聖使命</b><button class="ghost icobtn" onclick="closeMissionInfo()" title="返回" aria-label="返回">↩️</button></div>
+ <div id="missionInfoBody" style="margin-top:12px"></div>
+</div></div>
 <div id="godData" class="silverPage"><div class="in">
  <div class="tr"><b style="font-size:20px">📊 神之數據</b><button class="ghost icobtn" onclick="closeGodData()">↩️</button></div>
  <div id="godDataBody" style="margin-top:12px"></div>
@@ -376,6 +420,7 @@ body.screen-church h1 small{color:#8a6420}
 <button id="n-world" onclick="go('world')"><span class="ni">🗺️</span></button>
 <button id="n-colony" onclick="go('colony')"><span class="ni">🏘️</span></button>
 <button id="n-church" onclick="go('church')"><span class="ni">⛪</span></button>
+<button id="gearBtn" onclick="toggleSettings()" title="設定" aria-label="設定"><span class="ni">⚙️</span></button>
 </div></nav>
 <div id="toast"></div>
 <script>
@@ -408,12 +453,12 @@ const DIALOGUE={
  free:{work:["我有自己的做法。","別管我，我知道在做什麼。"],eat:["我吃我的，你們隨意。","味道不錯，誰煮的？"],hurt:["不用扶，我自己能走。","這是我自己的選擇。"],fear:["我去側面看看，別跟來。","打不過就跑，記住。"],happy:["自由，又有家。這樣最好。","神明不干涉，我就敬祂。"]}};
 const QUESTS=[
  {text:"入教堂，下達第一道神諭",reward:{pts:3},who:"cautious",line:"神明開口了。我們照著做，慢慢來，不要亂。"},
- {text:"派探索隊外出，並等他們回來",reward:{pts:3,faith:2},who:"brave",line:"回來了！外面比想像中大，下次我還要去更遠。"},
+ {text:"等待民眾自主探索並回來",reward:{pts:3,faith:2},who:"brave",line:"回來了！外面比想像中大，下次我還要去更遠。"},
  {text:"建成一座新建築",reward:{pts:5},who:"diligent",line:"地基穩了。這是我們親手建的家。"},
  {text:"令幸福指數達到 70",reward:{pts:5,faith:3},who:"lazy",line:"嗯……今天的風很舒服。好像，日子真的變好了。"},
  {text:"擊退第一次野獸襲擊",reward:{pts:10,faith:5},who:"timid",line:"我們……我們守住了？我還以為自己會逃跑。"}];
 const DAILY=["儲備食物至 40","完成一次探索並帶回資源","保持幸福指數 ≥70 直至日結","完成一道神諭","全員 HP 保持在 70 以上直至日結","木材與石材合計達 50"];
-const LOCS={sea:{name:"海邊",res:"food",label:"🍞",cls:"ls"},forest:{name:"森林",res:"wood",label:"🪵💊",cls:"lf"},mountain:{name:"高山",res:"stone",label:"🪨",cls:"lm"}};
+const LOCS={sea:{name:"海邊",res:"food",label:"🍞",cls:"ls",x:50,y:86,stock:120},forest:{name:"森林",res:"wood",label:"🪵💊",cls:"lf",x:22,y:36,stock:140},mountain:{name:"高山",res:"stone",label:"🪨",cls:"lm",x:79,y:27,stock:110}};
 const BUILDS={
  warehouse:{name:"倉庫",icon:"b_warehouse",x:46.2,y:43.4,cost:{wood:12,stone:6},min:360,desc:"儲備更穩妥"},
  medical:{name:"醫療站",icon:"b_medical",x:33.5,y:43.4,cost:{wood:10,stone:8},min:360,desc:"傷者回復加倍"},
@@ -427,12 +472,12 @@ const MIRACLES={
  revive:{name:"復活",icon:"miracle_revive",cost:90,cd:43200,desc:m=>`令一名死者復活，❤️ 回復至 50（死後 2 遊戲日內）`}};
 /* ===== 狀態 ===== */
 const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),_hc=new WeakMap(),setHTML=(el,h)=>{if(el&&_hc.get(el)!==h){_hc.set(el,h);el.innerHTML=h}}, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.round(rnd(a,b)), pick=a=>a[Math.floor(Math.random()*a.length)];
-let S=null, screen="colony", selLoc="forest", selFocus="auto", selPerson=null;
+let S=null, screen="colony", selLoc="forest", selSiteId="forest", selFocus="auto", selPerson=null;
 function newState(){return{v:1,time:480,speed:"demo",res:{...CFG.start},faith:CFG.start.faith,pts:CFG.start.pts,
  people:Object.keys(PERS).map((k,i)=>({id:i,per:k,x:36.4+i*1.44,y:41.2+(i%2)*2.4,tx:40,ty:40,act:"idle",label:"休息",mood:75,hp:100,hunger:20,faith:55,until:0,bubble:"",bubbleUntil:0,explore:0,team:null,build:null})),
  built:{warehouse:false,medical:false,wall:false,campUp:false,farmUp:false},construction:null,
- teams:[],oracle:null,doctrine:"",doctrineRaw:"",doctrineBeautified:false,doctrines:[null,null,null,null,null],ptsClaim:{bank:0,lastDay:""},mapV:2,miraclePrefs:{rain:{show:true},grace:{show:true},lightning:{show:true},revive:{show:true},confirm:false},flagImage:"",flagBg:"#ffffff",oracleFreeDay:0,priest:{mood:60,faith:60},questStep:0,daily:{idx:ri(0,5),done:false,day:1},flags:{},
- threat:{state:"none",warnAt:CFG.threatFirstWarn,hp:0,max:0,endsAt:0,count:0,rainShield:false},
+ colonyName:pick(["晨光營地","望海營地","石橋營地","青禾營地","燈塔營地"]),world:null,teams:[],oracle:null,doctrine:"",doctrineRaw:"",doctrineBeautified:false,doctrines:[null,null,null,null,null],ptsClaim:{bank:0,lastDay:""},mapV:2,miraclePrefs:{rain:{show:true},grace:{show:true},lightning:{show:true},revive:{show:true},confirm:false},flagImage:"",flagBg:"#ffffff",oracleFreeDay:0,priest:{mood:60,faith:60},questStep:0,daily:{idx:ri(0,5),done:false,day:1},flags:{},
+ threat:{state:"none",warnAt:CFG.threatFirstWarn,hp:0,max:0,endsAt:0,count:0,rainShield:false,dir:"東",angle:0,x:76,y:40,beasts:3},
  cd:{rain:0,grace:0,lightning:0,revive:0},deathPenalty:0,lastPeriod:1,lastDay:0,log:[],savedAt:Date.now()}}
 const SAVE_KEY="cgs_v1",SAVE_BACKUP_KEY="cgs_v1_backup",SAVE_VERSION=1;
 function saveChecksum(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")+"-"+t.length}
@@ -449,7 +494,27 @@ function save(){S.savedAt=Date.now();try{const packed=packSave(S),prev=localStor
 function load(){let s=null;try{s=unpackSave(localStorage.getItem(SAVE_KEY))||unpackSave(localStorage.getItem(SAVE_BACKUP_KEY))}catch(e){}
  if(s){S=s;migrate();offline();accrueDailyPoints();save();return}
  S=newState();accrueDailyPoints();log("民眾在這片土地安頓下來，望向教堂，等待神諭。")}
-function migrate(){delete S.prays;if(typeof S.doctrine!=="string")S.doctrine="";
+function defaultWorld(){return{zoom:1,panX:0,panY:0,sites:[
+ {id:"sea",kind:"resource",loc:"sea",name:"海邊",icon:"🌊",x:50,y:86,stock:120,maxStock:120,discovered:true},
+ {id:"forest",kind:"resource",loc:"forest",name:"森林",icon:"🌲",x:22,y:36,stock:140,maxStock:140,discovered:true},
+ {id:"mountain",kind:"resource",loc:"mountain",name:"高山",icon:"⛰️",x:79,y:27,stock:110,maxStock:110,discovered:true},
+ {id:"reserved-north",kind:"reserved",name:"預留據點",icon:"⛺",x:48,y:14,discovered:true},
+ {id:"reserved-east",kind:"reserved",name:"預留據點",icon:"⛺",x:88,y:62,discovered:true},
+ {id:"neutral-west",kind:"neutral",name:"河畔中立村",icon:"🏡",x:10,y:62,discovered:false,relation:"中立",pop:18},
+ {id:"neutral-east",kind:"neutral",name:"鹽路中立鎮",icon:"🏘️",x:90,y:42,discovered:false,relation:"中立",pop:32},
+ {id:"enemy-beast",kind:"enemy",faction:"魔獸",name:"魔獸巢穴",icon:"🐺",x:14,y:16,discovered:false,hp:120,maxHp:120},
+ {id:"enemy-bandit",kind:"enemy",faction:"強盜",name:"強盜營寨",icon:"🏴",x:86,y:12,discovered:false,hp:150,maxHp:150},
+ {id:"enemy-yokai",kind:"enemy",faction:"妖怪",name:"妖怪林",icon:"👺",x:66,y:72,discovered:false,hp:135,maxHp:135}]}}
+function ensureWorld(){if(!S.world||!Array.isArray(S.world.sites))S.world=defaultWorld();
+ const def=defaultWorld();for(const d of def.sites){let site=S.world.sites.find(x=>x.id===d.id);
+  if(!site){S.world.sites.push({...d});continue}
+  for(const k of Object.keys(d))if(site[k]===undefined)site[k]=d[k];
+  if(site.kind==="resource"){site.maxStock=Math.max(1,+site.maxStock||d.maxStock);site.stock=clamp(isFinite(+site.stock)?+site.stock:d.stock,0,site.maxStock)}}
+ if(!isFinite(+S.world.zoom))S.world.zoom=1;S.world.zoom=clamp(+S.world.zoom,.75,2.4);
+ if(!isFinite(+S.world.panX))S.world.panX=0;if(!isFinite(+S.world.panY))S.world.panY=0;
+ if(typeof S.colonyName!=="string"||!S.colonyName.trim())S.colonyName="晨光營地";return S.world}
+function worldSite(id){ensureWorld();return S.world.sites.find(x=>x.id===id)}
+function migrate(){ensureWorld();delete S.prays;if(typeof S.doctrine!=="string")S.doctrine="";
  if(typeof S.doctrineRaw!=="string")S.doctrineRaw=S.doctrine;if(typeof S.doctrineBeautified!=="boolean")S.doctrineBeautified=false;
  if(!Array.isArray(S.doctrines))S.doctrines=[];
  S.doctrines=S.doctrines.slice(0,5);while(S.doctrines.length<5)S.doctrines.push(null);
@@ -475,6 +540,8 @@ function migrate(){delete S.prays;if(typeof S.doctrine!=="string")S.doctrine="";
  if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.teams))S.teams=[];if(!S.built)S.built={};
  if(!S.cd||typeof S.cd!=="object")S.cd={};for(const k of Object.keys(MIRACLES))if(!isFinite(+S.cd[k]))S.cd[k]=0;if(!S.flags)S.flags={};if(!S.daily)S.daily={idx:0,done:false,day:1};
  if(!S.threat)S.threat={state:"none",warnAt:S.time+CFG.threatFirstWarn,hp:0,max:0,endsAt:0,count:0,rainShield:false};
+ if(!isFinite(+S.threat.angle))S.threat.angle=0;if(typeof S.threat.dir!=="string")S.threat.dir="東";
+ if(!isFinite(+S.threat.beasts))S.threat.beasts=3;if(!isFinite(+S.threat.x))S.threat.x=76;if(!isFinite(+S.threat.y))S.threat.y=40;
  if(!S.priest)S.priest={mood:60,faith:60};
  if(S.oracle&&S.oracle.type&&!S.oracle.intent){const map={develop:["gather","發展"],bless:["rest","庇佑"],explore:["explore","探索"]};
   const m=map[S.oracle.type]||["gather","神諭"];S.oracle.intent=m[0];S.oracle.label=m[1];S.oracle.text=m[1];delete S.oracle.type}}
@@ -495,7 +562,7 @@ function happiness(){const ps=S.people;if(!ps.length)return 0;
 function strength(){const h=happiness();return h>=85?1.5:h>=70?1.25:h>=50?1:h>=30?.8:.6}
 function happyName(){const h=happiness();return h>=85?"榮耀":h>=70?"蒙福":h>=50?"平穩":h>=30?"動搖":"衰弱"}
 function settlementScale(){const n=S.people.length;
- return n>=60?{name:"城市",cap:60}:n>=30?{name:"小鎮",cap:40}:n>=15?{name:"村落",cap:25}:{name:"營地",cap:15}}
+ return n>=60?{name:"城市",cap:60,doctrines:5}:n>=30?{name:"小鎮",cap:40,doctrines:3}:n>=15?{name:"村落",cap:25,doctrines:2}:{name:"營地",cap:15,doctrines:1}}
 function believerCount(){return S.people.reduce((a,p)=>a+((+p.faith||0)>50?(p.fanatic?3:1):0),0)}
 function dailyPointsAmount(){const cap=settlementScale().cap;
  return clamp(Math.round(believerCount()*strength()*0.5),Math.ceil(cap*0.4),cap)}
@@ -525,40 +592,60 @@ function go(s){screen=s;document.body.className=document.body.className.replace(
  if(typeof closeProj==="function")closeProj();const sp=$("settingsPanel");if(sp)sp.classList.remove("on");
  ["world","colony","church"].forEach(k=>{$("s-"+k).classList.toggle("on",k===s);$("n-"+k).classList.toggle("on",k===s)});render();if(s==="colony"&&window._colonyMapInit)requestAnimationFrame(window._colonyMapInit)}
 function render(){renderHead();if(screen==="world")renderWorld();if(screen==="colony")renderColony();if(screen==="church")renderChurch()}
-function renderHead(){const day=Math.floor(S.time/1440)+1,h=Math.floor(S.time%1440/60),m=Math.floor(S.time%60);
- $("ckDay").textContent=`📅${day} ${{早上:"🌅",中午:"☀️",黃昏:"🌇",深夜:"🌙"}[periodName()]||""}`;$("ckTime").textContent=`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+function gameDate(){const day=Math.floor(S.time/1440)+1;return{day,year:Math.floor((day-1)/360)+1,month:Math.floor((day-1)%360/30)+1,date:(day-1)%30+1}}
+function renderHead(){const gd=gameDate(),h=Math.floor(S.time%1440/60),m=Math.floor(S.time%60);ensureWorld();
+ $("colonyTitle").textContent=`⛪🏘️ ${S.colonyName}`;
+ $("ckDay").textContent=`📅 第${gd.year}年${gd.month}月${gd.date}日 ${{早上:"🌅",中午:"☀️",晚上:"🌙",凌晨:"🌙"}[periodName()]||""}`;$("ckTime").textContent=`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+ $("pointsHud").textContent=`🔆 ${Math.floor(S.pts)}`;
  $("ckSpeed").textContent=S.speed==="demo"?"⏩":"🐢";
  $("rFood").textContent=Math.floor(S.res.food);$("rWood").textContent=Math.floor(S.res.wood);$("rStone").textContent=Math.floor(S.res.stone);
  $("rMed").textContent=Math.floor(S.res.med);$("rFaith").textContent=Math.round(S.faith);$("rPts").textContent=Math.floor(S.pts);$("rPop").textContent=S.people.length;
  $("speedBtn").textContent=S.speed==="demo"?"🐢 正式節奏":"⏩ 試玩加速";
  $("hVal").textContent=happiness();$("hName").textContent=happyName();$("hMul").textContent="×"+strength();
  const q=QUESTS[S.questStep],qi=["📜","🧭","🏗️","😊70","🐺"][S.questStep]||"✓",di=["🍞40","🧭","😊70","📜","❤️70","🪵🪨50"][S.daily.idx];
- setHTML($("questBar"),`${icon("ui_quest")} <b>引導任務</b> ${qi} ${Math.min(S.questStep+1,5)}/5 <span style="color:var(--m)">· ${icon("ui_daily")} <b>每日任務</b> ${di}${S.daily.done?" ✓":" 0/1"}</span>`)}
-function renderWorld(){
- setHTML($("worldLocs"),`<button class="loc lc" onclick="go('colony')"><span class="ic">${icon("map_colony")}</span><b>殖民地</b><small>👥${S.people.filter(p=>!p.team).length} · 😊${happiness()}</small></button>`+
-  Object.entries(LOCS).map(([k,l])=>`<button class="loc ${l.cls}" onclick="selectLocation('${k}')"><span class="ic">${icon("map_"+k)}</span><b>${l.name}</b><small>${l.label}</small></button>`).join(""));
- const th=S.threat;
- setHTML($("threatPin"),th.state==="warn"?`<div class="threatPin">${icon("threat_beast")}⚠️<br>⏳${Math.max(0,Math.ceil((th.warnAt+360-S.time)/60))}h</div>`
-  :th.state==="battle"?`<div class="threatPin">${icon("threat_beast")}⚔️<br>❤️${Math.ceil(th.hp)}/${th.max}</div>`:"");
- const _wsig=selLoc+"|"+selFocus+"|"+JSON.stringify(S.miraclePrefs),_wnow=Date.now();
+ setHTML($("questBar"),`${icon("ui_quest")} <b>引導使命</b> ${qi} ${Math.min(S.questStep+1,5)}/5 <span style="opacity:.75">· ${icon("ui_daily")} <b>每日使命</b> ${di}${S.daily.done?" ✓":" 0/1"} · 按下看詳情</span>`)}
+function applyWorldTransform(){ensureWorld();const el=$("worldInner");if(el)el.style.transform=`translate(${S.world.panX}px,${S.world.panY}px) scale(${S.world.zoom})`}
+function zoomWorld(f){ensureWorld();S.world.zoom=clamp(S.world.zoom*f,.75,2.4);
+ const lim=180*(S.world.zoom-.75);S.world.panX=clamp(S.world.panX,-lim,lim);S.world.panY=clamp(S.world.panY,-lim,lim);
+ applyWorldTransform();save()}
+function siteInfo(site){if(!site)return"";
+ if(site.kind==="resource")return`${site.icon} <b>${site.name}</b><br>資源剩餘：<b>${Math.floor(site.stock)}/${site.maxStock}</b><br>民眾會按需要與神諭自主前往採集，玩家不用派人。`;
+ if(site.kind==="reserved")return`${site.icon} <b>${site.name}</b><br>已預留給日後開拓新村，現時未建立。`;
+ if(site.kind==="neutral")return`${site.icon} <b>${site.name}</b><br>關係：${site.relation||"中立"} · 人口約 ${site.pop||"—"}<br>外交由民眾 AI 自主，神諭可干涉方向。`;
+ if(site.kind==="enemy")return`${site.icon} <b>${site.name}</b>（${site.faction}）<br>據點生命：<b>${Math.ceil(site.hp)}/${site.maxHp}</b><br>已探索發現，可拖拉攻擊奇蹟至此。`;
+ return`${site.icon} <b>${site.name}</b>`}
+function selectSite(id){const site=worldSite(id);if(!site||!site.discovered)return;
+ selSiteId=id;if(site.kind==="resource")selLoc=site.loc;
+ worldPanelKind="site";renderWorld._sig="";render()}
+function renderWorld(){ensureWorld();applyWorldTransform();
+ const siteButtons=S.world.sites.filter(x=>x.discovered).map(site=>{
+  const detail=site.kind==="resource"?`${LOCS[site.loc].label} 剩餘 ${Math.floor(site.stock)}/${site.maxStock}`
+   :site.kind==="enemy"?`❤️${Math.ceil(site.hp)}/${site.maxHp}`:site.kind==="neutral"?`${site.relation||"中立"} · 👥${site.pop||"—"}`:"日後開拓";
+  return`<button class="worldSite ${site.kind}" style="left:${site.x}%;top:${site.y}%" data-target-id="${site.id}" data-target-kind="${site.kind}" onclick="selectSite('${site.id}')"><span class="ic">${site.icon}</span><b>${site.name}</b><small>${detail}</small></button>`}).join("");
+ setHTML($("worldLocs"),`<button class="worldSite" style="left:52%;top:52%;border-color:var(--g);background:rgba(60,44,16,.94)" data-target-id="colony" data-target-kind="colony" onclick="go('colony')"><span class="ic">${icon("map_colony")}</span><b>${esc(S.colonyName)}</b><small>👥${S.people.filter(p=>!p.team).length} · 😊${happiness()}</small></button>`+siteButtons);
+ const clear=[{x:52,y:52,r:25},...S.world.sites.filter(x=>x.discovered).map(x=>({x:x.x,y:x.y,r:x.kind==="resource"?20:16}))];
+ $("fogLayer").style.background=clear.map(c=>`radial-gradient(circle at ${c.x}% ${c.y}%, transparent 0 ${c.r}%, rgba(35,48,58,.88) ${c.r+13}%)`).join(",");
+ const th=S.threat,ang=(+th.angle||0)*Math.PI/180,tx=52+Math.cos(ang)*25,ty=52+Math.sin(ang)*25;
+ setHTML($("threatPin"),th.state==="warn"?`<div class="threatPin" style="left:${tx}%;top:${ty}%" data-target-id="threat" data-target-kind="threat">${icon("threat_beast")}⚠️ ${th.dir}方<br>⏳${Math.max(0,Math.ceil((th.warnAt+360-S.time)/60))}h</div>`
+  :th.state==="battle"?`<div class="threatPin" style="left:${tx}%;top:${ty}%" data-target-id="threat" data-target-kind="threat">${icon("threat_beast")}⚔️ ${th.dir}方<br>❤️${Math.ceil(th.hp)}/${th.max}</div>`:"");
+ const _wsig=selLoc+"|"+worldPanelKind+"|"+JSON.stringify(S.miraclePrefs)+"|"+S.world.sites.map(x=>x.id+(x.discovered?1:0)+Math.floor(x.stock||x.hp||0)).join(",");
+ const _wnow=Date.now();
  if(_wsig===renderWorld._sig&&_wnow-(renderWorld._t||0)<2500&&$("dispatch").innerHTML){syncWorldPanel();return}
  renderWorld._sig=_wsig;renderWorld._t=_wnow;
- const avail=S.people.filter(p=>!p.team&&!p.build),foodNeed=CFG.exploreFood;
- const focusName={auto:"🧭",food:"🍞",wood:"🪵",stone:"🪨",med:"💊"};
- setHTML($("dispatch"),`<h3>${icon("map_"+selLoc)} ${LOCS[selLoc].name} 🧭</h3>
-  <div class="mut">👥${avail.length} · 🍞−${foodNeed}${avail.length<2?" · ⚠️👥":S.res.food<foodNeed?" · ⚠️🍞":""}</div>
-  <div class="chips">${Object.entries(focusName).map(([k,v])=>`<button class="chip ${selFocus===k?"on":""}" onclick="selFocus='${k}';render()">${v}</button>`).join("")}</div>
-  <button class="pri" ${avail.length<2||S.res.food<foodNeed?"disabled":""} onclick="dispatch()">🧭 ▶️</button>`);
- setHTML($("teams"),S.teams.length?S.teams.map((t,i)=>`<div class="team"><span>${icon("map_"+t.loc)} ${t.members.map(id=>icon("p_"+S.people[id].per)+PERS[S.people[id].per].person).join(" ")}<br><span class="mut">⏳${Math.max(0,Math.ceil((t.returnAt-S.time)/60))}h ↩️🏘️</span></span><button class="ghost icobtn" onclick="recall(${i})" title="召回">↩️</button></div>`).join("")
-  :`<div class="mut">🧭 —</div>`);
+ const site=worldSite(selSiteId)&&worldSite(selSiteId).discovered?worldSite(selSiteId):worldSite(selLoc);
+ setHTML($("dispatch"),site?`<h3>${site.icon} ${site.name}</h3><div class="mut">${siteInfo(site)}</div>
+  <div class="mut" style="margin-top:8px">🧭 探索由民眾 AI 自主決定；神諭只定方向。未探索發現的敵方／中立據點不會顯示，也不可攻擊。</div>`
+  :`<div class="mut">🧭 民眾會自主探索，玩家不用派人。</div>`);
+ setHTML($("teams"),S.teams.length?S.teams.map(t=>`<div class="team"><span>${icon("map_"+t.loc)} ${LOCS[t.loc].name} · ${t.members.map(id=>icon("p_"+S.people[id].per)+PERS[S.people[id].per].person).join(" ")}<br><span class="mut">AI自主探索 · ⏳${Math.max(0,Math.ceil((t.returnAt-S.time)/60))}h 後回來</span></span></div>`).join("")
+  :`<div class="mut">🧭 現時無探索隊。民眾會按糧食、資源與神諭方向自主出發，玩家不用派人。</div>`);
  const m=strength();
- $("miracleNote").textContent=`😊${happiness()} ⚡×${m} · 拖拉施放 · 長按資訊`+(S.threat.state==="battle"?` · 🐺❤️${Math.ceil(S.threat.hp)}/${S.threat.max}`:"");
+ $("miracleNote").textContent=`😊${happiness()} ⚡×${m} · 左直排上下拉 · 拖拉至目標施放 · 長按資訊，放手消失`+(S.threat.state==="battle"?` · 🐺❤️${Math.ceil(S.threat.hp)}/${S.threat.max}`:"");
  const shownMiracles=Object.entries(MIRACLES).filter(([k])=>!S.miraclePrefs[k]||S.miraclePrefs[k].show);
  setHTML($("miracles"),shownMiracles.length?shownMiracles.map(([k,mi])=>{const cdLeft=Math.max(0,S.cd[k]-S.time),off=S.pts<mi.cost||cdLeft>0;
   return`<span class="skillWrap"><button class="skillBtn lp ${off?"off":""}" data-miracle="${k}" data-lp="miracle:${k}" aria-label="${mi.name}，拖拉施放，長按看資訊">${icon(mi.icon)}<span class="skillCost">🔆${mi.cost}</span>${cdLeft>0?`<span class="skillCd">⏳${Math.ceil(cdLeft/60)}h</span>`:""}</button><span class="skillName">${mi.name}</span></span>`}).join("")
   :`<span class="mut">奇蹟已在神之數據隱藏</span>`);
  syncWorldPanel()}
-function selectLocation(k){selLoc=k;openWorldPanel('dispatch');render()}
+function selectLocation(k){selectSite(k)}
 /* 80×80 共用圖：中央 28–52 已開拓（營地約 24×24），外圍荒野隨升級逐步開拓 */
 const MAP_N=80,MAP_IN0=28,MAP_IN1=52;
 function drawColonyMap(){const c=$("grid");if(!c||c.dataset.drawn)return;c.dataset.drawn="1";
@@ -601,6 +688,16 @@ function renderColony(){drawColonyMap();
  setHTML($("blds"),buildingList().filter(b=>b.built||b.building).map(b=>{
   const prog=b.building?`<span class="prog"><i style="width:${Math.round(S.construction.progress/S.construction.total*100)}%"></i></span>`:"";
   return`<button class="bld" style="left:${b.x/MAP_N*100}%;top:${b.y/MAP_N*100}%" onclick="${b.click||""}"><span class="bi">${icon(b.building?"b_construction":b.icon)}</span><small>${b.building?"🚧":b.name}</small>${prog}</button>`}).join(""));
+ const th=S.threat;
+ if(th.state==="warn"||th.state==="battle"){
+  const total=th.state==="warn"?360:360,elapsed=th.state==="warn"?clamp((S.time-th.warnAt)/total,0,1):clamp(1-Math.max(0,th.endsAt-S.time)/total,0,1);
+  const ang=(+th.angle||0)*Math.PI/180,startR=39,endR=13,r=startR+(endR-startR)*(th.state==="warn"?elapsed*.45:.45+elapsed*.55);
+  const bx=40+Math.cos(ang)*r,by=40+Math.sin(ang)*r;th.x=bx;th.y=by;
+  const n=Math.max(1,Math.min(6,+th.beasts||3));
+  setHTML($("beasts"),Array.from({length:n},(_,i)=>{
+   const off=(i-(n-1)/2)*2.2,ox=-Math.sin(ang)*off,oy=Math.cos(ang)*off;
+   return`<div class="beast" style="left:${(bx+ox)/MAP_N*100}%;top:${(by+oy)/MAP_N*100}%"><div class="bf">🐺</div><small>${th.dir}方襲擊 ❤️${Math.ceil(th.hp||th.max||0)}/${th.max||"—"}</small></div>`}).join(""));
+ }else setHTML($("beasts"),"");
  const now=Date.now(),vis=S.people.filter(p=>!p.team),pel=$("people");
  const sig=vis.map(p=>p.id+":"+(p.bubble&&now<p.bubbleUntil?p.bubble:"")+":"+(p.hp<50||p.hunger>70?"!":moodIcon(p.mood))+":"+actIcon(p)).join("|");
  const px=p=>clamp(p.x,.6,MAP_N-.6)/MAP_N*100,py=p=>clamp(p.y,1.1,MAP_N-.4)/MAP_N*100;
@@ -648,12 +745,13 @@ function worldPanelPos(){return panelStored("cgs_world_panel_pos")}
 function placeWorldPanel(){placePanel($("worldPanel"),$("worldMap"),"cgs_world_panel_pos",66,70)}
 function syncWorldPanel(){const panel=$("worldPanel");if(!panel)return;
  panel.classList.toggle("on",!!worldPanelKind);
- ["dispatch","teams","miracles"].forEach(k=>{const b=$("wt-"+k);if(b)b.classList.toggle("on",worldPanelKind===k)});
- $("dispatch").style.display=worldPanelKind==="dispatch"?"":"none";
+ ["teams","miracles"].forEach(k=>{const b=$("wt-"+k);if(b)b.classList.toggle("on",worldPanelKind===k)});
+ panel.classList.toggle("miraclesMode",worldPanelKind==="miracles");
+ $("dispatch").style.display=worldPanelKind==="site"?"":"none";
  $("worldTeamsWrap").style.display=worldPanelKind==="teams"?"":"none";
  $("worldMiraclesWrap").style.display=worldPanelKind==="miracles"?"":"none";
- $("worldPanelTitle").textContent={dispatch:"🧭 探索派遣",teams:"👥 探索隊",miracles:"⚡ 奇蹟"}[worldPanelKind]||"";
- if(worldPanelKind)placeWorldPanel()}
+ $("worldPanelTitle").textContent={site:"📍 據點資訊",teams:"🧭 AI探索隊",miracles:"⚡ 奇蹟"}[worldPanelKind]||"";
+ if(worldPanelKind==="miracles"){panel.style.left="64px";panel.style.top="70px"}else if(worldPanelKind)placeWorldPanel()}
 function openWorldPanel(kind){worldPanelKind=kind;syncWorldPanel()}
 function toggleWorldPanel(kind){worldPanelKind=worldPanelKind===kind?null:kind;syncWorldPanel()}
 function viewportWrap(){return{clientWidth:innerWidth,clientHeight:innerHeight}}
@@ -699,6 +797,16 @@ function makePanelDrag(panelId,headId,closeId,resizeId,wrapEl,key,place){
 makePanelDrag("colonyPanel","colonyPanelHead","colonyPanelClose","colonyPanelResize",()=>document.querySelector("#s-colony .cwrap"),"cgs_colony_panel_pos",placeColonyPanel);
 makePanelDrag("worldPanel","worldPanelHead","worldPanelClose","worldPanelResize",()=>$("worldMap"),"cgs_world_panel_pos",placeWorldPanel);
 makePanelDrag("projPanel","projPanelHead","projPanelClose","projPanelResize",viewportWrap,"cgs_proj_panel_pos",placeProjPanel);
+/* ===== 世界地圖拖移縮放 ===== */
+(function(){const map=$("worldMap");if(!map)return;let drag=null;
+ map.addEventListener("pointerdown",e=>{if(e.target.closest("button,.worldTools,#worldZoom,#worldPanel"))return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,panX:S.world.panX,panY:S.world.panY};map.setPointerCapture(e.pointerId)});
+ map.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;ensureWorld();
+  const lim=180*(S.world.zoom-.75);S.world.panX=clamp(drag.panX+e.clientX-drag.x,-lim,lim);
+  S.world.panY=clamp(drag.panY+e.clientY-drag.y,-lim,lim);applyWorldTransform();e.preventDefault()});
+ const end=e=>{if(drag&&e.pointerId===drag.id){drag=null;save()}};
+ map.addEventListener("pointerup",end);map.addEventListener("pointercancel",end);
+ map.addEventListener("wheel",e=>{e.preventDefault();zoomWorld(e.deltaY<0?1.12:1/1.12)},{passive:false})})();
 /* ===== 殖民地地圖拖移 + 雙指縮放 ===== */
 (function(){const wrap=$("colonyWrap"),world=$("colonyWorld");if(!wrap||!world)return;
  let scale=1,tx=0,ty=0,inited=false,baseW=0;const pts=new Map();let lastDist=0,moved=0,suppressClick=false;
@@ -739,7 +847,7 @@ function oracleCostToday(){return S.oracleFreeDay===Math.floor(S.time/1440)+1?5:
 function statusSym(x){const d=[];if(x.hunger>70)d.push("🍞⚠️");if(x.hp<50)d.push("❤️⚠️");if(x.mood<40)d.push("😟");return d.join(" ")}
 function renderChurch(){
  const doctrineSet=S.doctrines.filter(Boolean).length;
- setHTML($("doctrineStoneBtn"),`<span class="stoneTop"><span class="stoneFlag">${S.flagImage?`<img src="${S.flagImage}" alt="旗幟圖示">`:icon("flag")}</span><span class="stoneText">教義聖文 · 已定 ${doctrineSet}/5 條<br><small>按下進入</small></span><span class="stoneGo">›</span></span>`);
+ setHTML($("doctrineStoneBtn"),`<span class="stoneTop"><span class="stoneFlag">${S.flagImage?`<img src="${S.flagImage}" alt="旗幟圖示">`:icon("flag")}</span><span class="stoneText">教義聖文 · 已定 ${doctrineSet}/${settlementScale().doctrines} 條（${settlementScale().name}解鎖）<br><small>按下進入</small></span><span class="stoneGo">›</span></span>`);
  const inCity=S.people.filter(x=>!x.team).length,avgM=Math.round(S.people.reduce((a,x)=>a+x.mood,0)/S.people.length);
  const hungry=S.people.filter(x=>x.hunger>70).length,hurt=S.people.filter(x=>x.hp<50).length,low=S.people.filter(x=>x.mood<40).length;
  const many=S.people.length>12;
@@ -759,13 +867,24 @@ function renderChurch(){
 function toggleProj(kind){const panel=$("projPanel");
  if(projOpen===kind){closeProj();return}
  projOpen=kind;let rows=[];
- if(kind==="proj"){if(S.construction){const c=S.construction;rows.push(`🚧 ${BUILDS[c.id].name} ${Math.round(c.progress/c.total*100)}% ${c.workers.map(i=>icon("p_"+S.people[i].per)).join("")}`)}
-  rows.push(`🌾${S.built.farmUp?" Lv2":""} 🍞+${S.built.farmUp?CFG.farmYield2:CFG.farmYield}/📅 · ✅ ${Object.entries(S.built).filter(([,v])=>v).map(([k])=>BUILDS[k].name).join(" ")||"—"}`)}
- else{S.teams.forEach(t=>rows.push(`🧭 ${LOCS[t.loc].name} ${t.members.map(i=>icon("p_"+S.people[i].per)).join("")} ⏳${Math.max(0,Math.ceil((t.returnAt-S.time)/60))}h`));
-  if(!rows.length)rows.push("🧭 —")}
- $("projPanelTitle").textContent=kind==="proj"?"🏗️ 工程":"🧭 探索";
+ if(kind==="proj"){if(S.construction){const c=S.construction;rows.push(`🚧 工程：${BUILDS[c.id].name}，進度 ${Math.round(c.progress/c.total*100)}%，施工者 ${c.workers.map(i=>icon("p_"+S.people[i].per)+PERS[S.people[i].per].person).join("、")}`)}
+  else rows.push("🏗️ 工程：現時無建築施工，民眾按神諭方向自主安排。");
+  rows.push(`🌾 農田${S.built.farmUp?" Lv2":""}：每日食物 +${S.built.farmUp?CFG.farmYield2:CFG.farmYield}；✅ 已建成：${Object.entries(S.built).filter(([,v])=>v).map(([k])=>BUILDS[k].name).join("、")||"暫無"}`)}
+ else{S.teams.forEach(t=>rows.push(`🧭 探索：${LOCS[t.loc].name}，隊員 ${t.members.map(i=>icon("p_"+S.people[i].per)+PERS[S.people[i].per].person).join("、")}，約 ${Math.max(0,Math.ceil((t.returnAt-S.time)/60))} 小時後回來（AI自主）`));
+  if(!rows.length)rows.push("🧭 探索：現時無探索隊，民眾會自主決定何時出發，玩家不用派人。")}
+ $("projPanelTitle").textContent=kind==="proj"?"🏗️ 工程資訊":"🧭 探索資訊";
  $("projPanelBody").innerHTML=rows.map(t=>`<div class="mut" style="padding:6px 0;border-top:1px solid rgba(120,135,150,.45)">${t}</div>`).join("");
  panel.classList.add("on");placeProjPanel()}
+function missionRewardText(r){return Object.entries(r||{}).map(([k,v])=>k==="pts"?`神明點數 +${v}`:k==="faith"?`信仰 +${v}`:`${k} +${v}`).join("、")||"—"}
+function openMissionInfo(){const q=QUESTS[S.questStep],doneGuide=S.questStep>=QUESTS.length;
+ const guidePct=doneGuide?100:Math.round(S.questStep/QUESTS.length*100);
+ $("missionInfoBody").innerHTML=`<div class="card"><h3>📜 引導使命 ${Math.min(S.questStep+1,5)}/5</h3>
+  <div class="missionProgress"><i style="width:${guidePct}%"></i></div>
+  <div class="mut">${doneGuide?"引導使命已全部完成。":`<b>標題：</b>${esc(q.text)}<br><b>進度：</b>第 ${S.questStep+1} 項，共 5 項<br><b>獎勵：</b>${missionRewardText(q.reward)}<br><b>狀態：</b>進行中`}</div></div>
+ <div class="card"><h3>🌅 每日使命</h3><div class="mut"><b>標題：</b>${esc(DAILY[S.daily.idx])}<br>
+  <b>進度：</b>${S.daily.done?"1/1":"0/1"}<br><b>獎勵：</b>神明點數 +3<br><b>狀態：</b>${S.daily.done?"已完成 ✓":"進行中"}<br>每日遊戲日重置。</div></div>`;
+ $("missionInfo").classList.add("on")}
+function closeMissionInfo(){$("missionInfo").classList.remove("on")}
 function toggleSettings(){$("settingsPanel").classList.toggle("on")}
 function setMiracleShow(k,on){if(!S.miraclePrefs[k])S.miraclePrefs[k]={show:true};
  S.miraclePrefs[k].show=!!on;save();renderWorld._sig="";render()}
@@ -775,14 +894,15 @@ function openGodData(){const inCity=S.people.filter(x=>!x.team).length;
  const m=strength();
  const miracleRows=Object.entries(MIRACLES).map(([k,mi])=>{const cdLeft=Math.max(0,S.cd[k]-S.time);
   return`<div class="miracleSetting"><span class="msIcon">${icon(mi.icon)}</span><span><b>${mi.name}</b> · 🔆${mi.cost} · ⏳冷卻 ${Math.round(mi.cd/60)}h${cdLeft>0?`（剩 ${Math.ceil(cdLeft/60)}h）`:""}<br><span class="mut">${mi.desc(m)}</span></span><label>顯示 <input type="checkbox" ${S.miraclePrefs[k].show?"checked":""} onchange="setMiracleShow('${k}',this.checked)"></label></div>`}).join("");
- $("godDataBody").innerHTML=`<div class="card"><h3>🏘️ 殖民地</h3><div class="mut">
+ $("godDataBody").innerHTML=`<div class="card"><h3>🏘️ ${esc(S.colonyName)}（${settlementScale().name}）</h3><div class="mut">
  👥 ${S.people.length}（🏘️${inCity} · 🧭${S.people.length-inCity}）· 🛏️${beds()}<br>
  😊 幸福 ${happiness()}（${happyName()}）· ⚡×${strength()} · 🙏 信仰 ${Math.round(S.faith)} · 🔆 點數 ${Math.floor(S.pts)}<br>
  🍞${Math.floor(S.res.food)} 🪵${Math.floor(S.res.wood)} 🪨${Math.floor(S.res.stone)} 💊${Math.floor(S.res.med)}<br>
  🏗️ ${S.construction?BUILDS[S.construction.id].name+" "+Math.round(S.construction.progress/S.construction.total*100)+"%":"—"} · 🧭 探索隊 ${S.teams.length}<br>
- ✅ 建築 ${built}<br>📜 教義聖文 ${S.doctrines.filter(Boolean).length}/5${S.doctrines.filter(Boolean).length?"："+S.doctrines.filter(Boolean).map(d=>"「"+esc(d.raw||d.text)+"」").join(" "):""} · 🚩 旗幟 ${S.flagImage?"已定 🔒":"未定"}<br>
+ ✅ 建築 ${built}<br>📜 教義聖文 ${S.doctrines.filter(Boolean).length}/${settlementScale().doctrines}（${settlementScale().name}解鎖）${S.doctrines.filter(Boolean).length?"："+S.doctrines.filter(Boolean).map(d=>"「"+esc(d.raw||d.text)+"」").join(" "):""} · 🚩 旗幟 ${S.flagImage?"已定 🔒":"未定"}<br>
  🔆 每日點數：可領 ${Math.floor(S.ptsClaim.bank||0)}（${settlementScale().name}上限 ${settlementScale().cap}／日，保底 ${Math.ceil(settlementScale().cap*0.4)}，信徒 ${believerCount()} × 幸福倍率 ×${strength()} × 0.5，每日 00:00 重置，可累積 2 日）<br>
- 📜 神諭 ${S.oracle?"「"+S.oracle.text+"」":"—"} · 🐺 ${S.threat.state==="battle"?"⚔️":S.threat.state==="warn"?"⚠️":"—"}</div></div>
+ 📜 神諭 ${S.oracle?"「"+esc(S.oracle.text)+"」":"—"} · 🐺 ${S.threat.state==="battle"?"⚔️":S.threat.state==="warn"?"⚠️":"—"}<br>
+ 🗺️ 世界：已發現據點 ${S.world.sites.filter(x=>x.discovered).length}/${S.world.sites.length} · 資源剩餘 ${S.world.sites.filter(x=>x.kind==="resource").map(x=>x.name+" "+Math.floor(x.stock)+"/"+x.maxStock).join("、")}</div></div>
  <div class="card"><h3>⚡ 奇蹟詳細設定</h3>
  <div class="mut">世界地圖拖拉圓形技能圖示至目標施放，長按 1.5 秒看資訊。幸福倍率 ⚡×${m} 影響效果與冷卻。</div>
  ${miracleRows}
@@ -795,7 +915,7 @@ function lpDetail(kind){if(kind.startsWith("miracle:")){const k=kind.slice(8),mi
   const cdLeft=Math.max(0,S.cd[k]-S.time);
   return`${icon(mi.icon)} <b>${mi.name}</b> · 🔆${mi.cost}<br>${mi.desc(strength())}<br>⏳冷卻 ${Math.round(mi.cd/60)}h${cdLeft>0?` · 剩 ${Math.ceil(cdLeft/60)}h`:" · 可施放"}${S.pts<mi.cost?"<br>⚠️ 點數不足":""}<br>拖拉圖示至目標施放`}
  if(kind==="quest"){const q=QUESTS[S.questStep];
-  return`📜 <b>任務詳情</b><br>${q?"引導："+q.text+"（"+(S.questStep+1)+"/5）":"引導任務 ✓"}<br>每日：${DAILY[S.daily.idx]}${S.daily.done?" ✓":""}`}
+  return`📜 <b>神聖使命</b><br>${q?"引導使命："+q.text+"（"+(S.questStep+1)+"/5）":"引導使命 ✓"}<br>每日使命：${DAILY[S.daily.idx]}${S.daily.done?" ✓":""}`}
  if(kind.startsWith("person:")){const x=S.people[+kind.slice(7)];if(!x)return"";
   return`${icon("p_"+x.per)} <b>${PERS[x.per].person}</b>（${PERS[x.per].name}）${x.hero?" 👑":""}<br>${moodIcon(x.mood)} 心情 ${Math.round(x.mood)} · ❤️ ${Math.round(x.hp)} · 🍞 飢餓 ${Math.round(x.hunger)}<br>${actIcon(x)} ${x.label}${x.team?" · 🧭 探索中":""}`}
  const resMap={rFood:["🍞 食物",Math.floor(S.res.food),"農田每日 +"+(S.built.farmUp?CFG.farmYield2:CFG.farmYield)+"，約可支撐 "+(S.people.length?Math.floor(S.res.food/S.people.length):0)+" 日"],
@@ -803,7 +923,7 @@ function lpDetail(kind){if(kind.startsWith("miracle:")){const k=kind.slice(8),mi
   rMed:["💊 藥品",Math.floor(S.res.med),"治療傷者"],rFaith:["🙏 信仰",Math.round(S.faith),"民眾對神明的信任"],
   rPts:["🔆 神明點數",Math.floor(S.pts),"施放奇蹟與頒布神諭；每日 00:00 可領 "+Math.floor(S.ptsClaim.bank||0)+" 點（可累積 2 日）"],rPop:["👥 人口",S.people.length,"🏘️ 城內 "+S.people.filter(x=>!x.team).length+" · 🧭 探索 "+S.teams.reduce((a,t)=>a+t.members.length,0)+" · 🛏️ 床位 "+beds()]};
  const r=resMap[kind.slice(4)];return r?`<b>${r[0]}</b> ${r[1]}<br>${r[2]}`:""}
-let lpTimer=null,lpRaf=null,lpFired=false,lpPointerId=null,lpX=0,lpY=0;
+let lpTimer=null,lpRaf=null,lpFired=false,lpPointerId=null,lpX=0,lpY=0,lpShownPointerId=null;
 const LP_MS=1500,LP_MOVE_PX=12,LP_CIRC=150.8;
 function lpCancel(){clearTimeout(lpTimer);lpTimer=null;cancelAnimationFrame(lpRaf);lpRaf=null;lpPointerId=null;
  const r=$("lpRing");if(r)r.classList.remove("on")}
@@ -815,10 +935,11 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-lp]
  const step=now=>{if(lpPointerId===null)return;const k=Math.min(1,(now-t0)/LP_MS);
   fg.style.strokeDashoffset=LP_CIRC*(1-k);if(k<1)lpRaf=requestAnimationFrame(step)};
  lpRaf=requestAnimationFrame(step);
- lpTimer=setTimeout(()=>{lpFired=true;lpCancel();if(navigator.vibrate)navigator.vibrate(10);
+ lpTimer=setTimeout(()=>{lpFired=true;lpShownPointerId=lpPointerId;lpCancel();if(navigator.vibrate)navigator.vibrate(10);
   const c=$("lpCard");c.innerHTML=lpDetail(el.dataset.lp);c.classList.add("on")},LP_MS)},{passive:true});
 ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,e=>{
- if(lpPointerId!==null&&e.pointerId===lpPointerId)lpCancel()},{passive:true}));
+ if(lpPointerId!==null&&e.pointerId===lpPointerId)lpCancel();
+ if(lpShownPointerId!==null&&e.pointerId===lpShownPointerId){$("lpCard").classList.remove("on");lpShownPointerId=null}},{passive:true}));
 document.addEventListener("pointermove",e=>{if(lpPointerId!==null&&e.pointerId===lpPointerId&&
  Math.hypot(e.clientX-lpX,e.clientY-lpY)>LP_MOVE_PX)lpCancel()},{passive:true});
 document.addEventListener("scroll",()=>{if(lpPointerId!==null)lpCancel()},{passive:true,capture:true});
@@ -872,7 +993,7 @@ function syncLegacyDoctrine(){const d=S.doctrines.find(Boolean);
  S.doctrine=d?d.text:"";S.doctrineRaw=d?(d.raw||d.text):"";S.doctrineBeautified=!!(d&&d.beautified)}
 function doctrineNoteText(d){return S.time<(d.readyAt||0)?"神父領悟中……":(d.note||"神父領悟中……")}
 function renderDoctrineList(){const nums=["一","二","三","四","五"];
- setHTML($("doctrineList"),S.doctrines.map((d,i)=>d
+ setHTML($("doctrineList"),S.doctrines.slice(0,settlementScale().doctrines).map((d,i)=>d
   ?`<div class="doctrineItem"><div class="doctrineHead"><span class="doctrineSeal">${nums[i]}</span><span class="doctrineText">${esc(d.text)}</span><span>🔒</span></div>
     <div class="doctrineNote">${esc(doctrineNoteText(d))}</div>
     <div class="doctrineMeta">已定 · ${[...(d.raw||d.text)].length}/10 · 不可改</div></div>`
@@ -891,13 +1012,16 @@ function openDoctrineSettings(){const colors=$("flagColorTools");
  renderDoctrineList();
  $("doctrineSettings").classList.add("on");$("doctrineSettings").scrollTop=0}
 function closeDoctrineSettings(){flagDrawing=null;$("doctrineSettings").classList.remove("on");render()}
+document.addEventListener("focusin",e=>{if(e.target.classList&&e.target.classList.contains("doctrineInput")){
+ setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),180);
+ setTimeout(()=>e.target.scrollIntoView({block:"center"}),450)}});
 function inscribeFlag(){if(S.flagImage)return;
  if(!flagDraft.strokes.length){toast("先畫旗幟圖案");return}
  if(!confirm("定下這面旗幟？定了不可改。"))return;
  const c=$("flagCanvas");drawFlagDraft();
  S.flagImage=c.toDataURL("image/png");S.flagBg=flagDraft.bg;
  log("旗幟掛上教堂，民眾望見，心中有了標記。");toast("旗幟已定");save();openDoctrineSettings();render()}
-function inscribeDoctrine(i){if(S.doctrines[i])return;const input=$("doctrineInput-"+i);if(!input)return;
+function inscribeDoctrine(i){if(i>=settlementScale().doctrines){toast("此條教義未解鎖");return}if(S.doctrines[i])return;const input=$("doctrineInput-"+i);if(!input)return;
  const v=input.value.trim();if(!v){toast("教義不可空白");return}
  if([...v].length>10){toast("教義最多10字");return}
  if(!confirm(`定下第${["一","二","三","四","五"][i]}條教義「${v}」？定了不可改。`))return;
@@ -1024,7 +1148,7 @@ function issueTextOracle(){const text=$("oracleInput").value.trim().slice(0,60);
  S.flags.oracleIssued=true;
  log(`神諭下達：「${text}」。神父覆述「${r.label}」，逐人傳播，民眾開始照著方向生活。${cost?`（點數 −${cost}）`:"（今日首道免費）"}`);
  S.people.forEach(p=>{if(!p.team){p.until=0;say(p,S.threat.state!=="none"?"fear":"happy")}});
- if(r.intent==="explore"){const old=selLoc,n=S.teams.length;selLoc=r.loc;dispatch();selLoc=old;
+ if(r.intent==="explore"){const n=S.teams.length;dispatchTeam(r.loc,"auto","神諭方向");
   if(S.teams.length===n)log("探索隊未能出發：人手或食物不足，民眾先處理眼下瓶頸。")}
  if(r.intent==="build"&&!S.built[r.build]&&!S.construction)startBuild(r.build);
  if(r.intent==="buildAny"&&!S.construction){const next=Object.keys(BUILDS).find(k=>!S.built[k]&&canAfford(BUILDS[k].cost));if(next)startBuild(next)}
@@ -1056,39 +1180,71 @@ function startBuild(id){const b=BUILDS[id];if(S.built[id]||S.construction||!canA
 function finishBuild(){const id=S.construction.id,b=BUILDS[id];S.built[id]=true;
  S.construction.workers.forEach(i=>{S.people[i].build=null});S.construction=null;
  log(`${b.name}建成。家園又穩固了一分。`);toast(b.name+"建成");checkQuests();save()}
-function dispatch(){const avail=S.people.filter(p=>!p.team&&!p.build);
- if(avail.length<2||S.res.food<CFG.exploreFood)return;
- const score=p=>PERS[p.per].yield+(selLoc==="forest"&&p.per==="brave"?.3:0)+(p.hp<50?-1:0);
+function dispatchTeam(loc,focus="auto",reason="民眾自主"){const avail=S.people.filter(p=>!p.team&&!p.build);
+ if(avail.length<2||S.res.food<CFG.exploreFood||S.teams.length>=2)return false;
+ const score=p=>PERS[p.per].yield+(loc==="forest"&&p.per==="brave"?.3:0)+(p.hp<50?-1:0);
  const members=avail.sort((a,b)=>score(b)-score(a)).slice(0,2);
  S.res.food-=CFG.exploreFood;
  let dur=CFG.exploreMin;if(members.some(p=>p.per==="cautious"))dur+=180;if(members.some(p=>p.per==="timid"))dur-=180;
- members.forEach(p=>{p.team=selLoc;p.label="探索";p.explore++});
- S.teams.push({loc:selLoc,focus:selFocus,members:members.map(p=>p.id),returnAt:S.time+Math.max(180,dur)});
- log(`${members.map(p=>PERS[p.per].person).join("、")}出發前往${LOCS[selLoc].name}探索。`);toast("探索隊出發");save();render()}
-function recall(i){const t=S.teams[i];if(!t)return;t.returnAt=S.time;t.recalled=true;toast("已召回探索隊，收益減半")}
+ members.forEach(p=>{p.team=loc;p.label="探索";p.explore++});
+ S.teams.push({loc,focus,members:members.map(p=>p.id),returnAt:S.time+Math.max(180,dur),reason});
+ log(`${members.map(p=>PERS[p.per].person).join("、")}按${reason}自主出發前往${LOCS[loc].name}探索。`);toast("AI探索隊出發");save();render();return true}
+function aiExploreTick(){if(S.teams.length||S.threat.state==="battle")return;
+ const avail=S.people.filter(p=>!p.team&&!p.build);
+ if(avail.length<3||S.res.food<CFG.exploreFood+6)return;
+ const needs=[["sea",S.res.food<35],["forest",S.res.wood<25||S.res.med<3],["mountain",S.res.stone<20]];
+ const need=needs.find(([,v])=>v);
+ const undiscovered=S.world.sites.some(x=>!x.discovered);
+ if(!need&&!undiscovered&&Math.random()>.08)return;
+ if(Math.random()>.22)return;
+ const loc=need?need[0]:pick(["forest","mountain","sea"]);
+ const focus=loc==="forest"&&S.res.med<3?"med":"auto";
+ dispatchTeam(loc,focus,need?"家園需要":"探索未知之地")}
 function finishTeam(t){const members=t.members.map(i=>S.people[i]);
  const focusRes=t.focus==="auto"?LOCS[t.loc].res:t.focus;
  let amt=ri(6,12);members.forEach(p=>amt*=PERS[p.per].yield);if(members.some(p=>p.per==="free"))amt*=rnd(.5,1.5);
- if(t.recalled)amt*=.5;amt=Math.max(1,Math.round(amt));
+ amt=Math.max(1,Math.round(amt));
+ const site=worldSite(t.loc);if(site&&site.kind==="resource"){amt=Math.min(amt,Math.floor(site.stock));
+  if(amt<=0){log(`探索隊到${LOCS[t.loc].name}，資源已採盡（剩餘 0/${site.maxStock}），空手而回。`);
+   members.forEach(p=>{p.team=null;p.label="休息";p.x=40;p.y=43.6});
+   S.flags.explored=(S.flags.explored||0)+1;S.flags.dailyExploreDay=Math.floor(S.time/1440)+1;checkQuests();save();return}
+  site.stock-=amt}
  S.res[focusRes]+=amt;let extra="";
  if(t.loc==="forest"&&Math.random()<.4){S.res.med+=1;extra="，另帶回藥品 1"}
  members.forEach(p=>{p.team=null;p.label="休息";p.x=40;p.y=43.6;
   if(Math.random()<PERS[p.per].injury){p.hp=clamp(p.hp-ri(10,25),1,100);log(`${PERS[p.per].person}探索時受傷，HP 降至 ${Math.round(p.hp)}。`);say(p,"hurt")}});
  S.flags.explored=(S.flags.explored||0)+1;S.flags.dailyExploreDay=Math.floor(S.time/1440)+1;
- log(`探索隊從${LOCS[t.loc].name}回來，帶回${{food:"食物",wood:"木材",stone:"石材",med:"藥品"}[focusRes]} ${amt}${extra}。`);
+ const hidden=S.world.sites.filter(x=>!x.discovered);
+ if(hidden.length&&Math.random()<.75){const found=hidden.sort((a,b)=>Math.hypot(a.x-LOCS[t.loc].x,a.y-LOCS[t.loc].y)-Math.hypot(b.x-LOCS[t.loc].x,b.y-LOCS[t.loc].y))[0];
+  found.discovered=true;log(`探索隊發現新據點：${found.icon} ${found.name}（${found.kind==="enemy"?"敵方":found.kind==="neutral"?"中立":"據點"}）。`);
+  toast(`發現${found.name}`)}
+ log(`探索隊從${LOCS[t.loc].name}回來，帶回${{food:"食物",wood:"木材",stone:"石材",med:"藥品"}[focusRes]} ${amt}${extra}。${site?`該地資源剩餘 ${Math.floor(site.stock)}/${site.maxStock}。`:""}`);
  toast(`探索回來：+${amt}`);if(Math.random()<.45)autoEvent();checkQuests();save()}
 function castMiracle(k,target){const mi=MIRACLES[k],m=strength();if(S.pts<mi.cost||S.time<S.cd[k])return;
+ const targetId=target&&typeof target==="object"?target.id:"colony";
+ const site=targetId&&targetId!=="colony"&&targetId!=="threat"?worldSite(targetId):null;
+ if(site&&!site.discovered){toast("未探索發現的據點不可攻擊");return}
+ if(k==="lightning"&&!(targetId==="threat"&&S.threat.state==="battle")&&!(site&&site.kind==="enemy")){
+  toast("閃電只可攻擊已發現敵方據點或襲擊中的野獸");return}
+ if((k==="grace"||k==="revive")&&targetId!=="colony"){toast(mi.name+"請拖拉至殖民地施放");return}
  if(k==="revive"&&!S.people.some(p=>p.dead||p.hp<=0)){toast("現時無死者可復活");return}
  S.pts-=mi.cost;S.cd[k]=S.time+mi.cd/m;S.faith=clamp(S.faith+2,0,100);
- if(k==="rain"){const gain=Math.round(8*m);S.res.food+=gain;
-  if(S.threat.state==="battle"){S.threat.rainShield=true;log(`降雨降臨，農田得水，野獸攻勢被雨勢削弱。`)}
-  else log(`降雨降臨，農田即時收穫食物 ${gain}。`);toast(`降雨：食物 +${gain}`)}
+ if(k==="rain"){const gain=Math.round(8*m);
+  if(site&&site.kind==="resource"){site.stock=clamp(site.stock+gain*2,0,site.maxStock);
+   log(`降雨落在${site.name}，資源回復，剩餘 ${Math.floor(site.stock)}/${site.maxStock}。`);toast(`降雨：${site.name}資源回復`)}
+  else{S.res.food+=gain;
+   if(S.threat.state==="battle"){S.threat.rainShield=true;log(`降雨降臨，農田得水，野獸攻勢被雨勢削弱。`)}
+   else log(`降雨降臨，農田即時收穫食物 ${gain}。`);toast(`降雨：食物 +${gain}`)}}
  if(k==="grace"){S.people.forEach(p=>{p.hp=clamp(p.hp+25*m,0,100)});moodAll(10);
   log("神恩降臨，傷痛減輕，民眾心中溫暖。");toast("神恩：全員回復、心情 +10");
   showDialog(pick(S.people).per,"這股暖意……是神明在看顧我們。")}
  if(k==="lightning"){moodAll(-3);
-  if(S.threat.state==="battle"){const dmg=Math.round(45*m);S.threat.hp-=dmg;log(`閃電劈向野獸群，造成 ${dmg} 傷害！民眾既敬畏又害怕。`);toast(`閃電造成 ${dmg} 傷害`)}
-  else{log("閃電劃破天空，民眾受驚。力量若無守護的對象，便只剩恐懼。");toast("閃電落下，民眾心情 −3")}
+  const dmg=Math.round(45*m);
+  if(site&&site.kind==="enemy"){site.hp=Math.max(0,site.hp-dmg);
+   log(`閃電劈向已發現的${site.name}，造成 ${dmg} 傷害（剩 ${Math.ceil(site.hp)}/${site.maxHp}）。`);
+   toast(`閃電造成 ${dmg} 傷害`);
+   if(site.hp<=0){site.discovered=false;site.hp=site.maxHp;S.pts+=15;log(`${site.name}被擊潰，殘部逃入迷霧。點數 +15。`)}}
+  else{S.threat.hp-=dmg;log(`閃電劈向野獸群，造成 ${dmg} 傷害！民眾既敬畏又害怕。`);toast(`閃電造成 ${dmg} 傷害`)}
   showDialog("timid","天啊！那道光……幸好是幫我們的。")}
  if(k==="revive"){const dead=S.people.filter(p=>p.dead||p.hp<=0)
    .sort((a,b)=>(a.deathAt||0)-(b.deathAt||0))[0];
@@ -1104,7 +1260,7 @@ function castMiracle(k,target){const mi=MIRACLES[k],m=strength();if(S.pts<mi.cos
  function clearHot(){document.querySelectorAll(".dropHot").forEach(el=>el.classList.remove("dropHot"))}
  function targetAt(x,y){ghost().classList.remove("on");
   const el=document.elementFromPoint(x,y);
-  const hot=el?el.closest(".loc,.threatPin"):null;
+  const hot=el?el.closest(".worldSite,.threatPin"):null;
   const inMap=el?el.closest("#worldMap"):null,inPanel=el?el.closest("#worldPanel"):null;
   return{hot,inMap:!!inMap&&!inPanel}}
  document.addEventListener("pointerdown",e=>{const btn=e.target.closest(".skillBtn[data-miracle]");
@@ -1125,9 +1281,10 @@ function castMiracle(k,target){const mi=MIRACLES[k],m=strength();if(S.pts<mi.cos
   const mi=MIRACLES[d.k],cdLeft=Math.max(0,S.cd[d.k]-S.time);
   if(S.pts<mi.cost){toast(`🔆 點數不足（需 ${mi.cost}）`);return}
   if(cdLeft>0){toast(`⏳ ${mi.name}冷卻中，剩 ${Math.ceil(cdLeft/60)}h`);return}
-  const targetName=t.hot?(t.hot.querySelector("b")?t.hot.querySelector("b").textContent:"野獸群"):"世界地圖";
+  const targetId=t.hot?(t.hot.dataset.targetId||"colony"):"colony";
+  const targetName=t.hot?(t.hot.querySelector("b")?t.hot.querySelector("b").textContent:"野獸群"):"殖民地";
   if(S.miraclePrefs.confirm&&!confirm(`向「${targetName}」施放${mi.name}？🔆−${mi.cost}`))return;
-  castMiracle(d.k,targetName)};
+  castMiracle(d.k,{id:targetId,name:targetName})};
  document.addEventListener("pointerup",end);
  document.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.id){drag=null;ghost().classList.remove("on");clearHot()}});
  document.addEventListener("click",e=>{if(e.target.closest(".skillBtn[data-miracle]")){e.preventDefault();e.stopPropagation()}},true);
@@ -1147,24 +1304,27 @@ function autoEvent(){const kind=pick(["resource","refugee","medicine"]),p=pick(S
   if(hurt&&S.res.med>=1){S.res.med--;hurt.hp=clamp(hurt.hp+35,0,100);
    log(`神父自行判斷傷勢，為${PERS[hurt.per].person}用藥治療，傷勢好轉。`);say(hurt,"happy")}
   else if(hurt)log(`${PERS[hurt.per].person}傷勢未癒，但藥品不足，神父安排休養。`)}}
-/* ===== 任務 ===== */
+/* ===== 神聖使命 ===== */
 function questMet(step){return[S.flags.oracleIssued,(S.flags.explored||0)>0,Object.values(S.built).some(Boolean),happiness()>=70,S.flags.threatRepelled][step]}
 function checkQuests(){while(S.questStep<QUESTS.length&&questMet(S.questStep)){const q=QUESTS[S.questStep];
   if(q.reward.pts)S.pts+=q.reward.pts;if(q.reward.faith)S.faith=clamp(S.faith+q.reward.faith,0,100);
-  log(`引導任務完成：${q.text}。`);toast("任務完成，獎勵已發放");showDialog(q.who,q.line);S.questStep++}
+  log(`引導使命完成：${q.text}。`);toast("使命完成，獎勵已發放");showDialog(q.who,q.line);S.questStep++}
  if(!S.daily.done){const d=S.daily.idx,met=[S.res.food>=40,(S.flags.explored||0)>0&&S.flags.dailyExploreDay===S.daily.day,
    happiness()>=70&&S.flags.dailyHappyDay===S.daily.day,(S.flags.oracleDone||0)>0&&S.flags.dailyOracleDay===S.daily.day,
    S.people.every(p=>p.hp>=70)&&S.flags.dailyHpDay===S.daily.day,S.res.wood+S.res.stone>=50][d];
-  if(met){S.daily.done=true;S.pts+=3;log(`日常任務完成：${DAILY[d]}，點數 +3。`);toast("日常任務完成：點數 +3")}}}
+  if(met){S.daily.done=true;S.pts+=3;log(`每日使命完成：${DAILY[d]}，點數 +3。`);toast("每日使命完成：點數 +3")}}}
 function markDaily(){const day=Math.floor(S.time/1440)+1;
  if(happiness()>=70)S.flags.dailyHappyDay=day;if(S.people.every(p=>p.hp>=70))S.flags.dailyHpDay=day}
 /* ===== 威脅 ===== */
 function threatTick(dt){const th=S.threat;
- if(th.state==="none"&&S.time>=th.warnAt){th.state="warn";log("大地圖傳來警告：野獸群正在逼近，一個時段後來襲。");
-  showDialog("lazy","等一下……風裡有野獸的味道。牠們要來了！");toast("⚠️ 野獸逼近，去教堂準備")}
+ if(th.state==="none"&&S.time>=th.warnAt){th.state="warn";
+  const dirs=[["東",0],["東南",45],["南",90],["西南",135],["西",180],["西北",225],["北",270],["東北",315]];
+  const chosen=pick(dirs);th.dir=chosen[0];th.angle=chosen[1];th.beasts=ri(3,5);th.max=th.count===0?75:90+(th.count-1)*15;th.hp=th.max;
+  log(`大地圖傳來警告：野獸群由${th.dir}方外圍逼近，一個時段後來襲。`);
+  showDialog("lazy","等一下……風裡有野獸的味道。牠們要來了！");toast(`⚠️ 野獸由${th.dir}方逼近`)}
  else if(th.state==="warn"&&S.time>=th.warnAt+360){th.state="battle";th.count++;
   th.max=th.count===1?75:90+(th.count-2)*15;th.hp=th.max;th.endsAt=S.time+360;th.rainShield=false;
-  S.people.forEach(p=>{if(!p.team)say(p,"fear")});log("野獸群襲擊殖民地！民眾合力防禦，等待神明介入。");toast("🐺 野獸襲擊中！")}
+  S.people.forEach(p=>{if(!p.team)say(p,"fear")});log(`野獸群由${th.dir}方外圍行入殖民地！民眾合力防禦，等待神明介入。`);toast(`🐺 ${th.dir}方野獸襲擊中！`)}
  else if(th.state==="battle"){const defenders=S.people.filter(p=>!p.team).length;
   let dmg=defenders*0.9*(S.built.wall?1.5:1)*(dt/60);th.hp-=dmg;
   if(S.time>=th.endsAt)checkThreatEnd(true);else checkThreatEnd()}}
@@ -1188,6 +1348,7 @@ function dailySettle(offlineMode){const day=Math.floor(S.time/1440)+1;
   p.mood+=clamp(65-p.mood,-2,2);p.mood=clamp(p.mood,0,100);
   p.hp=clamp(p.hp+(S.built.medical?12:6),0,100);p.hunger=clamp(p.hunger-30,0,100)});
  S.deathPenalty=Math.max(0,S.deathPenalty-3);
+ ensureWorld();S.world.sites.forEach(site=>{if(site.kind==="resource")site.stock=clamp(site.stock+4,0,site.maxStock)});
  if(!offlineMode){log(`日結：農田 +${farm} 食物，全員耗糧 ${Math.round(eat)}（幸福 ${happiness()}，倍率 ×${strength()}）。神力點數於每日 00:00 領取。`);
   S.daily={idx:ri(0,5),done:false,day};if(Math.random()<.6)autoEvent()}
  checkQuests()}
@@ -1230,7 +1391,7 @@ function tick(){const dt=S.speed==="demo"?CFG.demoMinPerSec:CFG.normalMinPerSec;
  if($("doctrineSettings").classList.contains("on")&&S.doctrines.some(d=>d&&d.readyAt&&S.time>=d.readyAt&&!d.noteShown)){
   S.doctrines.forEach(d=>{if(d&&S.time>=(d.readyAt||0))d.noteShown=true});
   if(!document.activeElement||!document.activeElement.classList.contains("doctrineInput"))renderDoctrineList()}
- peopleTick(dt);
+ peopleTick(dt);if(tickN%20===0)aiExploreTick();
  if(S.construction){const c=S.construction;const rate=c.workers.reduce((a,i)=>a+PERS[S.people[i].per].work,0)/2;
   c.progress+=dt*rate;if(c.progress>=c.total)finishBuild()}
  for(let i=S.teams.length-1;i>=0;i--)if(S.time>=S.teams[i].returnAt){finishTeam(S.teams[i]);S.teams.splice(i,1)}
