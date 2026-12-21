@@ -138,7 +138,8 @@ details.card summary{cursor:pointer;font-size:17px;list-style:none}details.card 
 #doctrineStoneBtn .stoneFlag img{width:100%;height:100%;object-fit:cover;display:block}
 #doctrineStoneBtn .stoneText{flex:1;min-width:0;font-size:18px;letter-spacing:1px;line-height:1.5;overflow-wrap:anywhere}
 #doctrineStoneBtn .stoneGo{font-size:22px;color:var(--g)}
-#doctrineSettings{position:fixed;inset:0;z-index:86;background:linear-gradient(180deg,#0d1620,#162635);display:none;overflow:auto;padding:14px 14px var(--navClear)}
+#doctrineSettings{position:fixed;inset:0;z-index:86;background:linear-gradient(180deg,#0d1620,#162635);display:none;overflow:auto;overscroll-behavior:none;padding:14px 14px var(--navClear)}
+#doctrineSettings.drawing{overflow:hidden;touch-action:none}
 #doctrineSettings.on{display:block}#doctrineSettings .in{max-width:560px;margin:0 auto}
 #flagCanvas{display:block;width:100%;aspect-ratio:3/2;background:#fff;border:2px solid var(--g);border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .flagTools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:10px}
@@ -537,14 +538,17 @@ function inscribeDoctrine(){if(S.doctrine)return;const input=$("doctrineSettingI
  S.doctrine=v;log(`教義刻上石壁：「${v}」。民眾默念，心中有了方向。`);toast("教義已刻");save();openDoctrineSettings();render()}
 (function bindFlagCanvas(){const c=$("flagCanvas");if(!c)return;
  c.addEventListener("pointerdown",e=>{if(S.flagImage||e.isPrimary===false||(e.pointerType==="mouse"&&e.button!==0))return;
-  e.preventDefault();c.setPointerCapture(e.pointerId);
+  e.preventDefault();c.setPointerCapture(e.pointerId);$("doctrineSettings").classList.add("drawing");document.body.style.overflow="hidden";
   flagDrawing={color:flagColor,size:flagSize,erase:flagEraser,points:[flagPoint(e)]};
   flagDraft.strokes.push(flagDrawing);drawFlagDraft()});
  c.addEventListener("pointermove",e=>{if(!flagDrawing||S.flagImage)return;e.preventDefault();
   const p=flagPoint(e),last=flagDrawing.points[flagDrawing.points.length-1];
   if(Math.hypot(p.x-last.x,p.y-last.y)<.002)return;flagDrawing.points.push(p);drawFlagDraft()});
- const end=e=>{if(flagDrawing){e.preventDefault();flagDrawing=null;syncFlagTools()}};
- c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end)})();
+ const end=e=>{if(flagDrawing){e.preventDefault();flagDrawing=null;$("doctrineSettings").classList.remove("drawing");document.body.style.overflow="";syncFlagTools()}};
+ c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
+ const stopTouch=e=>{if(!S.flagImage)e.preventDefault()};
+ c.addEventListener("touchstart",stopTouch,{passive:false});
+ c.addEventListener("touchmove",stopTouch,{passive:false})})();
 /* ===== 行動 ===== */
 function say(p,cat){const lines=DIALOGUE[p.per][cat];if(!lines)return;p.bubble=pick(lines);p.bubbleUntil=Date.now()+3500}
 function moodAll(v){S.people.forEach(p=>p.mood=clamp(p.mood+v,0,100))}
