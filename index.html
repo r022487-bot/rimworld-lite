@@ -550,6 +550,45 @@ header .tr{min-height:34px}header h1{white-space:nowrap;overflow:hidden;text-ove
 .per[data-pose="worship"] .face{animation:poseWorship 1.15s infinite alternate ease-in-out}
 .per[data-pose="idle"] .face{animation:poseIdle 1.5s infinite alternate ease-in-out}
 .per .face .spr.pose{animation:none}
+
+/* ===== 修正批5：明亮自然殖民地／預設見人／農田真場景／遠近LOD ===== */
+#s-colony.on{background:#8fae67}.cwrap{background:#8fae67}
+#colonyWorld{--iconScale:1}
+#colonyWorld .night{background:rgba(18,28,62,.38)}
+/* 中景基準：人物放大，建築維持約兩倍、教堂約三倍半 */
+.per{width:48px;height:48px}.per .face{height:40px}.per .face .spr{height:40px}
+.bld .bi .spr{height:80px}.bld[data-bid="church"] .bi .spr{height:140px}
+.bld[data-bid="warehouse"] .bi .spr,.bld[data-bid="medical"] .bi .spr{height:88px}
+.bld[data-bid="wall"] .bi .spr{height:56px}
+/* 農田不再是地面色塊上貼小圖：中／近景直接以完整田地場景呈現 */
+.bld[data-bid="farm"]{width:176px}
+.bld[data-bid="farm"]:before{bottom:2px;width:138px;height:24px;background:radial-gradient(ellipse,rgba(62,49,39,.34),rgba(62,49,39,.10) 58%,transparent 74%)}
+.bld[data-bid="farm"] .bi{position:relative;display:block}
+.bld[data-bid="farm"] .bi:before{content:"";position:absolute;left:50%;bottom:3px;width:142px;height:34px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(255,238,170,.34),rgba(126,158,78,.16) 58%,transparent 74%);z-index:-1}
+.bld[data-bid="farm"] .bi .spr{height:96px;width:auto;transform-origin:50% 94%}
+.bld[data-bid="farm"] small{opacity:0;pointer-events:none}
+/* 近景：真場景與生活動畫 */
+#colonyWorld.lod-near .bld[data-bid="farm"] .bi .spr{height:112px;animation:farmSway 3.8s ease-in-out infinite alternate}
+#colonyWorld.lod-near .bld[data-bid="farm"]:focus small,#colonyWorld.lod-near .bld[data-bid="farm"]:active small{opacity:1}
+#colonyWorld.lod-near .per .bub{display:-webkit-box}
+@keyframes farmSway{from{transform:rotate(-.35deg) scaleY(1)}to{transform:rotate(.35deg) scaleY(1.012)}}
+/* 中景：完整建築與人形，但停用細膩姿勢動畫以省效能 */
+#colonyWorld.lod-mid .per .face{animation:none!important}
+#colonyWorld.lod-mid .bld[data-bid="farm"] .bi .spr{height:92px}
+/* 遠景：圖示／剪影／職業色點，逆縮放補償避免消失 */
+#colonyWorld.lod-far .bld{transform:translate(-50%,-92%) scale(var(--iconScale));transform-origin:50% 92%}
+#colonyWorld.lod-far .bld .bi .spr{height:42px;filter:drop-shadow(0 3px 2px rgba(62,49,39,.42))}
+#colonyWorld.lod-far .bld[data-bid="church"] .bi .spr{height:54px}
+#colonyWorld.lod-far .bld[data-bid="farm"]{width:auto}
+#colonyWorld.lod-far .bld[data-bid="farm"] .bi .spr{height:46px;animation:none}
+#colonyWorld.lod-far .bld small{display:none}
+#colonyWorld.lod-far .per{width:20px;height:20px;transform:translate(-50%,-88%) scale(var(--iconScale));transform-origin:50% 88%}
+#colonyWorld.lod-far .per:before{width:16px;height:5px;bottom:-2px}
+#colonyWorld.lod-far .per .face{width:16px;height:16px;margin:auto;border:2px solid rgba(255,248,220,.95);border-radius:50%;background:currentColor!important;box-shadow:0 2px 5px rgba(62,49,39,.45);animation:none!important}
+#colonyWorld.lod-far .per .face .spr,#colonyWorld.lod-far .per .bub,#colonyWorld.lod-far .per .pname,#colonyWorld.lod-far .per .carry{display:none!important}
+#colonyWorld.lod-far .per.selected .face{outline:3px solid #e8c476}
+#colonyWorld.lod-far .beast .bf .spr{width:38px;height:34px}
+@media (prefers-reduced-motion:reduce){#colonyWorld .per .face,#colonyWorld.lod-near .bld[data-bid="farm"] .bi .spr{animation:none!important}}
 </style></head><body>
 <div id="app">
 <header>
@@ -1143,53 +1182,67 @@ function isRiver(x,y){if(y>=38.5&&y<=41.5)return false;return Math.abs(x-riverXA
 function drawColonyMap(){const c=$("grid");if(!c||c.dataset.drawn)return;c.dataset.drawn="1";
  const ctx=c.getContext("2d"),cell=c.width/MAP_N;
  let seed=20261221;const srnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
- const base=ctx.createLinearGradient(0,0,c.width,c.height);base.addColorStop(0,"#6f9a58");base.addColorStop(.55,"#5d8a4c");base.addColorStop(1,"#527f45");
+ const base=ctx.createLinearGradient(0,0,c.width,c.height);base.addColorStop(0,"#9cbb72");base.addColorStop(.48,"#8fae67");base.addColorStop(1,"#7fa35e");
  ctx.fillStyle=base;ctx.fillRect(0,0,c.width,c.height);
  for(let i=0;i<420;i++){const x=srnd()*c.width,y=srnd()*c.height,r=(2+srnd()*6)*cell;
-  ctx.fillStyle=srnd()<.5?"rgba(255,255,220,.05)":"rgba(30,60,30,.07)";ctx.beginPath();ctx.ellipse(x,y,r,r*.55,srnd()*3,0,7);ctx.fill()}
+  ctx.fillStyle=srnd()<.58?"rgba(255,248,196,.10)":"rgba(63,104,52,.08)";ctx.beginPath();ctx.ellipse(x,y,r,r*.55,srnd()*3,0,7);ctx.fill()}
  ctx.lineWidth=Math.max(1,cell*.06);ctx.lineCap="round";
  for(let i=0;i<1400;i++){const x=srnd()*c.width,y=srnd()*c.height,l=(.25+srnd()*.5)*cell,a=-.6+srnd()*1.2;
-  ctx.strokeStyle=srnd()<.55?"rgba(190,220,140,.16)":"rgba(35,70,35,.16)";
+  ctx.strokeStyle=srnd()<.62?"rgba(220,242,165,.20)":"rgba(62,105,55,.14)";
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.sin(a)*l,y-Math.cos(a)*l);ctx.stroke()}
  for(let i=0;i<90;i++){const x=srnd()*c.width,y=srnd()*c.height,r=(.5+srnd()*1.4)*cell;
   ctx.fillStyle="rgba(150,120,75,.10)";ctx.beginPath();ctx.ellipse(x,y,r,r*.5,srnd()*3,0,7);ctx.fill()}
  const ix=MAP_IN0*cell,iy=MAP_IN0*cell,iw=(MAP_IN1-MAP_IN0)*cell;
  const innerG=ctx.createRadialGradient(40*cell,40*cell,4*cell,40*cell,40*cell,19*cell);
- innerG.addColorStop(0,"rgba(150,190,105,.55)");innerG.addColorStop(.75,"rgba(125,170,90,.34)");innerG.addColorStop(1,"rgba(125,170,90,0)");
+ innerG.addColorStop(0,"rgba(205,226,145,.62)");innerG.addColorStop(.72,"rgba(168,199,112,.38)");innerG.addColorStop(1,"rgba(168,199,112,0)");
  ctx.fillStyle=innerG;ctx.beginPath();ctx.roundRect(ix,iy,iw,iw,cell*2.2);ctx.fill();
-  ctx.fillStyle="#9a7a45";ctx.beginPath();ctx.roundRect(43.95*cell,34.15*cell,4.5*cell,3.1*cell,cell*.42);ctx.fill();
-  ctx.fillStyle="rgba(255,240,200,.13)";ctx.beginPath();ctx.roundRect(44.15*cell,34.32*cell,4.1*cell,1.05*cell,cell*.38);ctx.fill();
-  ctx.strokeStyle="rgba(90,60,30,.38)";ctx.lineWidth=Math.max(1.6,cell*.07);
-  for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(44.2*cell,(34.65+i*.62)*cell);ctx.lineTo(48.2*cell,(34.65+i*.62)*cell);ctx.stroke()}
-  for(let i=0;i<42;i++){const x=(44.25+srnd()*3.9)*cell,y=(34.55+srnd()*2.35)*cell;
-   ctx.fillStyle=srnd()<.35?"rgba(198,176,92,.72)":"rgba(105,165,70,.68)";
-   ctx.beginPath();ctx.ellipse(x,y,cell*.09,cell*.16,(srnd()-.5)*.35,0,7);ctx.fill()}
  // smooth river: bank, water, highlight
  const riverPath=off=>{ctx.beginPath();for(let y=-2;y<=82;y+=2){const x=(riverXAt(y)+off)*cell;y===-2?ctx.moveTo(x,y*cell):ctx.lineTo(x,y*cell)}};
  ctx.lineCap="round";ctx.lineJoin="round";
  riverPath(0);ctx.strokeStyle="#c9b083";ctx.lineWidth=cell*3.1;ctx.stroke();
  riverPath(0);ctx.strokeStyle="#5fa8c9";ctx.lineWidth=cell*2.55;ctx.stroke();
  riverPath(-.35);ctx.strokeStyle="rgba(210,240,255,.55)";ctx.lineWidth=cell*.55;ctx.stroke();
- // roads + bridge
- ctx.strokeStyle="#c9b083";ctx.lineWidth=cell*.95;
- ctx.beginPath();ctx.moveTo(MAP_IN0*cell,40.5*cell);ctx.lineTo(MAP_IN1*cell,40.5*cell);ctx.stroke();
- ctx.beginPath();ctx.moveTo(40.5*cell,MAP_IN0*cell);ctx.lineTo(40.5*cell,MAP_IN1*cell);ctx.stroke();
+ // organic village paths + small plaza (no rigid cross)
+ const path=(pts,w,style)=>{ctx.strokeStyle=style;ctx.lineWidth=cell*w;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
+  ctx.moveTo(pts[0][0]*cell,pts[0][1]*cell);
+  for(let i=1;i<pts.length-1;i++){const xc=(pts[i][0]+pts[i+1][0])/2*cell,yc=(pts[i][1]+pts[i+1][1])/2*cell;ctx.quadraticCurveTo(pts[i][0]*cell,pts[i][1]*cell,xc,yc)}
+  const last=pts[pts.length-1];ctx.lineTo(last[0]*cell,last[1]*cell);ctx.stroke()};
+ const paths=[
+  [[24.8,40.6],[29,39.4],[34,40.8],[38.2,41.2],[40,41.1]],
+  [[33.7,37.2],[35.2,39.2],[37.4,40.7],[40,41.1]],
+  [[45.8,37.4],[44.2,39.3],[42.2,40.8],[40,41.1]],
+  [[40.2,37.6],[39.2,39.2],[39.8,40.4],[40,41.1]],
+  [[40,41.1],[41.2,44.2],[39.6,47.4],[40.4,50.6]],
+  [[40,41.1],[43.6,42.6],[47.2,43.4],[50.8,45.2]],
+  [[40,41.1],[36.4,43.2],[33.2,45.6],[30.4,48.4]]];
+ paths.forEach(pts=>path(pts,1.18,"rgba(122,96,58,.34)"));
+ paths.forEach(pts=>path(pts,.92,"#d6c49e"));
+ paths.forEach(pts=>path(pts,.48,"rgba(238,222,178,.72)"));
+ ctx.fillStyle="rgba(122,96,58,.28)";ctx.beginPath();ctx.ellipse(40*cell,41.15*cell,2.15*cell,1.35*cell,-.08,0,7);ctx.fill();
+ ctx.fillStyle="#dec9a2";ctx.beginPath();ctx.ellipse(40*cell,41.15*cell,1.88*cell,1.12*cell,-.08,0,7);ctx.fill();
+ ctx.strokeStyle="rgba(150,124,78,.38)";ctx.lineWidth=Math.max(1.4,cell*.055);
+ ctx.beginPath();ctx.ellipse(40*cell,41.15*cell,1.45*cell,.82*cell,-.08,0,7);ctx.stroke();
+ for(let i=0;i<34;i++){const a=srnd()*6.283,r=Math.sqrt(srnd());ctx.fillStyle=srnd()<.5?"rgba(255,246,205,.34)":"rgba(132,108,68,.28)";
+  ctx.beginPath();ctx.ellipse((40+Math.cos(a)*r*1.65)*cell,(41.15+Math.sin(a)*r*.92)*cell,cell*.11,cell*.06,a,0,7);ctx.fill()}
  ctx.fillStyle="#8a6a45";ctx.fillRect(21.6*cell,39.4*cell,5*cell,2.2*cell);
  ctx.strokeStyle="rgba(62,49,39,.5)";ctx.lineWidth=2;
  for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo((22+i*.8)*cell,39.4*cell);ctx.lineTo((22+i*.8)*cell,41.6*cell);ctx.stroke()}
  // natural ground decor (no visible grid): grass tufts, stones, flowers, fallen leaves
- for(let i=0;i<950;i++){const gx=srnd()*MAP_N,gy=srnd()*MAP_N,x=gx*cell,y=gy*cell;
-  if(isRiver(gx,gy)||(gx>43.7&&gx<48.7&&gy>33.9&&gy<37.5)||Math.abs(gy-40.5)<.75||Math.abs(gx-40.5)<.75)continue;
+ for(let i=0;i<1500;i++){const gx=srnd()*MAP_N,gy=srnd()*MAP_N,x=gx*cell,y=gy*cell;
+  if(isRiver(gx,gy)||(gx>43.2&&gx<49.3&&gy>32.8&&gy<37.8)||Math.hypot(gx-40,gy-41.15)<2.5||Math.hypot(gx-40,gy-40)<3.2||Math.hypot(gx-33.5,gy-35.7)<2.6)continue;
   const k=srnd();
-    if(k<.58){ctx.fillStyle=srnd()<.5?"rgba(205,232,155,.28)":"rgba(38,82,42,.24)";
-    for(let j=0;j<3;j++){ctx.beginPath();ctx.ellipse(x+(srnd()-.5)*cell*.42,y+(srnd()-.5)*cell*.24,cell*(.07+srnd()*.07),cell*(.13+srnd()*.1),(srnd()-.5)*.5,0,7);ctx.fill()}}
+    if(k<.58){ctx.fillStyle=srnd()<.55?"rgba(226,246,170,.38)":"rgba(58,112,58,.30)";
+    for(let j=0;j<3;j++){ctx.beginPath();ctx.ellipse(x+(srnd()-.5)*cell*.52,y+(srnd()-.5)*cell*.3,cell*(.1+srnd()*.1),cell*(.18+srnd()*.14),(srnd()-.5)*.5,0,7);ctx.fill()}}
   else if(k<.76){ctx.fillStyle="rgba(118,112,96,.42)";ctx.beginPath();ctx.ellipse(x,y,cell*(.16+srnd()*.18),cell*.11,srnd()*3,0,7);ctx.fill();
    ctx.fillStyle="rgba(255,255,240,.20)";ctx.beginPath();ctx.ellipse(x-cell*.06,y-cell*.05,cell*.1,cell*.05,-.5,0,7);ctx.fill()}
   else if(k<.9){ctx.fillStyle=pick(["rgba(255,238,160,.75)","rgba(255,190,205,.72)","rgba(255,255,255,.72)"]);
    for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(x+Math.cos(j*1.57)*cell*.1,y+Math.sin(j*1.57)*cell*.08,cell*.075,0,7);ctx.fill()}
    ctx.fillStyle="rgba(232,166,54,.9)";ctx.beginPath();ctx.arc(x,y,cell*.055,0,7);ctx.fill()}
   else{ctx.fillStyle="rgba(166,124,66,.30)";ctx.beginPath();ctx.ellipse(x,y,cell*.28,cell*.1,srnd()*3,0,7);ctx.fill()}}
- ctx.strokeStyle="rgba(232,196,118,.26)";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(ix,iy,iw,iw,cell*1.2);ctx.stroke();
+ const sun=ctx.createRadialGradient(34*cell,30*cell,2*cell,40*cell,40*cell,34*cell);
+ sun.addColorStop(0,"rgba(255,244,190,.20)");sun.addColorStop(.55,"rgba(255,240,180,.07)");sun.addColorStop(1,"rgba(255,240,180,0)");
+ ctx.fillStyle=sun;ctx.fillRect(0,0,c.width,c.height);
+ ctx.strokeStyle="rgba(232,196,118,.20)";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(ix,iy,iw,iw,cell*1.2);ctx.stroke();
  if(window._terrainImg){const _im=window._terrainImg,_sw=_im.width/6,_sh=_im.height/6;
   for(let i=0;i<300;i++){const x=Math.floor(srnd()*MAP_N),y=Math.floor(srnd()*MAP_N);
    if(x>=MAP_IN0-1&&x<MAP_IN1+1&&y>=MAP_IN0-1&&y<MAP_IN1+1)continue;
@@ -1226,11 +1279,11 @@ function renderColony(){drawColonyMap();
  const sig=vis.map(p=>[p.id,p.label,p.phase,p.carry,p.dead,p.fanatic,p.hero,personPose(p),p.faceDir||1,selPerson===p.id,p.bubble&&now<p.bubbleUntil?p.bubble:"",status(p)?.[1]||""].join(":")).join("|");
  const px=p=>clamp(p.x,.6,MAP_N-.6)/MAP_N*100,py=p=>clamp(p.y,1.1,MAP_N-.4)/MAP_N*100;
  const inner=p=>{const st=status(p);return`${bubbleIds.has(p.id)?`<span class="bub">${esc(p.bubble)}</span>`:""}
-  <span class="face" style="background:${PERS[p.per].color}">${personSpr(p)}${st?`<span class="statusDot" style="background:${st[0]}" title="${st[1]}"></span>`:""}${p.carry?`<span class="carry">${p.carry}</span>`:""}</span><span class="pname">${PERS[p.per].person} · ${p.dead?"安息":p.label}</span>`};
+  <span class="face" style="background:${PERS[p.per].color};color:${PERS[p.per].color}">${personSpr(p)}${st?`<span class="statusDot" style="background:${st[0]}" title="${st[1]}"></span>`:""}${p.carry?`<span class="carry">${p.carry}</span>`:""}</span><span class="pname">${PERS[p.per].person} · ${p.dead?"安息":p.label}</span>`};
  const nodes=[...pel.children];
  if(nodes.length!==vis.length||vis.some((p,i)=>+nodes[i].dataset.pid!==p.id)){pel.dataset.sig=sig;pel.innerHTML=vis.map(p=>`<button data-lp="person:${p.id}" class="per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}" data-pid="${p.id}" data-pose="${personPose(p)}" style="left:${px(p)}%;top:${py(p)}%;z-index:${100+Math.round(p.y*10)};--faceDir:${p.faceDir||1}" onclick="selPerson=${p.id};openColonyPanel('detail');render()">${inner(p)}</button>`).join("")}
  else{const changed=pel.dataset.sig!==sig;pel.dataset.sig=sig;vis.forEach((p,i)=>{const n=nodes[i];if(changed){n.innerHTML=inner(p);n.className=`per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}`}n.style.left=px(p)+"%";n.style.top=py(p)+"%";n.style.zIndex=100+Math.round(p.y*10);n.dataset.pose=personPose(p);n.style.setProperty("--faceDir",p.faceDir||1)})}
- const h=S.time%1440/60;$("night").style.opacity=(h>=19||h<5)?.9:(h>=17||h<7)?.35:0;
+ const h=S.time%1440/60;$("night").style.opacity=(h>=19||h<5)?.72:(h>=17||h<7)?.28:0;
  const _cnow=Date.now(),_csig=selPerson+"|"+colonyPanelKind+"|"+vis.map(p=>Math.round(p.hp)+Math.round(p.faith)+(p.dead?1:0)).join(",");
  if(_csig!==renderColony._sig||_cnow-(renderColony._t||0)>=2500||!$("colonyPeople").innerHTML){
  renderColony._sig=_csig;renderColony._t=_cnow;
@@ -1354,14 +1407,19 @@ makePanelDrag("projPanel","projPanelHead","projPanelClose","projPanelResize",vie
  map.addEventListener("wheel",e=>{e.preventDefault();zoomWorld(e.deltaY<0?1.12:1/1.12)},{passive:false})})();
 /* ===== 殖民地地圖拖移 + 雙指縮放 ===== */
 (function(){const wrap=$("colonyWrap"),world=$("colonyWorld");if(!wrap||!world)return;
- let scale=1,tx=0,ty=0,inited=false,baseW=0;const pts=new Map();let lastDist=0,moved=0,suppressClick=false;
+ let scale=1.28,tx=0,ty=0,inited=false,baseW=0,lod="near";const pts=new Map();let lastDist=0,moved=0,suppressClick=false;
  function clampPan(){const W=wrap.clientWidth,H=wrap.clientHeight,ww=world.offsetWidth*scale,wh=world.offsetHeight*scale;
   tx=ww<=W?(W-ww)/2:clamp(tx,W-ww,0);ty=wh<=H?(H-wh)/2:clamp(ty,H-wh,0)}
- function apply(){clampPan();world.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;world.style.setProperty("--bubScale",clamp(1/scale,.38,1))}
+ function apply(){clampPan();world.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;world.style.setProperty("--bubScale",clamp(1/scale,.38,1));
+  const cells=12/scale;
+  if(lod==="far"&&cells<21)lod="mid";else if(lod!=="far"&&cells>24)lod="far";
+  else if(lod==="near"&&cells>14.5)lod="mid";else if(lod==="mid"&&cells<12.8)lod="near";
+  world.classList.remove("lod-far","lod-mid","lod-near");world.classList.add("lod-"+lod);world.dataset.lod=lod;
+  world.style.setProperty("--iconScale",clamp(.72/scale,.85,2.35).toFixed(3))}
  function fitWorld(){const w=Math.max(wrap.clientWidth,1)*(MAP_N/12);world.style.width=w+"px";world.style.height=w+"px";baseW=w}
  function init(){if(!wrap.clientWidth)return;
-  if(!inited){inited=true;fitWorld();scale=1;
-   tx=(wrap.clientWidth-world.offsetWidth)/2;ty=(wrap.clientHeight-world.offsetHeight)/2;apply()}
+  if(!inited){inited=true;fitWorld();scale=1.28;
+   tx=(wrap.clientWidth-world.offsetWidth*scale)/2;ty=(wrap.clientHeight-world.offsetHeight*scale)/2;apply()}
   else if(Math.abs(wrap.clientWidth*(MAP_N/12)-baseW)>2){const cx=(wrap.clientWidth/2-tx)/scale/baseW,cy=(wrap.clientHeight/2-ty)/scale/baseW;
    fitWorld();tx=wrap.clientWidth/2-cx*baseW*scale;ty=wrap.clientHeight/2-cy*baseW*scale;apply()}}
  function zoomAt(cx,cy,f){const ns=clamp(scale*f,.28,3.2),r=wrap.getBoundingClientRect(),mx=cx-r.left,my=cy-r.top;
@@ -1385,7 +1443,7 @@ makePanelDrag("projPanel","projPanelHead","projPanelClose","projPanelResize",vie
  wrap.addEventListener("click",e=>{if(suppressClick){e.preventDefault();e.stopPropagation()}},true);
  wrap.addEventListener("wheel",e=>{init();e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.12:1/1.12)},{passive:false});
  addEventListener("resize",()=>{if(inited)init()});
- window._colonyMapInit=init;window._colonyMapState=()=>({scale,tx,ty,inited,cellsVisible:wrap.clientWidth?12/scale:0,mapN:MAP_N})})();
+ window._colonyMapInit=init;window._colonyMapState=()=>({scale,tx,ty,inited,lod,cellsVisible:wrap.clientWidth?12/scale:0,mapN:MAP_N})})();
 function costText(c){return Object.entries(c).map(([k,v])=>({food:"食物",wood:"木材",stone:"石材",med:"藥品"}[k])+v).join("、")}
 function canAfford(c){return Object.entries(c).every(([k,v])=>S.res[k]>=v)}
 function oracleCostToday(){return S.oracleFreeDay===Math.floor(S.time/1440)+1?5:0}
@@ -2180,7 +2238,7 @@ function initArt(){const set=(id,h)=>{const e=$(id);if(e)e.innerHTML=h};
  set("priestFig",sprRect("church",52,158,62,82));
  dewhiteSheet("enemy");dewhiteSheet("neutral");
  drawWorldTerrain();fixSitesOnLand()}
-setInterval(()=>{if(screen!=="colony"||document.hidden)return;const st=window._colonyMapState?window._colonyMapState():null;if(st&&st.cellsVisible>22)return;
+setInterval(()=>{if(screen!=="colony"||document.hidden)return;const st=window._colonyMapState?window._colonyMapState():null;if(st&&st.lod!=="near")return;
  document.querySelectorAll("#people .per").forEach(n=>{const p=S.people.find(x=>x.id===+n.dataset.pid);if(!p)return;const old=n.querySelector(".face .spr");if(old){const html=personSpr(p),m=html.match(/background-position:([^;]+)/);if(!old.classList.contains("pose-"+personPose(p))||!m||old.style.backgroundPosition!==m[1].trim())old.outerHTML=html}n.dataset.pose=personPose(p);n.style.setProperty("--faceDir",p.faceDir||1)})},240);
 let tickN=0;load();initArt();go("colony");showOfflineReport();setInterval(tick,1000);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});addEventListener("beforeunload",save);
 </script></body></html>
