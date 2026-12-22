@@ -932,6 +932,77 @@ body.miracleDragging #app{pointer-events:none}
 #colonyWorld.lod-far .bld.building .pixelBld{background:repeating-linear-gradient(90deg,rgba(62,49,39,.22) 0 4px,transparent 4px 12px),linear-gradient(180deg,var(--roof) 0 36%,#5c4938 36% 42%,var(--wall) 42% 100%)}
 #colonyWorld.lod-mid .prop.sm{display:block}
 #worldMap.world-far .worldSite small{display:block}
+
+/* ===== 修正批10：精細像素圖集感（多部件建築／自然地面／世界像素據點／柔霧） ===== */
+.pixelArt{display:block;position:relative;z-index:2;margin:auto;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(3px 4px 0 rgba(46,35,28,.34))}
+.pixReady>.pixelBld,.pixReady>.pixelSite,.pixReady>.pixelMover{display:none!important}
+.bld .bi{position:relative}
+.bld .bi .spr{display:none!important}
+.bld .pixelBld{position:absolute!important;left:50%;bottom:0;transform:translateX(-50%);z-index:1}
+.bld .pixelArt{width:112px}
+.bld[data-bid="church"] .pixelArt{width:150px}
+.bld[data-bid="camp"] .pixelArt{width:116px}
+.bld[data-bid="farm"] .pixelArt{width:172px}
+.bld[data-bid="warehouse"] .pixelArt{width:122px}
+.bld[data-bid="medical"] .pixelArt{width:116px}
+.bld[data-bid="wall"] .pixelArt{width:176px}
+.bld.build-stage-0 .pixelArt{opacity:.3;filter:grayscale(.35) drop-shadow(3px 4px 0 rgba(46,35,28,.3))}
+.bld.build-stage-1 .pixelArt{opacity:.58}
+.bld.build-stage-2 .pixelArt{opacity:.84}
+.bld.damaged .pixelArt{filter:grayscale(.38) contrast(1.05) drop-shadow(3px 4px 0 rgba(46,35,28,.36))}
+.bld .scaffold{z-index:3;background:repeating-linear-gradient(90deg,transparent 0 15px,rgba(92,64,38,.95) 15px 19px),repeating-linear-gradient(0deg,transparent 0 17px,rgba(122,84,48,.9) 17px 21px),repeating-linear-gradient(0deg,transparent 0 34px,rgba(62,49,39,.55) 34px 36px)!important;filter:drop-shadow(2px 2px 0 rgba(46,35,28,.35))}
+.bld small{background:rgba(35,26,18,.78)!important;border-color:rgba(232,196,118,.45)!important}
+#colonyPixel{image-rendering:pixelated;image-rendering:crisp-edges}
+.prop{width:auto!important;height:auto!important;clip-path:none!important;background:none!important;filter:none!important}
+.prop .spr{display:none!important}
+.prop .pixelArt{width:82px}
+.prop.pine .pixelArt{width:88px}.prop.rock .pixelArt{width:60px}.prop.well .pixelArt{width:78px}.prop.fire .pixelArt{width:54px}
+.prop.sm .pixelArt{width:62px}.prop.rock.sm .pixelArt{width:48px}.prop.fire.sm .pixelArt{width:46px}
+.beast .bf{width:auto!important;height:auto!important;clip-path:none!important;background:none!important;filter:none!important}
+.beast .bf .spr{display:none!important}.beast .pixelArt{width:76px}
+#people .per{width:44px;height:52px}
+.per .face{width:38px;height:50px}
+.per .face .spr{height:50px}
+.pixelPerson{width:30px;height:46px;background:
+ linear-gradient(var(--hair,#4b3424),var(--hair,#4b3424)) 7px 0/16px 7px no-repeat,
+ linear-gradient(#2e2419,#2e2419) 11px 10px/3px 3px no-repeat,
+ linear-gradient(#2e2419,#2e2419) 19px 10px/3px 3px no-repeat,
+ linear-gradient(var(--skin,#e8b98d),var(--skin,#e8b98d)) 7px 6px/16px 11px no-repeat,
+ linear-gradient(rgba(255,248,220,.9),rgba(255,248,220,.9)) 10px 17px/10px 4px no-repeat,
+ linear-gradient(var(--profColor,#8fae67),var(--profColor,#8fae67)) 5px 20px/20px 12px no-repeat,
+ linear-gradient(rgba(46,35,28,.28),rgba(46,35,28,.28)) 18px 20px/7px 12px no-repeat,
+ linear-gradient(var(--skin,#e8b98d),var(--skin,#e8b98d)) 0 21px/5px 11px no-repeat,
+ linear-gradient(var(--skin,#e8b98d),var(--skin,#e8b98d)) 25px 21px/5px 11px no-repeat,
+ linear-gradient(#5c4938,#5c4938) 5px 31px/20px 4px no-repeat,
+ linear-gradient(#c9a44a,#c9a44a) 13px 31px/4px 4px no-repeat,
+ linear-gradient(#4b3a2a,#4b3a2a) 7px 35px/6px 8px no-repeat,
+ linear-gradient(#4b3a2a,#4b3a2a) 17px 35px/6px 8px no-repeat,
+ linear-gradient(#2e2419,#2e2419) 5px 43px/8px 3px no-repeat,
+ linear-gradient(#2e2419,#2e2419) 17px 43px/8px 3px no-repeat}
+#colonyWorld.lod-far .pixelPerson{width:30px;height:46px}
+#worldMap{background:radial-gradient(ellipse at 50% 42%,#2f7d9b 0,#1f5f7d 52%,#173f5c 100%)!important}
+#worldInner{width:360px!important;height:442px!important;margin:-221px 0 0 -180px!important}
+#worldSandbox{image-rendering:pixelated;image-rendering:crisp-edges}
+#fogLayer{image-rendering:auto!important;filter:blur(2px)!important;opacity:1!important;z-index:5}
+#worldLocs{position:absolute;inset:0;z-index:6}
+.worldSite{width:56px!important;height:56px!important;min-width:56px!important}
+.worldSite .ic{position:relative;width:56px!important;height:56px!important}
+.worldSite .pixelSite{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);z-index:1}
+.worldSite .pixelArt{width:54px;position:absolute;left:50%;bottom:0;transform:translateX(-50%);margin:0}
+.worldSite.colonySite{width:66px!important;height:66px!important}
+.worldSite.colonySite .ic{width:66px!important;height:66px!important}
+.worldSite.colonySite .pixelArt{width:64px}
+.worldSite[data-target-id="forest"] .pixelArt,.worldSite[data-target-id="mountain"] .pixelArt,.worldSite[data-target-id="sea"] .pixelArt{width:60px}
+.worldSite b{top:57px!important}
+.worldSite.colonySite b{top:67px!important}
+.worldSite small{top:76px!important}
+.worldSite.colonySite small{top:86px!important}
+.worldMover{width:64px!important;height:42px!important}
+.worldMover .moverArt{position:relative;display:block;width:64px;height:38px}
+.worldMover .pixelMover{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:1}
+.worldMover .pixelArt{width:62px;position:absolute;left:50%;bottom:0;transform:translateX(-50%);margin:0}
+.worldMover.beast .pixelArt{width:56px}
+.worldMover small{top:40px!important}
 </style></head><body>
 <div id="app">
 <header>
@@ -946,8 +1017,8 @@ body.miracleDragging #app{pointer-events:none}
 </header>
 
 <section class="screen" id="s-world">
- <div class="world" id="worldMap"><div id="worldInner"><canvas id="worldSandbox" width="150" height="184"></canvas><canvas id="worldTerrain" width="150" height="184"></canvas><div class="sea"></div><div class="terrain forestA"></div><div class="terrain forestB"></div><div class="terrain mountains"></div><div class="terrain river"></div><div class="terrain plains"></div>
-  <div id="worldLocs"></div><div id="worldMovers"></div><div id="threatPin"></div><canvas id="fogLayer" width="150" height="184"></canvas></div>
+ <div class="world" id="worldMap"><div id="worldInner"><canvas id="worldSandbox" width="540" height="663"></canvas><canvas id="worldTerrain" width="150" height="184"></canvas><div class="sea"></div><div class="terrain forestA"></div><div class="terrain forestB"></div><div class="terrain mountains"></div><div class="terrain river"></div><div class="terrain plains"></div>
+  <div id="worldLocs"></div><div id="worldMovers"></div><div id="threatPin"></div><canvas id="fogLayer" width="360" height="442"></canvas></div>
   <div id="worldMiracleRail" aria-label="奇蹟"><div id="miracleNote"></div><div class="skillGrid" id="miracles"></div></div>
   <div class="worldTools">
    <button onclick="openGodData()" title="神之數據" aria-label="神之數據">數</button>
@@ -965,7 +1036,7 @@ body.miracleDragging #app{pointer-events:none}
 </section>
 
 <section class="screen" id="s-colony">
- <div class="cwrap" id="colonyWrap"><div id="colonyWorld"><canvas class="grid" id="grid" width="1600" height="1600" aria-label="殖民地 80×80 地圖"></canvas><canvas id="colonyPixel" width="640" height="640" aria-hidden="true"></canvas><canvas id="devLayer" width="1600" height="1600" aria-hidden="true"></canvas><div id="blds"></div><div id="props"></div><div id="beasts"></div><div id="people"></div><div class="night" id="night"></div></div>
+ <div class="cwrap" id="colonyWrap"><div id="colonyWorld"><canvas class="grid" id="grid" width="1600" height="1600" aria-label="殖民地 80×80 地圖"></canvas><canvas id="colonyPixel" width="720" height="720" aria-hidden="true"></canvas><canvas id="devLayer" width="1600" height="1600" aria-hidden="true"></canvas><div id="blds"></div><div id="props"></div><div id="beasts"></div><div id="people"></div><div class="night" id="night"></div></div>
   <div id="colonyMiracleRail" aria-label="戰時快速施法"></div><div id="miracleFx"></div><div class="colonyTools">
    <button id="ct-detail" onclick="toggleColonyPanel('detail')" title="人物詳情" aria-label="人物詳情">詳</button>
    <button id="ct-people" onclick="toggleColonyPanel('people')" title="人口列表" aria-label="人口列表">人</button>
@@ -1140,12 +1211,74 @@ const BUILD_RECT=[
  [[18,134,88,104],[118,127,95,111],[235,127,85,111],[329,125,99,116],[445,151,105,77],[549,132,105,98],[669,147,101,87],[769,141,97,95]],
  [[18,297,85,73],[109,279,101,92],[232,295,91,77],[332,288,100,86],[452,298,90,70],[554,292,99,77],[696,293,45,76],[794,283,53,88]],
  [[10,385,97,98],[108,368,105,114],[229,379,102,106],[332,379,98,105],[450,394,95,86],[550,378,102,105],[690,380,56,100],[770,372,95,108]]];
-function buildingSpr(b){const tier={"營地":0,"村落":1,"小鎮":2,"城市":3}[settlementScale().name]||0;
+/* 精細像素圖集：把既有繪本圖集切圖去白底、量化色階、描邊後以最近鄰顯示 */
+const _pixCache=new Map(),_pixPending=new Map(),_sheetImgs=new Map();
+function pixSpan(sheet,rect,tw,cls="",dark=0){const[x,y,w,h]=rect,key=[sheet,x,y,w,h,tw,dark].join(":");
+ return `<span class="pixelArt ${cls}" data-pix="${key}" data-sheet="${sheet}" data-rect="${x},${y},${w},${h}" data-tw="${tw}" data-dark="${dark}" style="width:${tw}px;aspect-ratio:${(w/h).toFixed(3)}" aria-hidden="true"></span>`}
+function loadSheetImage(name){if(_sheetImgs.has(name))return _sheetImgs.get(name);
+ const pr=new Promise((resolve,reject)=>{try{const raw=getComputedStyle(document.documentElement).getPropertyValue("--sh-"+name).trim();
+  const m=raw.match(/url\(["']?([\s\S]*?)["']?\)/);if(!m)return reject(new Error("sheet"));
+  const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=m[1]}catch(e){reject(e)}});
+ _sheetImgs.set(name,pr);return pr}
+async function makePixelSprite(el){const key=el.dataset.pix;if(_pixCache.has(key))return _pixCache.get(key);
+ if(_pixPending.has(key))return _pixPending.get(key);
+ const job=(async()=>{const im=await loadSheetImage(el.dataset.sheet);
+  const[sx,sy,sw,sh]=el.dataset.rect.split(",").map(Number),tw=+el.dataset.tw||64;
+  const th=Math.max(10,Math.round(tw*sh/sw)),pad=2,c=document.createElement("canvas");
+  c.width=tw+pad*2;c.height=th+pad*2;const x=c.getContext("2d",{willReadFrequently:true});
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(im,sx,sy,sw,sh,pad,pad,tw,th);
+  const img=x.getImageData(0,0,c.width,c.height),d=img.data,W=c.width,H=c.height;
+  const pale=i=>{const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+   return d[i+3]<18||(mx>222&&mx-mn<42)||(r>205&&g>172&&b>172&&mx-mn<58)};
+  const seen=new Uint8Array(W*H),q=[];
+  const push=(px,py)=>{if(px<0||py<0||px>=W||py>=H)return;const n=py*W+px;if(seen[n]||!pale(n*4))return;seen[n]=1;q.push(n)};
+  for(let px=0;px<W;px++){push(px,0);push(px,H-1)}for(let py=0;py<H;py++){push(0,py);push(W-1,py)}
+  while(q.length){const n=q.pop(),px=n%W,py=(n/W)|0;d[n*4+3]=0;push(px+1,py);push(px-1,py);push(px,py+1);push(px,py-1)}
+  const dark=+el.dataset.dark||0,alpha0=new Uint8Array(W*H);
+  for(let n=0;n<W*H;n++)alpha0[n]=d[n*4+3];
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++){const n=py*W+px,i=n*4;if(!d[i+3])continue;
+   let r=d[i],g=d[i+1],b=d[i+2];const avg=(r+g+b)/3;
+   r=avg+(r-avg)*1.14;g=avg+(g-avg)*1.14;b=avg+(b-avg)*1.14;
+   const quant=v=>clamp(Math.round(((v-128)*1.07+128)*(1-dark)/17)*17,0,255);
+   r=quant(r);g=quant(g);b=quant(b);
+   const edge=px===0||py===0||px===W-1||py===H-1||!alpha0[n-1]||!alpha0[n+1]||!alpha0[n-W]||!alpha0[n+W];
+   if(edge){r=r*.42+38;g=g*.42+28;b=b*.42+20}
+   d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}
+  x.putImageData(img,0,0);
+  let minX=W,minY=H,maxX=-1,maxY=-1;
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++)if(d[(py*W+px)*4+3]){minX=Math.min(minX,px);minY=Math.min(minY,py);maxX=Math.max(maxX,px);maxY=Math.max(maxY,py)}
+  let out=c;
+  if(maxX>=minX&&(minX>0||minY>0||maxX<W-1||maxY<H-1)){out=document.createElement("canvas");out.width=maxX-minX+1;out.height=maxY-minY+1;
+   out.getContext("2d").drawImage(c,minX,minY,out.width,out.height,0,0,out.width,out.height)}
+  const url=out.toDataURL("image/png");_pixCache.set(key,url);return url})();
+ _pixPending.set(key,job);
+ try{return await job}finally{_pixPending.delete(key)}}
+function hydratePixelArt(root){const scope=root&&root.querySelectorAll?root:document;
+ scope.querySelectorAll(".pixelArt[data-pix]:not(.ready)").forEach(el=>{
+  const apply=url=>{if(!url)return;el.style.backgroundImage=`url(${url})`;el.classList.add("ready");
+   if(el.parentElement)el.parentElement.classList.add("pixReady")};
+  if(_pixCache.has(el.dataset.pix))apply(_pixCache.get(el.dataset.pix));
+  else makePixelSprite(el).then(apply).catch(()=>{})})}
+function buildingRect(b){const tier={"營地":0,"村落":1,"小鎮":2,"城市":3}[settlementScale().name]||0;
  const map={camp:[0,0],church:[2,0],farm:[4,0],warehouse:[6,0],medical:[2,2],wall:[4,2]};
- let [c,r]=map[b.id]||[0,2];
- c+=tier%2;r+=Math.floor(tier/2);
- const q=BUILD_RECT[Math.min(3,r)][Math.min(7,c)];
- return sprRect("build",q[0],q[1],q[2],q[3])}
+ let[c,r]=map[b.id]||[0,2];c+=tier%2;r+=Math.floor(tier/2);
+ return BUILD_RECT[Math.min(3,r)][Math.min(7,c)]}
+function buildingSpr(b){const q=buildingRect(b);return sprRect("build",q[0],q[1],q[2],q[3])}
+function pixelBuildingSpr(b){const tw={church:96,camp:76,farm:112,warehouse:80,medical:76,wall:112}[b.id]||76;
+ return pixSpan("build",buildingRect(b),tw,"pixBldArt")}
+function terrainRect(c,r){const xs=[0,157,294,440,585,722,880],ys=[0,116,229,336,436,535,660];
+ return[xs[c]+5,ys[r]+5,xs[c+1]-xs[c]-10,ys[r+1]-ys[r]-10]}
+function enemyRect(row,col=7){const xs=[0,105,196,285,383,496,592,698,880],ys=[35,138,270,399,530,655];
+ return[xs[col]+5,ys[row]+5,xs[col+1]-xs[col]-10,ys[row+1]-ys[row]-10]}
+function pixelSiteArt(site){if(site.kind==="enemy"){const row={"魔獸":0,"強盜":1,"妖怪":2,"機械人":3,"外星人":4}[site.faction]||0;
+  return pixSpan("enemy",enemyRect(row,7),72,"pixSiteArt",.16)}
+ if(site.kind==="neutral")return pixSpan("neutral",site.id==="neutral-east"?[452,28,196,160]:[12,28,196,160],76,"pixSiteArt");
+ if(site.kind==="reserved")return pixSpan("build",BUILD_RECT[0][0],72,"pixSiteArt");
+ if(site.id==="forest"){const r=terrainRect(2,1);r[3]*=.82;return pixSpan("terrain",r,76,"pixSiteArt")}
+ if(site.id==="mountain"){const r=terrainRect(2,2);r[3]*=.82;return pixSpan("terrain",r,76,"pixSiteArt")}
+ if(site.id==="sea"){const r=terrainRect(0,3);r[3]*=.82;return pixSpan("terrain",r,76,"pixSiteArt")}
+ return pixSpan("build",BUILD_RECT[0][0],72,"pixSiteArt")}
+function pixelColonyArt(){return pixSpan("build",buildingRect({id:"church"}),84,"pixSiteArt")}
 
 const PROF_COLOR={"農夫":"#7fae4c","伐木工":"#8a5a36","石匠":"#9a8d76","工匠":"#b5763a","探索者":"#4f8f7a","守衛":"#a85d4a","藥師":"#d8e2d0","商販":"#c9a44a","莊園主":"#6f9e42","林業師":"#527a3a","建築師":"#a98d64","鍛造師":"#8a4f36","遊俠":"#3f7a68","騎士":"#b8c4cc","醫師":"#eef2e4","行商領袖":"#d9b95c"};
 function devKey(x,y){return clamp(Math.floor(x),0,79)+","+clamp(Math.floor(y),0,79)}
@@ -1181,37 +1314,69 @@ function drawDevLayer(force){const c=$("devLayer");if(!c)return;ensureDevCells()
    if((gx*7+gy*11)%9===0){ctx.fillStyle="rgba(232,196,118,.92)";ctx.beginPath();ctx.arc(x,y-cell*.18,cell*.09,0,7);ctx.fill();
     ctx.strokeStyle="rgba(107,74,44,.8)";ctx.lineWidth=Math.max(1.4,cell*.05);ctx.beginPath();ctx.moveTo(x,y-cell*.1);ctx.lineTo(x,y+cell*.28);ctx.stroke()}}}}
 function drawColonyPixel(force){const c=$("colonyPixel");if(!c)return;ensureDevCells();
- if(c.width!==640){c.width=640;c.height=640;c.dataset.sig=""}
+ if(c.width!==720){c.width=720;c.height=720;c.dataset.sig=""}
  const sig=Object.entries(S.devCells).map(([k,v])=>k+":"+v.stage).sort().join("|")+"|"+Object.values(S.built||{}).join("")+"|"+(S.construction?S.construction.id+Math.floor(S.construction.progress/S.construction.total*4):"")+"|"+settlementScale().name;
  if(!force&&c.dataset.sig===sig)return;c.dataset.sig=sig;
- const ctx=c.getContext("2d"),cell=8;ctx.imageSmoothingEnabled=false;
+ const ctx=c.getContext("2d"),cell=9,W=720,H=720;ctx.imageSmoothingEnabled=false;
  const hash=(x,y)=>{let n=(Math.imul(x+1,374761393)+Math.imul(y+1,668265263))^0x5bf03635;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295};
- const R=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
- for(let gy=0;gy<80;gy++)for(let gx=0;gx<80;gx++){
-  const dev=S.devCells[devKey(gx,gy)]?.stage||0,h=hash(gx,gy),dist=Math.hypot(gx+.5-40,gy+.5-40);
-  const inner=hash(gx+91,gy+57)<clamp((20-dist)/7,0,1);
-  let col;
-  if(dev>=3)col=h<.34?"#a9c46e":h<.68?"#9dbb63":"#b5cc7c";
-  else if(dev===2)col=h<.4?"#b7a06a":h<.72?"#c2ab74":"#a98d5e";
-  else if(dev===1)col=h<.45?"#9a7a4e":h<.75?"#8a6a45":"#a98758";
-  else if(inner)col=h<.36?"#8fae67":h<.7?"#96b96e":"#86a55f";
-  else col=h<.34?"#6d8f54":h<.68?"#76975a":"#5f8a4e";
-  R(gx*cell,gy*cell,cell,cell,col);
-  if(dev===0&&h<.3)R(gx*cell+1+Math.floor(hash(gx+7,gy)*5),gy*cell+2,2,3,h<.15?"rgba(226,246,170,.55)":"rgba(54,108,54,.5)");
-  if(dev===1&&h<.42)R(gx*cell+1,gy*cell+5,5,2,"rgba(107,74,44,.65)");
-  if(dev===2)R(gx*cell,gy*cell+3,cell,2,"rgba(110,82,48,.4)");
-  if(dev>=3&&h<.2)R(gx*cell+2+Math.floor(h*20)%4,gy*cell+2,2,2,h<.1?"#f2d27c":"#e8b7c5")}
- // 像素河流：沙岸＋水面＋高光，格格相接
- for(let gy=0;gy<80;gy++)for(let gx=0;gx<80;gx++){
-  if(!isRiver(gx+.5,gy+.5))continue;
-  R(gx*cell,gy*cell,cell,cell,"#4f93b8");
-  if(!isRiver(gx-.5,gy+.5))R(gx*cell,gy*cell,2,cell,"#dcc58c");
-  if(!isRiver(gx+1.5,gy+.5))R(gx*cell+cell-2,gy*cell,2,cell,"#c9b083");
-  if(hash(gx+31,gy+17)<.5)R(gx*cell+2,gy*cell+2,3,1,"#bfe3ef")}
- // 橋
- R(21.6*cell,39.4*cell,5*cell,2.2*cell,"#8a6a45");
- for(let i=0;i<6;i++)R((22+i*.8)*cell,39.4*cell,1,2.2*cell,"#5c4938");
- // 像素小徑與廣場（階梯方塊，不用平滑曲線）
+ const vnoise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  return hash(xi,yi)*(1-u)*(1-v)+hash(xi+1,yi)*u*(1-v)+hash(xi,yi+1)*(1-u)*v+hash(xi+1,yi+1)*u*v};
+ const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+ const devGrid=new Float32Array(6400);
+ for(let y=0;y<80;y++)for(let x=0;x<80;x++)devGrid[y*80+x]=S.devCells[devKey(x,y)]?.stage||0;
+ for(let pass=0;pass<4;pass++){const src=Float32Array.from(devGrid);
+  for(let y=0;y<80;y++)for(let x=0;x<80;x++){let sum=0,n=0;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;
+    if(xx>=0&&xx<80&&yy>=0&&yy<80){sum+=src[yy*80+xx];n++}}
+   devGrid[y*80+x]=sum/n}}
+ const devAt=(gx,gy)=>{const x0=clamp(Math.floor(gx),0,79),y0=clamp(Math.floor(gy),0,79),x1=Math.min(79,x0+1),y1=Math.min(79,y0+1),fx=gx-x0,fy=gy-y0;
+  return devGrid[y0*80+x0]*(1-fx)*(1-fy)+devGrid[y0*80+x1]*fx*(1-fy)+devGrid[y1*80+x0]*(1-fx)*fy+devGrid[y1*80+x1]*fx*fy};
+ const noiseGrid=(n,scale,ox,oy)=>{const g=new Float32Array(n*n);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)g[y*n+x]=vnoise(x/(n-1)*80*scale+ox,y/(n-1)*80*scale+oy);return g};
+ const sampleGrid=(g,n,gx,gy)=>{const x=clamp(gx/80,0,1)*(n-1),y=clamp(gy/80,0,1)*(n-1),x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(n-1,x0+1),y1=Math.min(n-1,y0+1),fx=x-x0,fy=y-y0;
+  return g[y0*n+x0]*(1-fx)*(1-fy)+g[y0*n+x1]*fx*(1-fy)+g[y1*n+x0]*(1-fx)*fy+g[y1*n+x1]*fx*fy};
+ const clusterGrid=noiseGrid(96,.32,0,0),patchGrid=noiseGrid(48,.11,31,17);
+ const BW=W/2,BH=H/2,clusterA=new Float32Array(BW*BH),patchA=new Float32Array(BW*BH),devA=new Float32Array(BW*BH);
+ for(let by=0;by<BH;by++)for(let bx=0;bx<BW;bx++){const gx=(bx*2+1)/cell,gy=(by*2+1)/cell,n=by*BW+bx;
+  clusterA[n]=sampleGrid(clusterGrid,96,gx,gy);patchA[n]=sampleGrid(patchGrid,48,gx,gy);devA[n]=devAt(gx,gy)}
+ const img=ctx.createImageData(W,H),d=img.data;
+ for(let py=0;py<H;py+=2)for(let px=0;px<W;px+=2){
+  const gx=(px+1)/cell,gy=(py+1)/cell,dist=Math.hypot(gx-40,gy-40.5);
+  const bi=(py/2)*BW+px/2,cluster=clusterA[bi],patch=patchA[bi];let mn=(Math.imul(px+1,374761393)^Math.imul(py+1,668265263))>>>0;mn=Math.imul(mn^(mn>>>13),1274126177);const micro=((mn^(mn>>>16))>>>0)/4294967295;
+  const inner=clamp((20.5-dist+(patch-.5)*7)/8,0,1);
+  let col=mix([82,126,70],[139,178,96],inner*.72+cluster*.28);
+  if(patch>.68)col=mix(col,[154,132,82],clamp((patch-.68)*2.2,0,.55));
+  if(cluster<.3)col=mix(col,[63,105,61],(.3-cluster)*1.15);
+  const dev=clamp(devA[bi]+(patch-.5)*.34,0,3);
+  if(dev>0){const dirt=mix([145,112,72],[183,154,102],cluster),yard=mix([190,164,112],[214,196,158],cluster),lush=mix([151,188,99],[184,205,124],cluster);
+   const target=dev<1?dirt:dev<2?mix(dirt,yard,dev-1):mix(yard,lush,dev-2);
+   col=mix(col,target,clamp(dev*.52,0,.74))}
+  // 農田：自然邊緣的土壟與作物色，不用方框
+  const farmEdge=clamp((4.9-Math.abs(gx-46.2)+(patch-.5)*1.5)/1.9,0,1)*clamp((4-Math.abs(gy-35.7)+(cluster-.5)*1.2)/1.9,0,1);
+  if(farmEdge>0){const rowBand=((gx*1.35)%1+1)%1;
+   const soil=rowBand<.42?[128,94,55]:rowBand<.72?[154,118,68]:[112,80,47];
+   const crop=micro<.2?[217,185,92]:micro<.48?[112,154,70]:soil;
+   col=mix(col,mix(soil,crop,rowBand<.42?.22:.58),farmEdge*.88)}
+  // 廣場石板：圓形羽化，不留內圍矩形
+  const plaza=clamp((3.15-Math.hypot(gx-40,gy-41.3))/1.15,0,1);
+  if(plaza>0){const stone=hash(Math.floor(gx*1.6),Math.floor(gy*1.6));
+   col=mix(col,stone<.33?[205,184,146]:stone<.68?[219,201,164]:[190,168,128],plaza*.9)}
+  // 河流與沙岸
+  const rd=Math.abs(gx-riverXAt(gy));
+  if(rd<2.15){const bank=mix([220,197,140],[196,170,116],cluster);
+   col=mix(col,bank,clamp((2.15-rd)/.55,0,1)*.95)}
+  if(rd<1.58){const depth=clamp(1-rd/1.58,0,1);
+   let water=mix([111,176,190],[43,111,154],depth);
+   if(micro<.045||(Math.sin(gy*5.2+gx*2.1)>.93&&micro<.55))water=[191,227,239];
+   col=mix(col,water,clamp((1.58-rd)/.28,0,1))}
+  const shade=.9+cluster*.16+(micro-.5)*.07;
+  const r=clamp(col[0]*shade,0,255),g=clamp(col[1]*shade,0,255),b=clamp(col[2]*shade,0,255);
+  for(const o of[(py*W+px)*4,(py*W+px+1)*4,((py+1)*W+px)*4,((py+1)*W+px+1)*4]){d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}}
+ ctx.putImageData(img,0,0);
+ const R=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
+ const stamp=(x,y,r,col)=>{for(let yy=-r;yy<=r;yy+=4)for(let xx=-r;xx<=r;xx+=4)
+  if(xx*xx+yy*yy<=r*r&&hash(Math.round(x+xx),Math.round(y+yy))>.12)R(x+xx,y+yy,4,4,col)};
+ // 自然小徑：土色像素簇＋石粒，邊緣不規則
  const paths=[[[24.8,40.8],[28.6,39.2],[32.4,41.3],[36.2,40.1],[39.2,41.3],[40,41.15]],
   [[33.7,37.4],[34.8,39],[36.8,40.9],[38.8,40.4],[40,41.15]],
   [[45.7,37.6],[44,38.7],[42.6,40.6],[41,40.7],[40,41.15]],
@@ -1219,30 +1384,63 @@ function drawColonyPixel(force){const c=$("colonyPixel");if(!c)return;ensureDevC
   [[40,41.15],[41.4,43.6],[39.7,46.2],[41,48.8],[40.2,50.8]],
   [[40,41.15],[42.8,42.2],[44.6,44.4],[47.4,43.8],[50.6,45.4]],
   [[40,41.15],[37.4,42.8],[35.2,44],[33.4,46],[30.6,48.2]]];
- const brush=(x,y,w,col)=>R(x*cell-w/2,y*cell-w/2,w,w,col);
- for(const pts of paths)for(let i=0;i<pts.length-1;i++){
-  const[a,b]=[pts[i],pts[i+1]],n=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.32));
-  for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;
-   if(isRiver(x,y))continue;brush(x,y,7,"#b7a06a");brush(x,y,5,"#d6c49e")}}
- for(let gy=39;gy<=43;gy++)for(let gx=38;gx<=42;gx++)
-  if(Math.hypot(gx-40,gy-41.15)<2.3)R(gx*cell,gy*cell,cell,cell,(gx+gy)%2?"#dec9a2":"#d6c49e");
- // 農田土壟（建築像素田覆蓋其上，邊緣仍見田地）
- for(let gy=33;gy<=38;gy++)for(let gx=43;gx<=49;gx++)
-  if(!isRiver(gx+.5,gy+.5))R(gx*cell,gy*cell,cell,cell,gx%3===0?"#7d5c31":gx%3===1?"#9dbb63":"#c9a44a");
- // 外圍像素樹木與岩石
- for(let gy=0;gy<80;gy++)for(let gx=0;gx<80;gx++){
-  const dist=Math.hypot(gx+.5-40,gy+.5-40),h=hash(gx+53,gy+29);
-  if(dist<15.5||isRiver(gx+.5,gy+.5)||(S.devCells[devKey(gx,gy)]?.stage||0)>0)continue;
-  if(h<.13){R(gx*cell+3,gy*cell+5,2,3,"#6b4a2c");R(gx*cell,gy*cell,8,3,"#47743f");R(gx*cell+1,gy*cell-2,6,3,"#5d8f4e");R(gx*cell+2,gy*cell-4,4,2,"#6fa35c")}
-  else if(h<.17){R(gx*cell+1,gy*cell+4,6,3,"#8a7d68");R(gx*cell+2,gy*cell+2,4,2,"#b3a68d")}}
- // 籬笆與物料堆
- const fence=(x1,y1,x2,y2)=>{const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)*2));
-  for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,y=y1+(y2-y1)*i/n;R(x*cell-1,y*cell-3,2,5,"#6b4a2c")}};
- fence(30.8,38.6,36.2,38.9);fence(43.6,44.1,48.8,44.3);fence(36.8,43.1,39.2,42.7);fence(41.2,42.8,43.8,43.5);
- const pile=(x,y,col)=>{R(x*cell-6,y*cell,12,4,col);R(x*cell-4,y*cell-3,8,3,col)};
- pile(31.6,37.2,"#8a6a45");pile(48.6,46.9,"#8a7d68");pile(35.1,46.8,"#9a7a4e");
+ for(const pts of paths)for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],n=Math.max(4,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.18));
+  for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;if(Math.abs(x-riverXAt(y))<1.7)continue;
+   stamp(x*cell,y*cell,7,"#b99c68");stamp(x*cell,y*cell,5,"#d8c49c");
+   if(hash(Math.round(x*7),Math.round(y*7))<.3)R(x*cell-3,y*cell+2,3,2,"#a98d64")}}
+ // 建築院落與接地影
+ const yard=(x,y,rx,ry,col)=>{for(let yy=-ry;yy<=ry;yy+=4)for(let xx=-rx;xx<=rx;xx+=4)
+  if((xx*xx)/(rx*rx)+(yy*yy)/(ry*ry)<1&&hash(Math.round(x*cell+xx),Math.round(y*cell+yy))>.1)R(x*cell+xx,y*cell+yy,4,4,col)};
+ yard(40,41.8,58,22,"rgba(92,73,56,.34)");yard(40,41.2,50,17,"#d8c49c");
+ yard(33.5,37,42,15,"rgba(92,73,56,.3)");yard(33.5,36.5,36,12,"#c9ad7c");
+ yard(46.2,43.9,44,15,"rgba(92,73,56,.3)");yard(33.5,43.9,42,15,"rgba(92,73,56,.3)");
+ // 橋：木板、橫樑、欄杆柱
+ R(21.4*cell,39.25*cell,5.4*cell,2.5*cell,"rgba(62,49,39,.38)");
+ for(let i=0;i<9;i++)R((21.7+i*.58)*cell,39.45*cell,6,2.1*cell,i%2?"#9a7448":"#b08754");
+ R(21.6*cell,39.35*cell,5.2*cell,4,"#6b4a2c");R(21.6*cell,41.35*cell,5.2*cell,4,"#6b4a2c");
+ for(let i=0;i<6;i++){R((21.9+i*.95)*cell,39.05*cell,4,10,"#5c4028");R((21.9+i*.95)*cell,41.25*cell,4,10,"#5c4028")}
+ // 農作物簇與籬笆
+ for(let gy=32.8;gy<=38.6;gy+=.55)for(let gx=42.4;gx<=50;gx+=.62){
+  const h=hash(Math.round(gx*10),Math.round(gy*10));if(h<.18)continue;
+  const x=gx*cell,y=gy*cell,col=h<.55?"#6f9e4c":h<.82?"#9dbb63":"#d9b95c";
+  R(x-3,y-5,2,6,col);R(x,y-8,2,9,col);R(x+3,y-5,2,6,col);R(x-2,y-2,6,2,"#527a3a")}
+ const fence=(x1,y1,x2,y2)=>{const n=Math.max(3,Math.round(Math.hypot(x2-x1,y2-y1)*1.6));
+  for(let i=0;i<=n;i++){const x=(x1+(x2-x1)*i/n)*cell,y=(y1+(y2-y1)*i/n)*cell;
+   R(x-2,y-10,4,13,"#6b4a2c");R(x-2,y-10,4,3,"#8a623c")}
+  for(let i=0;i<n;i++){const x=(x1+(x2-x1)*i/n)*cell,y=(y1+(y2-y1)*i/n)*cell,x2p=(x1+(x2-x1)*(i+1)/n)*cell,y2p=(y1+(y2-y1)*(i+1)/n)*cell;
+   const steps=Math.max(2,Math.round(Math.hypot(x2p-x,y2p-y)/3));
+   for(let k=0;k<=steps;k++){R(x+(x2p-x)*k/steps,y-7+(y2p-y)*k/steps,3,3,"#8a623c");R(x+(x2p-x)*k/steps,y-2+(y2p-y)*k/steps,3,3,"#77522f")}}};
+ fence(30.8,38.6,36.2,38.9);fence(43.6,44.1,48.8,44.3);fence(36.8,43.1,39.2,42.7);fence(41.2,42.8,43.8,43.5);fence(42.1,32.7,50.2,32.9);fence(42.1,38.8,50.2,38.6);
+ // 詳細像素樹、岩石、草花（外圍密、內圍疏）
+ const tree=(x,y,sc,pine)=>{const px=x*cell,py=y*cell;
+  R(px-3*sc,py-8*sc,6*sc,10*sc,"#5c4028");R(px-2*sc,py-8*sc,2*sc,10*sc,"#7a5636");
+  const blobs=pine?[[0,-34,15],[0,-24,20],[0,-13,25]]:[[-13,-24,17],[13,-25,18],[0,-36,21],[-8,-15,18],[10,-14,17],[0,-23,22]];
+  for(const[ox,oy,r]of blobs)for(let yy=-r;yy<=r;yy+=5)for(let xx=-r;xx<=r;xx+=5){
+   if(xx*xx+yy*yy>r*r)continue;const h=hash(Math.round(px+ox+xx),Math.round(py+oy+yy));
+   const col=h<.22?"#2f6038":h<.55?"#477a42":h<.84?"#5d944e":"#7fae5c";
+   R(px+(ox+xx)*sc,py+(oy+yy)*sc,5*sc,5*sc,col)}
+  R(px-14*sc,py+1*sc,28*sc,3*sc,"rgba(62,49,39,.28)")};
+ const rock=(x,y,sc)=>{const px=x*cell,py=y*cell;
+  R(px-13*sc,py-5*sc,26*sc,7*sc,"#776b5c");R(px-9*sc,py-11*sc,18*sc,8*sc,"#9a8d76");
+  R(px-5*sc,py-15*sc,10*sc,6*sc,"#b3a68d");R(px+3*sc,py-9*sc,7*sc,5*sc,"#66594c")};
+ for(let gy=1;gy<79;gy+=2.3)for(let gx=1;gx<79;gx+=2.3){
+  const x=gx+(hash(Math.round(gx*3),Math.round(gy*3))-.5)*1.1,y=gy+(hash(Math.round(gy*3),Math.round(gx*3))-.5)*1.1;
+  const dist=Math.hypot(x-40,y-40.5),h=hash(Math.round(gx*7),Math.round(gy*7));
+  if(Math.abs(x-riverXAt(y))<2.6)continue;
+  if(dist<14.5&&h>.13)continue;
+  if(Math.abs(x-46.2)<4.8&&Math.abs(y-35.7)<3.8)continue;
+  if(h<.17)tree(x,y,.72+h*1.1,h<.08);
+  else if(h<.21)rock(x,y,.65+h);
+  else if(h<.36){const px=x*cell,py=y*cell;R(px-4,py-5,2,6,"#527a3a");R(px,py-8,2,9,"#6f9e4c");R(px+4,py-5,2,6,"#87ad5c");
+   if(h>.3)R(px-1,py-10,3,3,h>.33?"#f2d27c":"#e8b7c5")}}
+ // 生活物料：木桶、木箱、柴堆、石堆
+ const barrel=(x,y)=>{R(x*cell-7,y*cell-14,14,15,"#8a623c");R(x*cell-7,y*cell-11,14,3,"#5c4028");R(x*cell-7,y*cell-4,14,3,"#5c4028");R(x*cell-4,y*cell-14,3,15,"#a87c4c")};
+ const crate=(x,y)=>{R(x*cell-9,y*cell-13,18,14,"#b08754");R(x*cell-9,y*cell-13,18,3,"#77522f");R(x*cell-9,y*cell-3,18,3,"#77522f");R(x*cell-2,y*cell-13,4,14,"#8a623c")};
+ barrel(36.8,43.2);crate(37.8,43.5);barrel(44.2,37.8);crate(48.9,46.8);barrel(31.4,37.4);
+ const pile=(x,y,col)=>{R(x*cell-13,y*cell-3,26,6,col);R(x*cell-9,y*cell-8,18,6,col);R(x*cell-4,y*cell-12,9,5,col)};
+ pile(31.6,47.2,"#8a6a45");pile(48.6,46.9,"#8a7d68");pile(35.1,46.8,"#9a7a4e");
  if(S.construction){const b=BUILDS[S.construction.id];
-  if(b)for(let i=0;i<5;i++)R((b.x-2+i)*cell,(b.y-1)*cell,3,10,"#d9b95c")}}
+  if(b){pile(b.x-2.4,b.y+1.2,"#b08754");pile(b.x+2.4,b.y+1.2,"#9a8d76");crate(b.x+3.2,b.y+.8)}}}
 function enemyRow(){const t=(S.threat.name||"")+(S.threat.icon||"");return /強盜|bandit/i.test(t)?1:/妖怪/.test(t)?2:/機械/.test(t)?3:/外星/.test(t)?4:0}
 
 /* ===== 數值集中管理 ===== */
@@ -1458,12 +1656,12 @@ function renderHead(){normalizePoints();const gd=gameDate(),h=Math.floor(S.time%
  $("hVal").textContent=happiness();$("hName").textContent=happyName();$("hMul").textContent="×"+strength();
  const q=QUESTS[S.questStep],qi=["📜","🧭","🏗️","😊70","🐺"][S.questStep]||"✓",di=["🍞40","🧭","😊70","📜","❤️70","🪵🪨50"][S.daily.idx];
  setHTML($("questBar"),`${icon("ui_quest")} <b>引導使命</b> ${qi} ${Math.min(S.questStep+1,5)}/5 <span style="opacity:.75">· ${icon("ui_daily")} <b>每日使命</b> ${di}${S.daily.done?" ✓":" 0/1"} · 按下看詳情</span>`)}
-function worldZoomLevels(map){const need=map&&map.clientWidth?Math.max(map.clientWidth/300,map.clientHeight/368):2;
- const min=Math.max(2,Math.ceil(need*2)/2);return[2,2.5,3,3.5,4].filter(z=>z>=min-.001)}
+function worldZoomLevels(map){const need=map&&map.clientWidth?Math.max(map.clientWidth/360,map.clientHeight/442):2;
+ const min=Math.max(1.75,Math.ceil(need*4)/4);return[1.75,2,2.5,3,3.5,4].filter(z=>z>=min-.001)}
 function applyWorldTransform(){ensureWorld();const el=$("worldInner"),map=$("worldMap");if(!el||!map)return;
  const levels=worldZoomLevels(map),zoom=levels.reduce((a,z)=>Math.abs(z-S.world.zoom)<Math.abs(a-S.world.zoom)?z:a,levels[0]);
  S.world.zoom=zoom;const step=2*zoom;
- const limX=Math.max(0,(300*zoom-map.clientWidth)/2),limY=Math.max(0,(368*zoom-map.clientHeight)/2);
+ const limX=Math.max(0,(360*zoom-map.clientWidth)/2),limY=Math.max(0,(442*zoom-map.clientHeight)/2);
  S.world.panX=clamp(Math.round(S.world.panX/step)*step,-limX,limX);
  S.world.panY=clamp(Math.round(S.world.panY/step)*step,-limY,limY);
  el.style.transform=`translate(${Math.round(S.world.panX)}px,${Math.round(S.world.panY)}px) scale(${zoom})`;
@@ -1494,10 +1692,23 @@ function miracleButtonsHTML(){const shown=Object.entries(MIRACLES).filter(([k])=
 function drawFog(clear){const c=$("fogLayer");if(!c||!c.getContext)return;
  const sig=clear.map(x=>x.x+","+x.y+","+x.r).join("|");if(c.dataset.sig===sig)return;c.dataset.sig=sig;
  const x=c.getContext("2d"),W=c.width,H=c.height,img=x.createImageData(W,H);
- for(let j=0;j<H;j++)for(let i=0;i<W;i++){const px=(i+.5)/W*100,py=(j+.5)/H*100;let a=242;
-  for(const p of clear){const d=Math.hypot(px-p.x,(py-p.y)*1.22),r=p.r;
-   const v=d<r*.62?0:d<r*.82?64:d<r?150:d<r*1.18?205:242;if(v<a)a=v}
-  const o=(j*W+i)*4;img.data[o]=34;img.data[o+1]=46;img.data[o+2]=58;img.data[o+3]=a}
+ const hash=(a,b)=>{let n=(Math.imul(a+1,374761393)+Math.imul(b+1,668265263))^0x5bf03635;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295};
+ const noise=(a,b)=>{const xi=Math.floor(a),yi=Math.floor(b),xf=a-xi,yf=b-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  return hash(xi,yi)*(1-u)*(1-v)+hash(xi+1,yi)*u*(1-v)+hash(xi,yi+1)*(1-u)*v+hash(xi+1,yi+1)*u*v};
+ const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+ const cloudA=new Float32Array((W/2)*(H/2));
+ for(let by=0;by<H/2;by++)for(let bx=0;bx<W/2;bx++){const px=(bx*2+1)/W*100,py=(by*2+1)/H*100;
+  cloudA[by*(W/2)+bx]=noise(px*.16,py*.16)*.62+noise(px*.42+19,py*.42+7)*.38}
+ for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2){const px=(i+1)/W*100,py=(j+1)/H*100;
+  let clearAmt=0;
+  for(const p of clear){const d=Math.hypot(px-p.x,(py-p.y)*1.18);
+   clearAmt=Math.max(clearAmt,1-smooth((d-p.r*.58)/(p.r*.72)))}
+  const cloud=cloudA[(j/2)*(W/2)+i/2];
+  const edge=Math.max(Math.abs(px-50)/50,Math.abs(py-50)/50);
+  let a=(1-clearAmt)*(205+cloud*42)+smooth((edge-.72)/.28)*34;
+  a=clamp(a,0,242);
+  for(const o of[(j*W+i)*4,(j*W+i+1)*4,((j+1)*W+i)*4,((j+1)*W+i+1)*4]){
+   img.data[o]=18+cloud*24;img.data[o+1]=31+cloud*30;img.data[o+2]=43+cloud*34;img.data[o+3]=a}}
  x.putImageData(img,0,0)}
 function landH(x,y){return worldHeight(clamp(x,0,100)/100,clamp(y,0,100)/100)}
 function nearestLandPoint(x,y){if(landH(x,y)>=.465&&landH(x,y)<=.84)return[x,y];
@@ -1561,11 +1772,11 @@ function visualNow(){const rate=S.speed==="demo"?CFG.demoMinPerSec:CFG.normalMin
  else if(Math.abs(drift)>rate*.35){window._visualEpoch.game+=drift*.025;v=window._visualEpoch.game+(now-window._visualEpoch.real)/1000*rate}
  return v}
 function moverArt(icon){
- if(icon==="caravan")return sprRect("neutral",24,332,172,77);
- if(icon==="relief")return sprRect("neutral",8,468,206,58);
- if(icon==="migrate")return sprRect("neutral",8,529,202,57);
- if(icon==="explore")return sprRect("neutral",10,586,200,59);
- return spr("enemy",8,5,0,enemyRow())}
+ if(icon==="caravan")return pixSpan("neutral",[24,332,172,77],88,"pixMoverArt");
+ if(icon==="relief")return pixSpan("neutral",[8,468,206,58],88,"pixMoverArt");
+ if(icon==="migrate")return pixSpan("neutral",[8,529,202,57],88,"pixMoverArt");
+ if(icon==="explore")return pixSpan("neutral",[10,586,200,59],88,"pixMoverArt");
+ return pixSpan("enemy",enemyRect(enemyRow(),0),72,"pixMoverArt",.12)}
 function moverProgress(m,now){
  if(m.type==="team"){const total=Math.max(1,m.returnAt-(m.startAt||m.returnAt-360));
   const prog=clamp(1-(m.returnAt-now)/total,0,1);return prog<.5?prog*2:(1-prog)*2}
@@ -1606,7 +1817,7 @@ function renderWorldMovers(){const now=S.time,movers=[];
  window._movers=movers;
  const sig=movers.map(m=>m.id+m.icon+m.label).join("|"),wrap=$("worldMovers");
  if(wrap.dataset.sig!==sig){wrap.dataset.sig=sig;
-  wrap.innerHTML=movers.map(m=>`<div class="worldMover lp ${m.hostile?"hostile":""} ${m.icon==="beast"?"beast":""}" data-lp="team:${m.label}" data-mid="${m.id}"><span class="moverArt"><span class="pixelMover mover-${m.icon}" aria-hidden="true"></span></span><small>${m.label}</small></div>`).join("")}
+  wrap.innerHTML=movers.map(m=>`<div class="worldMover lp ${m.hostile?"hostile":""} ${m.icon==="beast"?"beast":""}" data-lp="team:${m.label}" data-mid="${m.id}"><span class="moverArt">${moverArt(m.icon)}<span class="pixelMover mover-${m.icon}" aria-hidden="true"></span></span><small>${m.label}</small></div>`).join("");hydratePixelArt(wrap)}
  updateMoverPositions();
  if(!window._moverRaf){window._moverRaf=true;
   const loop=()=>{if(screen==="world")updateMoverPositions();requestAnimationFrame(loop)};
@@ -1619,12 +1830,12 @@ function renderWorld(){ensureWorld();drawWorldTerrain();applyWorldTransform();
  const siteButtons=visible.map(site=>{
   const pct=site.kind==="resource"?clamp(site.stock/site.maxStock*100,0,100):site.kind==="enemy"?clamp(site.hp/site.maxHp*100,0,100):100;
   let dx=site.x,dy=site.y;
-  for(let tries=0;tries<12&&placed.some(q=>Math.hypot(q.x-dx,q.y-dy)<7.2);tries++){const a=tries*2.39996+site.x;dx=clamp(site.x+Math.cos(a)*(4.2+tries*.75),4,96);dy=clamp(site.y+Math.sin(a)*(3.4+tries*.6),4,96)}
+  for(let tries=0;tries<14&&placed.some(q=>Math.hypot(q.x-dx,q.y-dy)<8.6);tries++){const a=tries*2.39996+site.x;dx=clamp(site.x+Math.cos(a)*(4.6+tries*.8),15,93);dy=clamp(site.y+Math.sin(a)*(3.6+tries*.62),5,94)}
   placed.push({x:dx,y:dy});
-  return`<button class="worldSite lp ${site.kind}" style="left:${dx}%;top:${dy}%" data-lp="site:${site.id}" data-target-id="${site.id}" data-target-kind="${site.kind}" onclick="selectSite('${site.id}')" aria-label="${site.name}"><span class="ic"><span class="pixelSite" aria-hidden="true"></span></span><b>${site.name}</b><small><i style="width:${pct}%"></i></small></button>`}).join("");
- setHTML($("worldLocs"),`<button class="worldSite colonySite lp" style="left:52%;top:52%" data-lp="site:colony" data-target-id="colony" data-target-kind="colony" onclick="go('colony')" aria-label="${esc(S.colonyName)}"><span class="ic"><span class="pixelSite" aria-hidden="true"></span></span><span class="colonyFlag">${S.flagImage?`<img src="${S.flagImage}" alt="">`:""}</span><b>${esc(S.colonyName)}</b></button>`+siteButtons);
+  return`<button class="worldSite lp ${site.kind}" style="left:${dx}%;top:${dy}%" data-lp="site:${site.id}" data-target-id="${site.id}" data-target-kind="${site.kind}" onclick="selectSite('${site.id}')" aria-label="${site.name}"><span class="ic">${pixelSiteArt(site)}<span class="pixelSite" aria-hidden="true"></span></span><b>${site.name}</b><small><i style="width:${pct}%"></i></small></button>`}).join("");
+ setHTML($("worldLocs"),`<button class="worldSite colonySite lp" style="left:52%;top:52%" data-lp="site:colony" data-target-id="colony" data-target-kind="colony" onclick="go('colony')" aria-label="${esc(S.colonyName)}"><span class="ic">${pixelColonyArt()}<span class="pixelSite" aria-hidden="true"></span></span><span class="colonyFlag">${S.flagImage?`<img src="${S.flagImage}" alt="">`:""}</span><b>${esc(S.colonyName)}</b></button>`+siteButtons);
  const clear=[{x:52,y:52,r:19},...visible.map(x=>({x:x.x,y:x.y,r:10.5}))];
- drawFog(clear);
+ drawFog(clear);hydratePixelArt($("worldLocs"));
  renderWorldMovers();
  const th=S.threat,ang=(+th.angle||0)*Math.PI/180,prog=th.state==="warn"?clamp((S.time-th.warnAt)/360,0,1)*.55:th.state==="battle"?.55+clamp(1-Math.max(0,th.endsAt-S.time)/360,0,1)*.45:0,tx=52+Math.cos(ang)*38*(1-prog),ty=52+Math.sin(ang)*38*(1-prog);
  setHTML($("threatPin"),"");
@@ -1757,10 +1968,10 @@ function renderColony(){drawColonyPixel();
   const prog=b.building?`<span class="prog"><i style="width:${Math.round(S.construction.progress/S.construction.total*100)}%"></i></span>`:"";
   const state=b.building?"施工中":b.hp<65?"受損":b.upgradeable?"可升級":"";
   const buildStage=b.building?clamp(Math.floor(S.construction.progress/Math.max(1,S.construction.total)*4),0,3):3;
-  return`<button data-bid="${b.id}" data-lp="building:${b.id}" class="bld lp ${b.building?"building":""} build-stage-${buildStage} ${b.hp<65?"damaged":""} ${b.upgradeable?"upgradeable":""}" style="left:${b.x/MAP_N*100}%;top:${b.y/MAP_N*100}%;z-index:${100+Math.round(b.y*10)}" onclick="openBuildingInterior('${b.id}')"><span class="bi">${buildingSpr(b)}<span class="pixelBld" aria-hidden="true"></span><span class="scaffold" aria-hidden="true"></span></span><small>${state}${b.building?"":b.name}</small>${prog}</button>`}).join(""));
+  return`<button data-bid="${b.id}" data-lp="building:${b.id}" class="bld lp ${b.building?"building":""} build-stage-${buildStage} ${b.hp<65?"damaged":""} ${b.upgradeable?"upgradeable":""}" style="left:${b.x/MAP_N*100}%;top:${b.y/MAP_N*100}%;z-index:${100+Math.round(b.y*10)}" onclick="openBuildingInterior('${b.id}')"><span class="bi">${pixelBuildingSpr(b)}<span class="pixelBld" aria-hidden="true"></span><span class="scaffold" aria-hidden="true"></span></span><small>${state}${b.building?"":b.name}</small>${prog}</button>`}).join(""));
  const propSig=(S.built.warehouse?1:0)+","+(S.built.medical?1:0)+","+(S.built.wall?1:0);
  if($("props").dataset.sig!==propSig){$("props").dataset.sig=propSig;
-  const P=(cls,x,y,sheet,cols,rows,c,r)=>`<span class="prop ${cls}" style="left:${x/MAP_N*100}%;top:${y/MAP_N*100}%;z-index:${90+Math.round(y*10)}">${spr(sheet,cols,rows,c,r)}</span>`;
+  const P=(cls,x,y,sheet,cols,rows,c,r)=>{const rect=terrainRect(c,r);rect[3]*=.8;return`<span class="prop ${cls}" style="left:${x/MAP_N*100}%;top:${y/MAP_N*100}%;z-index:${90+Math.round(y*10)}">${pixSpan(sheet,rect,88,"pixPropArt")}</span>`};
   $("props").innerHTML=[
    P("tree",29.6,33.2,"terrain",6,6,0,1),P("tree",50.6,33.4,"terrain",6,6,2,1),
    P("pine",30.2,49.2,"terrain",6,6,3,1),P("tree",50.2,49.6,"terrain",6,6,1,1),
@@ -1779,7 +1990,7 @@ function renderColony(){drawColonyPixel();
   const bx=40+Math.cos(ang)*r,by=40+Math.sin(ang)*r;th.x=bx;th.y=by;
   th.units.forEach((u,i)=>{if(!u.alive)return;const off=(i-(th.units.length-1)/2)*2.4;
    if(th.state==="warn"||u.x===undefined){u.x=bx-Math.sin(ang)*off;u.y=by+Math.cos(ang)*off}});
-  setHTML($("beasts"),th.units.filter(u=>u.alive).map((u,i)=>`<div class="beast ${u.hp/u.max<.3?"low":""} ${Date.now()-(u.hitAt||0)<450?"hit":""}" style="left:${u.x/MAP_N*100}%;top:${u.y/MAP_N*100}%;z-index:${100+Math.round(u.y*10)}" data-target-id="threat" data-target-kind="threat"><div class="bf">${spr("enemy",8,5,Math.floor(Date.now()/220+i)%4,enemyRow())}</div><div class="hpbar"><i style="width:${clamp(u.hp/u.max*100,0,100)}%"></i></div></div>`).join(""));
+  setHTML($("beasts"),th.units.filter(u=>u.alive).map((u,i)=>`<div class="beast ${u.hp/u.max<.3?"low":""} ${Date.now()-(u.hitAt||0)<450?"hit":""}" style="left:${u.x/MAP_N*100}%;top:${u.y/MAP_N*100}%;z-index:${100+Math.round(u.y*10)}" data-target-id="threat" data-target-kind="threat"><div class="bf">${pixSpan("enemy",enemyRect(enemyRow(),Math.floor(Date.now()/220+i)%4),84,"pixBeastArt",.12)}</div><div class="hpbar"><i style="width:${clamp(u.hp/u.max*100,0,100)}%"></i></div></div>`).join(""));
  }else setHTML($("beasts"),"");
  const now=Date.now(),vis=S.people.filter(p=>!p.team&&!p.buried&&!p.inside),pel=$("people");
  const bubbleIds=new Set(vis.filter(p=>p.bubble&&now<p.bubbleUntil).sort((a,b)=>(b.id===selPerson)-(a.id===selPerson)||(b.chatUntil||0)-(a.chatUntil||0)).slice(0,3).map(p=>p.id));
@@ -1803,7 +2014,7 @@ function renderColony(){drawColonyPixel();
 `)}
  setHTML($("colonyPeople"),S.people.filter(x=>!x.buried).map(x=>`<button class="colonyPerson ${x.id===(S.people[selPerson]||S.people[0]).id?"on":""}" onclick="selPerson=${x.id};openColonyPanel('detail');render()"><span>${personSpr(x)} <b>${PERS[x.per].person}</b><br><small>${x.prof} · 信仰${Math.round(x.faith)} ${faithName(x.faith)}${x.inside?" · 室內":""}</small></span>${statLine(x)}</button>`).join(""));
  setHTML($("log"),S.log.slice(0,12).map(t=>`<div>${esc(t)}</div>`).join("")||`<div>—</div>`)}
- syncColonyPanel();if(selectedBuilding)renderBuildingInterior()}
+ hydratePixelArt($("colonyWorld"));syncColonyPanel();if(selectedBuilding)renderBuildingInterior()}
 
 let selectedBuilding=null;
 const INTERIOR={church:["祭壇","長椅","燭台","聖典"],camp:["床鋪","餐桌","篝火","儲物箱"],farm:["工具架","種子籃","水桶"],warehouse:["貨箱","酒桶","糧袋"],medical:["藥櫃","病床","草藥籃"],wall:["瞭望台","箭簇","火盆"],workshop:["工作台","砧座","工具架"]};
@@ -2727,26 +2938,77 @@ function worldHeight(x,y){const n=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*4375
  return n(xi,yi)*(1-u)*(1-v)+n(xi+1,yi)*u*(1-v)+n(xi,yi+1)*(1-u)*v+n(xi+1,yi+1)*u*v};
  let h=noise(x*4,y*4)*.55+noise(x*9,y*9)*.3+noise(x*20,y*20)*.15;
  const dx=x-.52,dy=y-.52;h+=.28-Math.sqrt(dx*dx+dy*dy)*.55;return h}
-function drawWorldSandbox(){const c=$("worldSandbox");if(!c||c.dataset.drawn)return;c.dataset.drawn="1";
- const x=c.getContext("2d"),W=c.width,H=c.height,hs=[];x.imageSmoothingEnabled=false;
+function drawWorldSandbox(){const c=$("worldSandbox");if(!c)return;ensureWorld();
+ const sig=S.world.sites.filter(x=>x.discovered).map(x=>x.id).join(",");
+ if(c.dataset.sig===sig&&c.dataset.drawn)return;c.dataset.sig=sig;c.dataset.drawn="1";
+ if(c.width!==540){c.width=540;c.height=663}
+ const x=c.getContext("2d"),W=c.width,H=c.height;x.imageSmoothingEnabled=false;
  const hash=(i,j)=>{let n=(Math.imul(i+1,374761393)+Math.imul(j+1,668265263))^0x5bf03635;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295};
- for(let j=0;j<H;j++){hs[j]=[];for(let i=0;i<W;i++)hs[j][i]=worldHeight((i+.5)/W,(j+.5)/H)}
- const col=(h,i,j)=>h<.36?"#2e6f9e":h<.415?"#4f93b8":h<.455?"#7fb0b5":h<.485?"#dcc58c":
-  h<.575?(hash(i,j)<.18?"#7fae5c":"#86bd5c"):h<.665?(hash(i,j)<.22?"#4f8f4a":"#5da352"):
-  h<.74?(hash(i,j)<.3?"#356b3e":"#3f7f4a"):h<.82?"#7d8468":h<.885?"#8a7f6d":"#776b5c";
- for(let j=0;j<H;j++)for(let i=0;i<W;i++){const h=hs[j][i];
-  x.fillStyle=col(h,i,j);x.fillRect(i,j,1,1);
-  const nearSea=(hs[j][i-1]<.455||hs[j][i+1]<.455||(hs[j-1]&&hs[j-1][i]<.455)||(hs[j+1]&&hs[j+1][i]<.455));
-  if(h>=.485&&nearSea){x.fillStyle="#e8d9ae";x.fillRect(i,j,1,1)}
-  if(h>=.82&&hash(i+9,j+4)<.28){x.fillStyle="#5c5148";x.fillRect(i,j,1,1)}
-  if(h>=.97&&hash(i+21,j+13)<.35){x.fillStyle="#eae3d2";x.fillRect(i,j,1,1)}}
- // 像素河流：逐格落點，不用平滑曲線
- x.fillStyle="#4f93b8";
- [[.68,.18,.58,.38,.52,.55,.46,.82],[.25,.25,.36,.42,.44,.58,.38,.9]].forEach(p=>{
-  for(let k=0;k<=90;k++){const t=k/90,u=1-t;
-   const px=(u*u*u*p[0]+3*u*u*t*p[2]+3*u*t*t*p[4]+t*t*t*p[6])*W;
-   const py=(u*u*u*p[1]+3*u*u*t*p[3]+3*u*t*t*p[5]+t*t*t*p[7])*H;
-   if(worldHeight(px/W,py/H)>=.455)x.fillRect(Math.round(px),Math.round(py),1,1)}})}
+ const vnoise=(a,b)=>{const xi=Math.floor(a),yi=Math.floor(b),xf=a-xi,yf=b-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  return hash(xi,yi)*(1-u)*(1-v)+hash(xi+1,yi)*u*(1-v)+hash(xi,yi+1)*(1-u)*v+hash(xi+1,yi+1)*u*v};
+ const LW=180,LH=221,hsLow=new Float32Array(LW*LH),hs=new Float32Array(W*H);
+ for(let j=0;j<LH;j++)for(let i=0;i<LW;i++)hsLow[j*LW+i]=worldHeight((i+.5)/LW,(j+.5)/LH);
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=i/(W-1)*(LW-1),y=j/(H-1)*(LH-1),x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(LW-1,x0+1),y1=Math.min(LH-1,y0+1),fx=x-x0,fy=y-y0;
+  hs[j*W+i]=hsLow[y0*LW+x0]*(1-fx)*(1-fy)+hsLow[y0*LW+x1]*fx*(1-fy)+hsLow[y1*LW+x0]*(1-fx)*fy+hsLow[y1*LW+x1]*fx*fy}
+ const noiseGrid=(n,sx,sy,ox,oy)=>{const g=new Float32Array(n*n);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)g[y*n+x]=vnoise(x/(n-1)*sx+ox,y/(n-1)*sy+oy);return g};
+ const sampleGrid=(g,n,i,j)=>{const x=i/(W-1)*(n-1),y=j/(H-1)*(n-1),x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(n-1,x0+1),y1=Math.min(n-1,y0+1),fx=x-x0,fy=y-y0;
+  return g[y0*n+x0]*(1-fx)*(1-fy)+g[y0*n+x1]*fx*(1-fy)+g[y1*n+x0]*(1-fx)*fy+g[y1*n+x1]*fx*fy};
+ const moistGrid=noiseGrid(72,W*.018,H*.018,41,13),clusterGrid=noiseGrid(128,W*.055,H*.055,0,0);
+ const BW=Math.ceil(W/2),BH=Math.ceil(H/2),moistA=new Float32Array(BW*BH),clusterA=new Float32Array(BW*BH);
+ for(let by=0;by<BH;by++)for(let bx=0;bx<BW;bx++){const n=by*BW+bx;
+  moistA[n]=sampleGrid(moistGrid,72,bx*2,by*2);clusterA[n]=sampleGrid(clusterGrid,128,bx*2,by*2)}
+ const img=x.createImageData(W,H),d=img.data;
+ const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+ for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2){
+  const h=hs[j*W+i],hl=hs[j*W+Math.max(0,i-1)],hr=hs[j*W+Math.min(W-1,i+1)],hu=hs[Math.max(0,j-1)*W+i],hd=hs[Math.min(H-1,j+1)*W+i];
+  const slope=Math.max(Math.abs(hr-hl),Math.abs(hd-hu)),light=clamp(.92+(hl-hr)*7+(hu-hd)*4,.68,1.18);
+  const bi=(j/2)*BW+i/2,moist=moistA[bi],cluster=clusterA[bi];let mn=(Math.imul(i+1,374761393)^Math.imul(j+1,668265263))>>>0;mn=Math.imul(mn^(mn>>>13),1274126177);const micro=((mn^(mn>>>16))>>>0)/4294967295;
+  let col;
+  if(h<.455){const depth=clamp((.455-h)/.24,0,1);
+   col=mix([91,176,190],[20,82,120],depth);
+   if(micro<.006||(Math.sin(j*.55+i*.12)>.986&&micro<.5))col=mix(col,[205,238,242],.55);
+   const nearLand=(hl>=.455||hr>=.455||hu>=.455||hd>=.455);
+   if(nearLand)col=mix(col,[238,248,238],.72)}
+  else if(h<.49)col=mix([232,217,174],[205,182,128],cluster);
+  else if(h<.575)col=mix([143,188,96],[111,168,82],cluster*.7+moist*.3);
+  else if(h<.7)col=mix([96,158,78],[68,130,66],cluster);
+  else if(h<.8){col=mix([70,132,70],[43,99,58],cluster);
+   if(micro<.18)col=mix(col,[31,82,50],.6);else if(micro>.9)col=mix(col,[126,174,92],.5)}
+  else if(h<.87)col=mix(cluster<.45?[82,126,76]:[126,134,96],[105,104,78],cluster*.55);
+  else{col=mix([154,138,112],[104,91,76],clamp(slope*18+cluster*.35,0,1));
+   if(micro<.16)col=mix(col,[82,72,62],.6);
+   if(h>.985&&cluster>.55)col=mix(col,[234,227,210],clamp((h-.985)*28,0,.9))}
+  if(h>=.49&&slope>.018)col=mix(col,[118,96,72],clamp((slope-.018)*16,0,.55));
+  const shade=light*(.94+micro*.1),r=clamp(col[0]*shade,0,255),g=clamp(col[1]*shade,0,255),b=clamp(col[2]*shade,0,255);
+  for(const o of[(j*W+i)*4,(j*W+i+1)*4,((j+1)*W+i)*4,((j+1)*W+i+1)*4]){d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}}
+ x.putImageData(img,0,0);
+ const R=(px,py,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(px),Math.round(py),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
+ // 河流：沙岸、水面、高光與小橋
+ const river=(pts)=>{for(let k=0;k<=180;k++){const t=k/180,u=1-t;
+   const px=(u*u*u*pts[0]+3*u*u*t*pts[2]+3*u*t*t*pts[4]+t*t*t*pts[6])*W;
+   const py=(u*u*u*pts[1]+3*u*u*t*pts[3]+3*u*t*t*pts[5]+t*t*t*pts[7])*H;
+   if(worldHeight(px/W,py/H)<.47)continue;
+   R(px-3,py-3,7,7,"#dcc58c");R(px-2,py-2,5,5,"#4f93b8");R(px-1,py-2,2,2,"#bfe3ef")}};
+ river([.68,.18,.58,.38,.52,.55,.46,.82]);river([.25,.25,.36,.42,.44,.58,.38,.9]);
+ // 已發現地點之間的小徑；未發現不畫，避免迷霧洩漏
+ for(const site of S.world.sites.filter(v=>v.discovered&&v.kind!=="resource")){
+  const path=worldPath(52,52,site.x,site.y);
+  for(let i=0;i<path.length-1;i++){const a=path[i],b=path[i+1],n=Math.max(3,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*2));
+   for(let k=0;k<=n;k++){const px=(a[0]+(b[0]-a[0])*k/n)/100*W,py=(a[1]+(b[1]-a[1])*k/n)/100*H;
+    if(hash(Math.round(px),Math.round(py))>.25)R(px-1,py-1,3,3,"rgba(190,158,104,.72)")}}}
+ // 森林樹冠、山石、草花與海岸泡沫
+ for(let j=4;j<H-4;j+=6)for(let i=4;i<W-4;i+=6){
+  const h=hs[j*W+i],r=hash(i*3,j*3);
+  if(h>.6&&h<.78&&r<.52){const sc=2+r*2;
+   R(i-1,j+2,2,4,"#5c4028");
+   R(i-4*sc/2,j-4*sc/2,4*sc,3*sc,r<.2?"#2f6b3e":"#477a42");
+   R(i-3*sc/2,j-6*sc/2,3*sc,3*sc,r<.3?"#5d944e":"#6fa35c");
+   R(i-2,j-5,3,2,"#8fbd6d")}
+  else if(h>=.78&&r<.3){R(i-3,j,7,3,"#776b5c");R(i-2,j-3,5,3,"#a99a80")}
+  else if(h>.5&&h<.62&&r>.93){R(i,j,2,2,r>.965?"#f2d27c":"#e8b7c5")}
+  else if(h<.455&&r<.08){R(i,j,4,1,"rgba(238,248,238,.75)")}}
+}
 function drawWorldTerrain(){drawWorldSandbox()}
 function fixSitesOnLand(){ensureWorld();S.world.sites.forEach(site=>{let x=site.x/100,y=site.y/100,tries=0;
  while((worldHeight(x,y)<.48||worldHeight(x,y)>.8)&&tries<80){x=.52+Math.cos(tries*2.4)*(.12+tries*.004);y=.52+Math.sin(tries*2.4)*(.12+tries*.004);tries++}
@@ -2770,7 +3032,7 @@ function initArt(){const set=(id,h)=>{const e=$(id);if(e)e.innerHTML=h};
  set("oracleCandles",sprRect("church",686,52,52,90)+sprRect("church",789,48,48,94));
  set("priestFig",sprRect("church",52,158,62,82));
  dewhiteSheet("enemy");dewhiteSheet("neutral");
- drawWorldTerrain();fixSitesOnLand()}
+ fixSitesOnLand();hydratePixelArt(document)}
 setInterval(()=>{if(screen!=="colony"||document.hidden)return;const st=window._colonyMapState?window._colonyMapState():null;if(st&&st.lod!=="near")return;
  document.querySelectorAll("#people .per").forEach(n=>{const p=S.people.find(x=>x.id===+n.dataset.pid);if(!p)return;const old=n.querySelector(".face .spr");if(old){const html=personSpr(p),m=html.match(/background-position:([^;]+)/);if(!old.classList.contains("pose-"+personPose(p))||!m||old.style.backgroundPosition!==m[1].trim())old.outerHTML=html}n.dataset.pose=personPose(p);n.style.setProperty("--faceDir",p.faceDir||1)})},165);
 let tickN=0;load();initArt();go("colony");showOfflineReport();setInterval(tick,1000);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});addEventListener("beforeunload",save);
