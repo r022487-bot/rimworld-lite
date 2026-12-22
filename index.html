@@ -508,6 +508,48 @@ header .tr{min-height:34px}header h1{white-space:nowrap;overflow:hidden;text-ove
 .mapPanel{max-height:min(52dvh,calc(100dvh - var(--navClear) - 24px))}
 #buildingInterior{bottom:calc(96px + env(safe-area-inset-bottom,0px) + var(--vvBottom))}
 #projPanel{max-height:min(58dvh,calc(100dvh - var(--navClear) - 20px))}
+
+/* ===== 修正批4：農田/粉底/世界比例封頂/人物建築比例/姿勢幀 ===== */
+#worldInner{--worldIconScale:1}
+.worldSite,.worldMover,.threatPin{transform:translate(-50%,-50%) scale(var(--worldIconScale,1))!important;transform-origin:center}
+.worldSite{width:38px;height:38px;min-width:38px}.worldSite b{top:40px}.worldSite small{top:53px}
+.worldSite .ic .spr{height:28px;max-width:32px}
+.worldSite.colonySite{width:46px;height:46px}.worldSite.colonySite b{top:48px}
+.worldSite.colonySite .ic .spr{height:34px;max-width:38px}
+.worldMover{width:72px;height:32px}.worldMover .spr{width:72px}
+.worldMover.beast,.threatPin{width:38px!important;height:38px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+.worldMover.beast .spr,.threatPin .spr{width:36px!important;height:34px!important;background-color:transparent!important;filter:brightness(.86) saturate(.78) drop-shadow(0 3px 2px rgba(0,0,0,.42))}
+.beast .bf .spr{width:46px;height:40px;background-color:transparent!important}
+.worldMover,.worldMover.hostile,.worldMover.beast,.worldMover .moverArt,.worldMover .spr{background-color:transparent!important}
+.bld[data-bid="farm"] .bi .spr{height:52px;width:auto}
+.per{width:40px;height:40px}.per .face{height:32px}.per .face .spr{height:32px}
+.bld .bi .spr{height:64px}.bld[data-bid="church"] .bi .spr{height:112px}
+.bld[data-bid="warehouse"] .bi .spr,.bld[data-bid="medical"] .bi .spr{height:70px}
+.bld[data-bid="wall"] .bi .spr{height:44px}
+.per .face .spr.pose{transform-origin:50% 92%;will-change:transform}
+.per .face .spr.pose-walk{animation:poseWalk .36s infinite alternate ease-in-out}
+.per .face .spr.pose-carry{animation:poseCarry .48s infinite alternate ease-in-out}
+.per .face .spr.pose-work{animation:poseWork .42s infinite alternate ease-in-out}
+.per .face .spr.pose-wave{animation:poseWave .34s infinite alternate ease-in-out}
+.per .face .spr.pose-talk{animation:poseTalk .62s infinite alternate ease-in-out}
+.per .face .spr.pose-worship{animation:poseWorship 1.15s infinite alternate ease-in-out}
+.per .face .spr.pose-idle{animation:poseIdle 1.5s infinite alternate ease-in-out}
+@keyframes poseWalk{from{transform:scaleX(var(--faceDir,1)) translateY(0) rotate(-1.2deg)}to{transform:scaleX(var(--faceDir,1)) translateY(-2.4px) rotate(1.2deg)}}
+@keyframes poseCarry{from{transform:scaleX(var(--faceDir,1)) translateY(0) rotate(2.5deg)}to{transform:scaleX(var(--faceDir,1)) translateY(-1.6px) rotate(4deg)}}
+@keyframes poseWork{from{transform:scaleX(var(--faceDir,1)) translateY(0) rotate(-2deg)}to{transform:scaleX(var(--faceDir,1)) translateY(1.8px) rotate(2.4deg)}}
+@keyframes poseWave{from{transform:scaleX(var(--faceDir,1)) translateY(0) rotate(-5deg)}to{transform:scaleX(var(--faceDir,1)) translateY(-2px) rotate(5deg)}}
+@keyframes poseTalk{from{transform:scaleX(var(--faceDir,1)) translateY(0) rotate(-1deg)}to{transform:scaleX(var(--faceDir,1)) translateY(-1.2px) rotate(1.4deg)}}
+@keyframes poseWorship{from{transform:scaleX(var(--faceDir,1)) translateY(0) scaleY(1)}to{transform:scaleX(var(--faceDir,1)) translateY(2.2px) scaleY(.94)}}
+@keyframes poseIdle{from{transform:scaleX(var(--faceDir,1)) translateY(0) scaleY(1)}to{transform:scaleX(var(--faceDir,1)) translateY(-.8px) scaleY(1.015)}}
+.per .face{transform-origin:50% 92%}
+.per[data-pose="walk"] .face{animation:poseWalk .36s infinite alternate ease-in-out}
+.per[data-pose="carry"] .face{animation:poseCarry .48s infinite alternate ease-in-out}
+.per[data-pose="work"] .face{animation:poseWork .42s infinite alternate ease-in-out}
+.per[data-pose="wave"] .face{animation:poseWave .34s infinite alternate ease-in-out}
+.per[data-pose="talk"] .face{animation:poseTalk .62s infinite alternate ease-in-out}
+.per[data-pose="worship"] .face{animation:poseWorship 1.15s infinite alternate ease-in-out}
+.per[data-pose="idle"] .face{animation:poseIdle 1.5s infinite alternate ease-in-out}
+.per .face .spr.pose{animation:none}
 </style></head><body>
 <div id="app">
 <header>
@@ -680,13 +722,26 @@ function sprRect(sheet,x,y,w,h,cls=""){const dim=SHEET_DIM[sheet]||[880,660],pad
 const PROF_ROW={"農夫":0,"伐木工":1,"石匠":2,"工匠":3,"探索者":4,"守衛":5,"藥師":6,"商販":7};
 const ADV_ROW={"莊園主":0,"林業師":1,"建築師":2,"鍛造師":3,"遊俠":4,"騎士":5,"醫師":6,"行商領袖":7};
 const FINAL_ROW={"大地祭司":0,"鎧鬥士":1,"萬商領袖":2,"影武士":3,"先知":4,"聖騎士":5,"狂戰士":6,"魔槍士":7};
-function personSpr(p){const frame=Math.floor(Date.now()/220+p.id)%4,working=["種田","砍樹","採石","施工","敬拜"].includes(p.label),col=working?4+frame%3:frame;
- if(p.hero)return spr("final",7,8,col,p.id%8);
- if(ADV_ROW[p.prof]!==undefined)return spr("adv",7,8,col,ADV_ROW[p.prof]);
- if(p.age<5)return spr("age",7,9,1+frame%3,0);if(p.age<15)return spr("age",7,9,col,1);if(p.age>=45)return spr("age",7,9,col%4,3);
- if(p.fanatic)return spr("citizen",7,9,frame,5);
+function personPose(p){const now=Date.now();
+ if(p.dead)return"idle";
+ if(p.waveUntil&&now<p.waveUntil)return"wave";
+ if(p.chatUntil&&now<p.chatUntil)return"talk";
+ const moving=(p.phase==="go"||p.phase==="return")&&Math.hypot((p.tx??p.x)-p.x,(p.ty??p.y)-p.y)>.35;
+ if(p.carry&&moving)return"carry";
+ if(moving)return"walk";
+ if(["敬拜","守祭壇"].includes(p.label))return"worship";
+ if(p.phase==="work"||["種田","砍樹","採石","施工","防禦","守牆"].includes(p.label))return"work";
+ return"idle"}
+function personSpr(p){const pose=personPose(p),rate={walk:180,carry:220,work:240,wave:180,talk:320,worship:620,idle:720}[pose]||240;
+ const frame=Math.floor(Date.now()/rate+p.id),cls="pose pose-"+pose;
+ const col7=pose==="walk"||pose==="carry"?frame%4:pose==="idle"?frame%2:4+frame%3;
+ const col9=pose==="walk"||pose==="carry"?frame%4:pose==="work"?6+frame%3:pose==="idle"?frame%2:4+frame%2;
+ if(p.hero)return spr("final",7,8,col7,p.id%8,cls);
+ if(ADV_ROW[p.prof]!==undefined)return spr("adv",7,8,col7,ADV_ROW[p.prof],cls);
+ if(p.age<5)return spr("age",7,9,1+frame%3,0,cls);if(p.age<15)return spr("age",7,9,col7,1,cls);if(p.age>=45)return spr("age",7,9,pose==="walk"||pose==="carry"?frame%4:col7,3,cls);
+ if(p.fanatic)return spr("citizen",7,9,pose==="walk"||pose==="carry"?frame%4:col7,5,cls);
  const row=PROF_ROW[p.prof]??0;
- return p.id%2?spr("diverse",9,8,working?6+frame%3:frame,row):spr("people",7,9,col,row)}
+ return p.id%2?spr("diverse",9,8,col9,row,cls):spr("people",7,9,col7,row,cls)}
 const BUILD_RECT=[
  [[14,50,90,73],[120,45,83,80],[233,42,90,84],[344,37,71,89],[447,58,99,62],[550,56,104,67],[676,50,84,73],[773,45,92,80]],
  [[18,134,88,104],[118,127,95,111],[235,127,85,111],[329,125,99,116],[445,151,105,77],[549,132,105,98],[669,147,101,87],[769,141,97,95]],
@@ -913,7 +968,7 @@ function renderHead(){normalizePoints();const gd=gameDate(),h=Math.floor(S.time%
  $("hVal").textContent=happiness();$("hName").textContent=happyName();$("hMul").textContent="×"+strength();
  const q=QUESTS[S.questStep],qi=["📜","🧭","🏗️","😊70","🐺"][S.questStep]||"✓",di=["🍞40","🧭","😊70","📜","❤️70","🪵🪨50"][S.daily.idx];
  setHTML($("questBar"),`${icon("ui_quest")} <b>引導使命</b> ${qi} ${Math.min(S.questStep+1,5)}/5 <span style="opacity:.75">· ${icon("ui_daily")} <b>每日使命</b> ${di}${S.daily.done?" ✓":" 0/1"} · 按下看詳情</span>`)}
-function applyWorldTransform(){ensureWorld();const el=$("worldInner");if(el)el.style.transform=`translate(${S.world.panX}px,${S.world.panY}px) scale(${S.world.zoom})`}
+function applyWorldTransform(){ensureWorld();const el=$("worldInner");if(el){el.style.transform=`translate(${S.world.panX}px,${S.world.panY}px) scale(${S.world.zoom})`;el.style.setProperty("--worldIconScale",clamp(Math.pow(S.world.zoom,-.82),.42,1.25).toFixed(3))}}
 function zoomWorld(f){ensureWorld();S.world.zoom=clamp(S.world.zoom*f,.65,2.6);
  const lim=260*Math.max(0,S.world.zoom-.65);S.world.panX=clamp(S.world.panX,-lim,lim);S.world.panY=clamp(S.world.panY,-lim,lim);
  applyWorldTransform();save()}
@@ -1102,13 +1157,13 @@ function drawColonyMap(){const c=$("grid");if(!c||c.dataset.drawn)return;c.datas
  const innerG=ctx.createRadialGradient(40*cell,40*cell,4*cell,40*cell,40*cell,19*cell);
  innerG.addColorStop(0,"rgba(150,190,105,.55)");innerG.addColorStop(.75,"rgba(125,170,90,.34)");innerG.addColorStop(1,"rgba(125,170,90,0)");
  ctx.fillStyle=innerG;ctx.beginPath();ctx.roundRect(ix,iy,iw,iw,cell*2.2);ctx.fill();
- ctx.fillStyle="#9a7a45";ctx.beginPath();ctx.roundRect(43*cell,33.35*cell,6.4*cell,4.55*cell,cell*.55);ctx.fill();
- ctx.fillStyle="rgba(255,240,200,.14)";ctx.beginPath();ctx.roundRect(43.25*cell,33.6*cell,5.9*cell,1.55*cell,cell*.5);ctx.fill();
- ctx.strokeStyle="rgba(90,60,30,.42)";ctx.lineWidth=Math.max(2,cell*.09);
- for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(43.35*cell,(33.9+i*.78)*cell);ctx.lineTo(49.05*cell,(33.9+i*.78)*cell);ctx.stroke()}
- for(let i=0;i<64;i++){const x=(43.4+srnd()*5.6)*cell,y=(33.8+srnd()*3.7)*cell;
-  ctx.strokeStyle="rgba(105,165,70,.75)";ctx.lineWidth=Math.max(1.5,cell*.07);
-  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-cell*.12,y-cell*.34);ctx.moveTo(x,y);ctx.lineTo(x+cell*.13,y-cell*.3);ctx.stroke()}
+  ctx.fillStyle="#9a7a45";ctx.beginPath();ctx.roundRect(43.95*cell,34.15*cell,4.5*cell,3.1*cell,cell*.42);ctx.fill();
+  ctx.fillStyle="rgba(255,240,200,.13)";ctx.beginPath();ctx.roundRect(44.15*cell,34.32*cell,4.1*cell,1.05*cell,cell*.38);ctx.fill();
+  ctx.strokeStyle="rgba(90,60,30,.38)";ctx.lineWidth=Math.max(1.6,cell*.07);
+  for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(44.2*cell,(34.65+i*.62)*cell);ctx.lineTo(48.2*cell,(34.65+i*.62)*cell);ctx.stroke()}
+  for(let i=0;i<42;i++){const x=(44.25+srnd()*3.9)*cell,y=(34.55+srnd()*2.35)*cell;
+   ctx.fillStyle=srnd()<.35?"rgba(198,176,92,.72)":"rgba(105,165,70,.68)";
+   ctx.beginPath();ctx.ellipse(x,y,cell*.09,cell*.16,(srnd()-.5)*.35,0,7);ctx.fill()}
  // smooth river: bank, water, highlight
  const riverPath=off=>{ctx.beginPath();for(let y=-2;y<=82;y+=2){const x=(riverXAt(y)+off)*cell;y===-2?ctx.moveTo(x,y*cell):ctx.lineTo(x,y*cell)}};
  ctx.lineCap="round";ctx.lineJoin="round";
@@ -1124,10 +1179,10 @@ function drawColonyMap(){const c=$("grid");if(!c||c.dataset.drawn)return;c.datas
  for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo((22+i*.8)*cell,39.4*cell);ctx.lineTo((22+i*.8)*cell,41.6*cell);ctx.stroke()}
  // natural ground decor (no visible grid): grass tufts, stones, flowers, fallen leaves
  for(let i=0;i<950;i++){const gx=srnd()*MAP_N,gy=srnd()*MAP_N,x=gx*cell,y=gy*cell;
-  if(isRiver(gx,gy)||(gx>42.6&&gx<49.8&&gy>33&&gy<38.3)||Math.abs(gy-40.5)<.75||Math.abs(gx-40.5)<.75)continue;
+  if(isRiver(gx,gy)||(gx>43.7&&gx<48.7&&gy>33.9&&gy<37.5)||Math.abs(gy-40.5)<.75||Math.abs(gx-40.5)<.75)continue;
   const k=srnd();
-  if(k<.58){ctx.strokeStyle=srnd()<.5?"rgba(205,232,155,.34)":"rgba(38,82,42,.30)";ctx.lineWidth=Math.max(1.4,cell*.07);
-   for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(x+j*cell*.12,y);ctx.quadraticCurveTo(x+j*cell*.2,y-cell*.24,x+j*cell*.28,y-cell*.42);ctx.stroke()}}
+    if(k<.58){ctx.fillStyle=srnd()<.5?"rgba(205,232,155,.28)":"rgba(38,82,42,.24)";
+    for(let j=0;j<3;j++){ctx.beginPath();ctx.ellipse(x+(srnd()-.5)*cell*.42,y+(srnd()-.5)*cell*.24,cell*(.07+srnd()*.07),cell*(.13+srnd()*.1),(srnd()-.5)*.5,0,7);ctx.fill()}}
   else if(k<.76){ctx.fillStyle="rgba(118,112,96,.42)";ctx.beginPath();ctx.ellipse(x,y,cell*(.16+srnd()*.18),cell*.11,srnd()*3,0,7);ctx.fill();
    ctx.fillStyle="rgba(255,255,240,.20)";ctx.beginPath();ctx.ellipse(x-cell*.06,y-cell*.05,cell*.1,cell*.05,-.5,0,7);ctx.fill()}
   else if(k<.9){ctx.fillStyle=pick(["rgba(255,238,160,.75)","rgba(255,190,205,.72)","rgba(255,255,255,.72)"]);
@@ -1168,13 +1223,13 @@ function renderColony(){drawColonyMap();
  const now=Date.now(),vis=S.people.filter(p=>!p.team&&!p.buried&&!p.inside),pel=$("people");
  const bubbleIds=new Set(vis.filter(p=>p.bubble&&now<p.bubbleUntil).sort((a,b)=>(b.id===selPerson)-(a.id===selPerson)||(b.chatUntil||0)-(a.chatUntil||0)).slice(0,3).map(p=>p.id));
  const status=p=>p.dead?["#777","安息"]:p.hp<50?["#e05a4e","受傷"]:p.hunger>70?["#f2b84b","飢餓"]:p.mood<40?["#9b7ede","低落"]:null;
- const sig=vis.map(p=>[p.id,p.label,p.carry,p.dead,p.fanatic,p.hero,selPerson===p.id,p.bubble&&now<p.bubbleUntil?p.bubble:"",status(p)?.[1]||""].join(":")).join("|");
+ const sig=vis.map(p=>[p.id,p.label,p.phase,p.carry,p.dead,p.fanatic,p.hero,personPose(p),p.faceDir||1,selPerson===p.id,p.bubble&&now<p.bubbleUntil?p.bubble:"",status(p)?.[1]||""].join(":")).join("|");
  const px=p=>clamp(p.x,.6,MAP_N-.6)/MAP_N*100,py=p=>clamp(p.y,1.1,MAP_N-.4)/MAP_N*100;
  const inner=p=>{const st=status(p);return`${bubbleIds.has(p.id)?`<span class="bub">${esc(p.bubble)}</span>`:""}
   <span class="face" style="background:${PERS[p.per].color}">${personSpr(p)}${st?`<span class="statusDot" style="background:${st[0]}" title="${st[1]}"></span>`:""}${p.carry?`<span class="carry">${p.carry}</span>`:""}</span><span class="pname">${PERS[p.per].person} · ${p.dead?"安息":p.label}</span>`};
  const nodes=[...pel.children];
- if(nodes.length!==vis.length||vis.some((p,i)=>+nodes[i].dataset.pid!==p.id)){pel.dataset.sig=sig;pel.innerHTML=vis.map(p=>`<button data-lp="person:${p.id}" class="per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}" data-pid="${p.id}" style="left:${px(p)}%;top:${py(p)}%;z-index:${100+Math.round(p.y*10)}" onclick="selPerson=${p.id};openColonyPanel('detail');render()">${inner(p)}</button>`).join("")}
- else{const changed=pel.dataset.sig!==sig;pel.dataset.sig=sig;vis.forEach((p,i)=>{const n=nodes[i];if(changed){n.innerHTML=inner(p);n.className=`per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}`}n.style.left=px(p)+"%";n.style.top=py(p)+"%";n.style.zIndex=100+Math.round(p.y*10)})}
+ if(nodes.length!==vis.length||vis.some((p,i)=>+nodes[i].dataset.pid!==p.id)){pel.dataset.sig=sig;pel.innerHTML=vis.map(p=>`<button data-lp="person:${p.id}" class="per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}" data-pid="${p.id}" data-pose="${personPose(p)}" style="left:${px(p)}%;top:${py(p)}%;z-index:${100+Math.round(p.y*10)};--faceDir:${p.faceDir||1}" onclick="selPerson=${p.id};openColonyPanel('detail');render()">${inner(p)}</button>`).join("")}
+ else{const changed=pel.dataset.sig!==sig;pel.dataset.sig=sig;vis.forEach((p,i)=>{const n=nodes[i];if(changed){n.innerHTML=inner(p);n.className=`per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}`}n.style.left=px(p)+"%";n.style.top=py(p)+"%";n.style.zIndex=100+Math.round(p.y*10);n.dataset.pose=personPose(p);n.style.setProperty("--faceDir",p.faceDir||1)})}
  const h=S.time%1440/60;$("night").style.opacity=(h>=19||h<5)?.9:(h>=17||h<7)?.35:0;
  const _cnow=Date.now(),_csig=selPerson+"|"+colonyPanelKind+"|"+vis.map(p=>Math.round(p.hp)+Math.round(p.faith)+(p.dead?1:0)).join(",");
  if(_csig!==renderColony._sig||_cnow-(renderColony._t||0)>=2500||!$("colonyPeople").innerHTML){
@@ -2016,7 +2071,7 @@ function socialTick(){
   const adult=a.age>=b.age?a:b,young=adult===a?b:a;
   const first=kind==="teach"?adult:a,second=first===a?b:a;
   first.bubble=lines[0];first.bubbleUntil=now+2800;first.chatUntil=now+5600;
-  second.chatUntil=now+5600;second.chatReply={line:lines[1],at:now+2900};
+  second.chatUntil=now+5600;second.waveUntil=now+1600;second.chatReply={line:lines[1],at:now+2900};first.faceDir=second.x>=first.x?1:-1;second.faceDir=first.x>=second.x?1:-1;
   S.relations[key]=clamp(rel+(kind==="argue"?-1:kind==="propose"?3:1),-10,10);
   S.relations[key+"Cd"]=S.time+720;
   if(kind==="propose")log(`${PERS[first.per].person}向${PERS[second.per].person}求婚，眾人笑著圍觀。`);
@@ -2044,7 +2099,7 @@ function peopleTick(dt){const batches=Math.min(4,Math.max(1,Math.ceil(S.people.l
   while(p.pathI<p.path.length&&Math.hypot(p.path[p.pathI][0]-p.x,p.path[p.pathI][1]-p.y)<.25)p.pathI++;
   const wp=p.path[Math.min(p.pathI,p.path.length-1)]||[p.tx,p.ty];
   const dx=wp[0]-p.x,dy=wp[1]-p.y,dist=Math.hypot(p.tx-p.x,p.ty-p.y),wdist=Math.hypot(dx,dy),step=.77*PERS[p.per].work*(p.fanatic?1.2:1);
-  if(wdist>.05&&dist>.2){p.x+=dx/wdist*Math.min(step,wdist);p.y+=dy/wdist*Math.min(step,wdist);if(isRiver(p.x,p.y)){const n=nearestWalkable(p.x,p.y);p.x=n[0];p.y=n[1];setPath(p)}}
+  if(wdist>.05&&dist>.2){if(Math.abs(dx)>.03)p.faceDir=dx<0?-1:1;p.x+=dx/wdist*Math.min(step,wdist);p.y+=dy/wdist*Math.min(step,wdist);if(isRiver(p.x,p.y)){const n=nearestWalkable(p.x,p.y);p.x=n[0];p.y=n[1];setPath(p)}}
   else if(p.phase==="return"&&p.carry){
    if(p.carry==="🪵")S.res.wood+=1;if(p.carry==="🪨")S.res.stone+=1;if(p.carry==="🌾")S.res.food+=1;
    p.carry="";p.phase="go";p.until=0}
@@ -2110,8 +2165,9 @@ function dewhiteSheet(name){try{const raw=getComputedStyle(document.documentElem
  im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;
   const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
   const d=x.getImageData(0,0,c.width,c.height),px=d.data;
-  for(let i=0;i<px.length;i+=4){const r=px[i],g=px[i+1],b=px[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
-   if(mx>226&&mx-mn<24)px[i+3]=Math.round(px[i+3]*clamp((246-mx)/20,0,1))}
+    for(let i=0;i<px.length;i+=4){const r=px[i],g=px[i+1],b=px[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    const pale=mx>226&&mx-mn<24,pink=name==="enemy"&&r>198&&g>168&&b>168&&r>=g-4&&r>=b-8&&mx-mn<62;
+    if(pale||pink)px[i+3]=Math.round(px[i+3]*clamp((pink?238:246)-mx,0,20)/20)}
   x.putImageData(d,0,0);document.documentElement.style.setProperty("--sh-"+name,`url(${c.toDataURL("image/webp",.92)})`)}catch(e){}};
  im.src=m[1]}catch(e){}}
 function initArt(){const set=(id,h)=>{const e=$(id);if(e)e.innerHTML=h};
@@ -2124,5 +2180,7 @@ function initArt(){const set=(id,h)=>{const e=$(id);if(e)e.innerHTML=h};
  set("priestFig",sprRect("church",52,158,62,82));
  dewhiteSheet("enemy");dewhiteSheet("neutral");
  drawWorldTerrain();fixSitesOnLand()}
+setInterval(()=>{if(screen!=="colony"||document.hidden)return;const st=window._colonyMapState?window._colonyMapState():null;if(st&&st.cellsVisible>22)return;
+ document.querySelectorAll("#people .per").forEach(n=>{const p=S.people.find(x=>x.id===+n.dataset.pid);if(!p)return;const old=n.querySelector(".face .spr");if(old){const html=personSpr(p),m=html.match(/background-position:([^;]+)/);if(!old.classList.contains("pose-"+personPose(p))||!m||old.style.backgroundPosition!==m[1].trim())old.outerHTML=html}n.dataset.pose=personPose(p);n.style.setProperty("--faceDir",p.faceDir||1)})},240);
 let tickN=0;load();initArt();go("colony");showOfflineReport();setInterval(tick,1000);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});addEventListener("beforeunload",save);
 </script></body></html>
