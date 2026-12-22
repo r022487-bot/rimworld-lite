@@ -1115,6 +1115,44 @@ body.link-weak .oracleCandles .spr,body.link-weak .candles .spr{filter:drop-shad
 .worldSite[data-biome="alien"] .ic:before{transform:scale(.82);opacity:.82;box-shadow:0 0 8px rgba(140,230,220,.45)}
 .worldSite[data-biome="sea"]{z-index:5}.worldSite[data-biome="sea"] b{transform:translateY(-2px)}
 #colony3dLabels .c3name,#colony3dLabels .c3bub,#colony3dLabels .c3build{will-change:left,top;transform:translate(-50%,-100%) translateZ(0);backface-visibility:hidden}
+
+/* ===== 25d4：穩定移動／繪本貼圖／世界三段底圖／祭壇單一構圖 ===== */
+body.screen-church #app{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px) + var(--vvBottom))!important}
+#s-church{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+#s-church .ledger{margin-bottom:10px!important}
+#s-church .ledger .popscroll{padding-bottom:2px!important}
+#oracleScreen .oracleInputWrap,#oracleScreen.kb .oracleInputWrap{height:44px!important;min-height:44px!important;max-height:44px!important;padding:2px!important;flex:none!important}
+#oracleScreen #oracleInput,#oracleScreen.kb #oracleInput{height:40px!important;min-height:40px!important;max-height:40px!important;padding:8px 52px 8px 12px!important;line-height:24px!important;white-space:nowrap!important;overflow:hidden!important;resize:none!important}
+#oracleScreen #oracleSendBtn{width:38px!important;height:38px!important;min-height:38px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}
+.priestScene{background:radial-gradient(ellipse at 50% 10%,rgba(255,236,180,.46),transparent 46%),radial-gradient(ellipse at 50% 112%,rgba(255,214,140,.18),transparent 54%),linear-gradient(180deg,#463522 0,#3d2f20 54%,#5d4930 78%,#35271b 100%)!important}
+.priestScene:after{left:3%!important;right:3%!important;bottom:1%!important;height:30%!important;background:radial-gradient(ellipse at 50% 16%,rgba(238,214,166,.30),rgba(112,84,54,.16) 54%,transparent 76%)!important}
+.oracleCandles,.candles{display:none!important}
+.oracleAltar{top:10px!important;width:min(258px,68vw)!important}
+.priestScene{padding-top:178px!important}
+.mono{margin-bottom:14px!important}
+/* 網絡象徵：接地石座聖火，不再飄浮燭台 */
+.linkCandles{left:50%!important;right:auto!important;top:auto!important;bottom:5px!important;transform:translateX(-50%);width:72px;height:42px;align-items:flex-end;justify-content:center;gap:7px;z-index:4}
+.linkCandles:before{content:"";position:absolute;left:50%;bottom:0;width:72px;height:17px;transform:translateX(-50%);background:linear-gradient(180deg,#8b8578,#5d564e);clip-path:polygon(8% 28%,92% 28%,100% 100%,0 100%);box-shadow:0 5px 8px rgba(0,0,0,.45)}
+.linkCandles:after{content:"";position:absolute;left:50%;bottom:-4px;width:86px;height:14px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.58),transparent 72%);z-index:-1}
+.linkCandles i{width:9px;height:17px;margin-bottom:13px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 72%,#fff8d8 0 22%,#f2c14e 48%,#d97a2b 78%,transparent 84%);box-shadow:0 0 12px rgba(255,190,80,.9);animation:candleGlow 1.5s ease-in-out infinite alternate}
+.linkCandles i:before{display:none!important}
+body.link-weak .linkCandles i:nth-child(3),body.link-off .linkCandles i{opacity:.14;filter:grayscale(1);animation:none;box-shadow:none}
+body.link-weak .linkCandles i{animation-duration:.55s}
+#oracleScreen.kb .priestScene{padding:0!important;height:92px!important;min-height:92px!important}
+#oracleScreen.kb .linkCandles{bottom:2px;transform:translateX(-50%) scale(.72);transform-origin:bottom center}
+#oracleScreen.kb .oracleAltar{display:none!important}
+/* 世界三段靜態底圖：同原點同座標，JS 以 opacity 交叉淡化 */
+#worldFar,#worldSandbox,#worldNear{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none}
+#worldFar{z-index:0;image-rendering:pixelated;image-rendering:crisp-edges}
+#worldSandbox{z-index:1;image-rendering:pixelated;image-rendering:crisp-edges}
+#worldNear{z-index:2;image-rendering:auto}
+#fogLayer{z-index:4!important}
+#worldLocs,#worldMovers,#threatPin{position:absolute;inset:0;z-index:6}
+#worldMovers{z-index:7}
+.worldMover{left:0!important;top:0!important;transform:translate(var(--mx,0px),var(--my,0px)) translate(-50%,-50%) scale(var(--worldIconScale,1))!important;will-change:transform}
+#worldInner{will-change:transform}
+.c3beast{width:44px!important;height:12px!important;transform:translate(-50%,-100%)!important;pointer-events:none!important}
+.c3beast .hpbar{width:38px!important;height:5px!important;margin:0 auto!important;border:1px solid rgba(35,26,18,.55);box-sizing:border-box}
 </style></head><body>
 <div id="app">
 <header>
@@ -1129,7 +1167,7 @@ body.link-weak .oracleCandles .spr,body.link-weak .candles .spr{filter:drop-shad
 </header>
 
 <section class="screen" id="s-world">
- <div class="world" id="worldMap"><div id="worldInner"><canvas id="worldSandbox" width="540" height="663"></canvas><canvas id="worldTerrain" width="150" height="184"></canvas><div class="sea"></div><div class="terrain forestA"></div><div class="terrain forestB"></div><div class="terrain mountains"></div><div class="terrain river"></div><div class="terrain plains"></div>
+ <div class="world" id="worldMap"><div id="worldInner"><canvas id="worldFar" width="180" height="221"></canvas><canvas id="worldSandbox" width="540" height="663"></canvas><canvas id="worldNear" width="720" height="884"></canvas><canvas id="worldTerrain" width="150" height="184"></canvas><div class="sea"></div><div class="terrain forestA"></div><div class="terrain forestB"></div><div class="terrain mountains"></div><div class="terrain river"></div><div class="terrain plains"></div>
   <div id="worldLocs"></div><div id="worldMovers"></div><div id="threatPin"></div><canvas id="fogLayer" width="360" height="442"></canvas></div>
   <div id="worldMiracleRail" aria-label="奇蹟"><div id="miracleNote"></div><div class="skillGrid" id="miracles"></div></div>
   <div class="worldTools">
@@ -1183,9 +1221,9 @@ body.link-weak .oracleCandles .spr,body.link-weak .candles .spr{filter:drop-shad
 <div id="oracleScreen">
  <div class="tr"><b style="font-size:20px">頒布神諭</b><button class="ghost icobtn" onclick="closeOracle()" title="返回">↩️</button></div>
  <div class="mut" id="priestStat" style="margin-top:5px"></div>
- <div class="priestScene"><div class="linkCandles" aria-label="神父感應燭光"><i></i><i></i><i></i></div><div class="oracleAltar" id="oracleAltar"></div><div class="oracleCandles" id="oracleCandles"></div><div class="priestFig" id="priestFig"></div><div class="mono" id="mono"></div></div>
+ <div class="priestScene"><div class="linkCandles" aria-label="神父感應聖火"><i></i><i></i><i></i></div><div class="oracleAltar" id="oracleAltar"></div><div class="oracleCandles" id="oracleCandles"></div><div class="priestFig" id="priestFig"></div><div class="mono" id="mono"></div></div>
  <div class="chips" id="oracleChips"></div>
- <div class="oracleInputWrap"><textarea id="oracleInput" rows="2" maxlength="60" placeholder="寫下神諭…" oninput="oraclePreview()"></textarea><button id="oracleSendBtn" onclick="issueTextOracle()" title="頒布神諭" aria-label="頒布神諭">頒</button></div>
+ <div class="oracleInputWrap"><textarea id="oracleInput" rows="1" maxlength="60" placeholder="寫下神諭…" oninput="oraclePreview()"></textarea><button id="oracleSendBtn" onclick="issueTextOracle()" title="頒布神諭" aria-label="頒布神諭">頒</button></div>
  <div class="mut" id="oracleHint" style="margin:7px 2px"></div>
 </div>
 <button id="pointsHud" onclick="claimDailyPoints()" title="神明點數，每日領取" aria-label="神明點數">🔆 0</button>
@@ -1330,8 +1368,10 @@ function pixSpan(sheet,rect,tw,cls="",dark=0){const[x,y,w,h]=rect,key=[sheet,x,y
 function loadSheetImage(name){if(_sheetImgs.has(name))return _sheetImgs.get(name);
  const pr=new Promise((resolve,reject)=>{try{const raw=getComputedStyle(document.documentElement).getPropertyValue("--sh-"+name).trim();
   const m=raw.match(/url\(["']?([\s\S]*?)["']?\)/);if(!m)return reject(new Error("sheet"));
-  const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=m[1]}catch(e){reject(e)}});
- _sheetImgs.set(name,pr);return pr}
+  const im=new Image();let done=false;const to=setTimeout(()=>{if(!done){done=true;reject(new Error("sheet timeout"))}},9000);
+  im.onload=()=>{if(!done){done=true;clearTimeout(to);resolve(im)}};
+  im.onerror=e=>{if(!done){done=true;clearTimeout(to);reject(e)}};im.src=m[1]}catch(e){reject(e)}});
+ _sheetImgs.set(name,pr);pr.catch(()=>setTimeout(()=>{if(_sheetImgs.get(name)===pr)_sheetImgs.delete(name)},1200));return pr}
 async function makePixelSprite(el){const key=el.dataset.pix;if(_pixCache.has(key))return _pixCache.get(key);
  if(_pixPending.has(key))return _pixPending.get(key);
  const job=(async()=>{const im=await loadSheetImage(el.dataset.sheet);
@@ -1772,21 +1812,34 @@ function worldZoomLevels(map){const fit=map&&map.clientWidth?Math.min(map.client
  const cover=map&&map.clientWidth?Math.max(map.clientWidth/360,map.clientHeight/442):2;
  const levels=[fit,1,1.25,1.5,1.75,2,2.5,3,3.5,4].filter((z,i,a)=>z>0&&a.findIndex(x=>Math.abs(x-z)<.03)===i);
  return levels.sort((a,b)=>a-b)}
-function applyWorldTransform(){ensureWorld();const el=$("worldInner"),map=$("worldMap");if(!el||!map)return;
- const levels=worldZoomLevels(map),zoom=levels.reduce((a,z)=>Math.abs(z-S.world.zoom)<Math.abs(a-S.world.zoom)?z:a,levels[0]);
- S.world.zoom=zoom;const step=2*zoom;
- const limX=Math.max(0,(360*zoom-map.clientWidth)/2),limY=Math.max(0,(442*zoom-map.clientHeight)/2);
- S.world.panX=clamp(Math.round(S.world.panX/step)*step,-limX,limX);
- S.world.panY=clamp(Math.round(S.world.panY/step)*step,-limY,limY);
- el.style.transform=`translate(${Math.round(S.world.panX)}px,${Math.round(S.world.panY)}px) scale(${zoom})`;
- el.style.setProperty("--worldIconScale",(1/zoom).toFixed(3));
- const lod=zoom<=2?"far":zoom>=3?"near":"mid";
- map.classList.remove("world-far","world-mid","world-near");map.classList.add("world-"+lod);
- map.dataset.lod=lod;map.dataset.pixelStep=step;map.dataset.zoom=zoom}
+const _worldView={zoom:0,panX:0,panY:0,raf:0,init:false};
+function _smooth(a,b,x){const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
+function applyWorldTransform(immediate){ensureWorld();const el=$("worldInner"),map=$("worldMap");if(!el||!map)return;
+ const levels=worldZoomLevels(map),minZ=levels[0],maxZ=4;
+ S.world.zoom=clamp(+S.world.zoom||minZ,minZ,maxZ);
+ const limX=Math.max(0,(360*S.world.zoom-map.clientWidth)/2),limY=Math.max(0,(442*S.world.zoom-map.clientHeight)/2);
+ S.world.panX=clamp(+S.world.panX||0,-limX,limX);S.world.panY=clamp(+S.world.panY||0,-limY,limY);
+ if(!_worldView.init||immediate){_worldView.zoom=S.world.zoom;_worldView.panX=S.world.panX;_worldView.panY=S.world.panY;_worldView.init=true}
+ const paint=()=>{const z=_worldView.zoom;
+  el.style.transform=`translate(${_worldView.panX.toFixed(2)}px,${_worldView.panY.toFixed(2)}px) scale(${z.toFixed(4)})`;
+  el.style.setProperty("--worldIconScale",clamp(Math.pow(1/z,.72),.46,1.12).toFixed(3));
+  const farO=1-_smooth(1.12,1.72,z),nearO=_smooth(2.12,2.95,z),midO=clamp(1-farO-nearO,0,1);
+  const far=$("worldFar"),mid=$("worldSandbox"),near=$("worldNear");
+  if(far)far.style.opacity=farO.toFixed(3);if(mid)mid.style.opacity=midO.toFixed(3);if(near)near.style.opacity=nearO.toFixed(3);
+  const lod=z<1.45?"far":z>2.45?"near":"mid";
+  if(map.dataset.lod!==lod){map.classList.remove("world-far","world-mid","world-near");map.classList.add("world-"+lod);map.dataset.lod=lod}
+  map.dataset.zoom=z.toFixed(3)};
+ paint();
+ if(_worldView.raf)return;
+ const step=()=>{_worldView.raf=0;
+  const dz=S.world.zoom-_worldView.zoom,dx=S.world.panX-_worldView.panX,dy=S.world.panY-_worldView.panY;
+  if(Math.abs(dz)<.0015&&Math.abs(dx)<.35&&Math.abs(dy)<.35){_worldView.zoom=S.world.zoom;_worldView.panX=S.world.panX;_worldView.panY=S.world.panY;paint();return}
+  const k=.22;_worldView.zoom+=dz*k;_worldView.panX+=dx*k;_worldView.panY+=dy*k;paint();
+  _worldView.raf=requestAnimationFrame(step)};
+ if(Math.abs(S.world.zoom-_worldView.zoom)>.0015||Math.abs(S.world.panX-_worldView.panX)>.35||Math.abs(S.world.panY-_worldView.panY)>.35)
+  _worldView.raf=requestAnimationFrame(step)}
 function zoomWorld(f){ensureWorld();const map=$("worldMap"),levels=worldZoomLevels(map);
- let idx=levels.reduce((a,z,i)=>Math.abs(z-S.world.zoom)<Math.abs(levels[a]-S.world.zoom)?i:a,0);
- idx=clamp(idx+(f>1?1:-1),0,levels.length-1);S.world.zoom=levels[idx];
- applyWorldTransform();save()}
+ S.world.zoom=clamp((+S.world.zoom||levels[0])*f,levels[0],4);applyWorldTransform();save()}
 function siteInfo(site){if(!site)return"";
  if(site.kind==="resource"){const ratio=site.maxStock?site.stock/site.maxStock:0;
   return ratio>.65?"此地物產豐盛，子民前往採集，多能滿載而歸。":ratio>.35?"此地物產尚可，子民會按家園需要前往採集。":ratio>.12?"此地物產漸稀，子民每次帶回的，都比從前少些。":"此地近乎枯竭，子民多半空手而回，須待大地慢慢恢復。"}
@@ -1879,12 +1932,13 @@ function pathPos(path,k){k=clamp(k,0,1);let total=0;const segs=[];
     dx:path[i+1][0]-path[i][0],dy:path[i+1][1]-path[i][1]}}d-=segs[i]}
  const last=path[path.length-1];return{x:last[0],y:last[1],dx:1,dy:0}}
 function visualNow(){const rate=S.speed==="demo"?CFG.demoMinPerSec:CFG.normalMinPerSec,now=performance.now();
- if(!window._visualEpoch||window._visualEpoch.rate!==rate)window._visualEpoch={real:now,game:S.time,rate};
- const _elapsed=Math.min(2,(now-window._visualEpoch.real)/1000);let v=window._visualEpoch.game+_elapsed*rate;
- const drift=S.time-v;
- if(Math.abs(drift)>rate*2.5){window._visualEpoch={real:now,game:S.time,rate};v=S.time}
- else if(Math.abs(drift)>rate*.35){window._visualEpoch.game+=drift*.025;v=window._visualEpoch.game+_elapsed*rate}
- return v}
+ if(!window._visualEpoch||window._visualEpoch.rate!==rate)
+  window._visualEpoch={real:now,game:S.time-rate*.85,rate,last:S.time-rate*.85,lastReal:now};
+ const e=window._visualEpoch,elapsed=Math.min(.25,Math.max(0,(now-e.lastReal)/1000));e.lastReal=now;
+ let v=e.game+(now-e.real)/1000*rate;
+ const hi=S.time+rate*.12,lo=S.time-rate*1.45;
+ if(v>hi){e.game-=v-hi;v=hi}else if(v<lo){e.game+=Math.min(lo-v,rate*elapsed*.8);v=e.game+(now-e.real)/1000*rate}
+ v=Math.max(e.last,v);e.last=v;return v}
 function moverArt(icon){
  if(icon==="caravan")return pixSpan("neutral",[24,332,172,77],88,"pixMoverArt");
  if(icon==="relief")return pixSpan("neutral",[8,468,206,58],88,"pixMoverArt");
@@ -1899,17 +1953,21 @@ function moverProgress(m,now){
   :.55+clamp(1-Math.max(0,m.endsAt-now)/360,0,1)*.45}
  return clamp((now-m.start)/(m.end-m.start),0,1)}
 function updateMoverPositions(){const wrap=$("worldMovers");if(!wrap||!window._movers)return;
- const now=visualNow();let beastSlot=0;
- for(const m of window._movers){const el=wrap.querySelector(`[data-mid="${m.id}"]`);if(!el)continue;
+ const now=visualNow(),W=360,H=442;let beastSlot=0;
+ if(!wrap._els||wrap._sig!==wrap.dataset.sig){wrap._sig=wrap.dataset.sig;wrap._els=new Map();
+  wrap.querySelectorAll("[data-mid]").forEach(el=>wrap._els.set(el.dataset.mid,el))}
+ for(const m of window._movers){const el=wrap._els.get(m.id);if(!el)continue;
   const k=moverProgress(m,now),pos=pathPos(m.path,k);
   if(m.hostile||m.icon==="beast"){const slot=beastSlot++,ang=slot*2.39996,rad=slot?1.15+slot*.28:0;
    pos.x+=Math.cos(ang)*rad;pos.y+=Math.sin(ang)*rad*.72}
   const ahead=pathPos(m.path,clamp(k+(m.type==="team"&&k>0&&now>(m.startAt+m.returnAt)/2?-.01:.01),0,1));
   const dx=ahead.x-pos.x,dy=ahead.y-pos.y;
-  el.style.left=pos.x.toFixed(3)+"%";el.style.top=pos.y.toFixed(3)+"%";
-  const art=el.querySelector(".moverArt");
+  el.style.setProperty("--mx",(pos.x/100*W).toFixed(2)+"px");
+  el.style.setProperty("--my",(pos.y/100*H).toFixed(2)+"px");
+  const art=el._art||(el._art=el.querySelector(".moverArt"));
   if(art&&Math.abs(dx)>.001){const flip=dx<0,tilt=clamp(dy*22,-8,8);
-   art.style.transform=`scaleX(${flip?-1:1}) rotate(${flip?-tilt:tilt}deg)`}}}
+   const tr=`scaleX(${flip?-1:1}) rotate(${flip?-tilt:tilt}deg)`;
+   if(art._tr!==tr){art._tr=tr;art.style.transform=tr}}}}
 function renderWorldMovers(){const now=S.time,movers=[];
  for(const t of S.teams){const site=worldSite(t.loc)||LOCS[t.loc];
   const total=Math.max(1,(t.returnAt-(t.startAt||t.returnAt-360))),prog=clamp(1-(t.returnAt-now)/total,0,1);
@@ -2236,7 +2294,7 @@ makePanelDrag("projPanel","projPanelHead","projPanelClose","projPanelResize",vie
   const prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===1){S.world.panX+=e.clientX-prev.x;S.world.panY+=e.clientY-prev.y}
   else if(pts.size===2){const a=[...pts.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
-   if(lastDist>0&&d>0){if(!pinchZoom)pinchZoom=S.world.zoom;pinchZoom=clamp(pinchZoom*d/lastDist,.35,4);S.world.zoom=pinchZoom}
+   if(lastDist>0&&d>0){if(!pinchZoom)pinchZoom=S.world.zoom;pinchZoom=clamp(pinchZoom*d/lastDist,worldZoomLevels(map)[0],4);S.world.zoom=pinchZoom}
    if(lastMid){S.world.panX+=mid.x-lastMid.x;S.world.panY+=mid.y-lastMid.y}
    lastDist=d;lastMid=mid}
   applyWorldTransform();e.preventDefault()});
@@ -2978,8 +3036,8 @@ function findPath(sx,sy,tx,ty){
  if(!walk(gx,gy)){const n=nearestWalkable(tx,ty);gx=Math.floor(n[0]);gy=Math.floor(n[1]);tx=n[0];ty=n[1]}
  const start=[clamp(Math.floor(sx),0,MAP_N-1),clamp(Math.floor(sy),0,MAP_N-1)];
  if(!walk(start[0],start[1])){const n=nearestWalkable(sx,sy);start[0]=Math.floor(n[0]);start[1]=Math.floor(n[1])}
- const prev=new Map(),q=[start],seen=new Set([key(start[0],start[1])]);
- while(q.length){const [x,y]=q.shift();if(x===gx&&y===gy)break;
+ const prev=new Map(),q=[start],seen=new Set([key(start[0],start[1])]);let qh=0,guard=0;
+ while(qh<q.length&&guard++<9000){const [x,y]=q[qh++];if(x===gx&&y===gy)break;
   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
    const nx=x+dx,ny=y+dy;if(!walk(nx,ny)||seen.has(key(nx,ny)))continue;
    if(dx&&dy&&(!walk(x+dx,y)||!walk(x,y+dy)))continue;
@@ -3041,7 +3099,7 @@ function peopleTick(dt){const batches=Math.min(4,Math.max(1,Math.ceil(S.people.l
  for(const p of S.people){if(p.team||p.dead||p.buried)continue;
   p.hunger=clamp(p.hunger+dt/1440*55,0,100);
   if(p.hunger>=100&&Math.random()<dt/1440*.25){p.hp-=2;if(p.hp<=0){killPerson(p,"因飢餓離世");continue}}
-  const urgent=p.until===0||S.threat.state==="battle"||p.hp<45||(p.hunger>65&&S.res.food>0);
+  const urgent=(p.until===0&&S.time-(p._decideAt||-999)>18)||S.threat.state==="battle"||p.hp<45||(p.hunger>65&&S.res.food>0);
   if(p.phase==="work"&&["砍樹","採石","種田","施工"].includes(p.label)){
    const maxStage=p.label==="施工"?2:p.label==="種田"?3:2;
    advanceDev(p.x,p.y,dt/180,maxStage);
@@ -3050,8 +3108,15 @@ function peopleTick(dt){const batches=Math.min(4,Math.max(1,Math.ceil(S.people.l
    if(p.label==="砍樹")p.carry="🪵";else if(p.label==="採石")p.carry="🪨";else if(p.label==="種田")p.carry="🌾";
    if(p.carry){p.phase="return";p.label="搬運";[p.tx,p.ty]=S.built.warehouse?[46.2,46.2]:DOORS.camp;setPath(p)}
    else{p.phase="go";p.until=0}}
-  else if(S.time>=p.until&&p.phase==="go"&&(urgent||p.id%batches===batch)){decide(p);p.until=S.time+rnd(50,110)}
+  else if(S.time>=p.until&&p.phase==="go"&&(urgent||p.id%batches===batch)&&(S.threat.state==="battle"||S.time-(p._decideAt||-999)>18)){p._decideAt=S.time;decide(p);p.until=S.time+rnd(50,110)}
   if(p.chatUntil&&Date.now()<p.chatUntil)continue;
+  if(p.phase==="go"&&!p.inside&&!(p.chatUntil&&Date.now()<p.chatUntil)){
+   const moved=Math.hypot(p.x-(p._sx??p.x),p.y-(p._sy??p.y)),want=Math.hypot(p.tx-p.x,p.ty-p.y);
+   if(want>1.2&&moved<.03)p._stuck=(p._stuck||0)+1;else p._stuck=0;
+   p._sx=p.x;p._sy=p.y;
+   if(p._stuck>=3){p._stuck=0;p.path=null;
+    if(p._repathAt&&S.time-p._repathAt<30){p.phase="go";p.until=0;p._decideAt=-999}
+    else p._repathAt=S.time}}
   if(!p.path||!p.path.length)setPath(p);
   while(p.pathI<p.path.length&&Math.hypot(p.path[p.pathI][0]-p.x,p.path[p.pathI][1]-p.y)<.25)p.pathI++;
   const wp=p.path[Math.min(p.pathI,p.path.length-1)]||[p.tx,p.ty];
@@ -3070,24 +3135,38 @@ function peopleTick(dt){const batches=Math.min(4,Math.max(1,Math.ceil(S.people.l
    if(p.label==="就醫"||p.label==="休息養傷")p.hp=clamp(p.hp+(S.built.medical?1.2:.6)+(S.priest.medical||1)*.25,0,100)}
   if(p.id%batches===batch&&Math.random()<.012*batches){const cat=p.hp<50?"hurt":S.threat.state!=="none"?"fear":p.label==="食飯"?"eat":p.mood>=75?"happy":"work";say(p,cat)}}}
 /* ===== 主循環 ===== */
-function tick(){window._lastTick=Date.now();const dt=S.speed==="demo"?CFG.demoMinPerSec:CFG.normalMinPerSec;S.time+=dt;
- if(accrueDailyPoints())save();
- if($("doctrineSettings").classList.contains("on")&&S.doctrines.some(d=>d&&d.readyAt&&S.time>=d.readyAt&&!d.noteShown)){
-  S.doctrines.forEach(d=>{if(d&&S.time>=(d.readyAt||0))d.noteShown=true});
-  if(!document.activeElement||!document.activeElement.classList.contains("doctrineInput"))renderDoctrineList()}
- peopleTick(dt);socialTick();chatReplyTick();if(tickN%20===0)aiExploreTick();
- if(S.construction){const c=S.construction;const rate=c.workers.reduce((a,i)=>a+PERS[S.people[i].per].work,0)/2;
-  c.progress+=dt*rate;const cb=BUILDS[c.id];if(cb)advanceDevArea(cb.x,cb.y,2,dt/900,2);
-  if(c.progress>=c.total)finishBuild()}
- for(let i=S.teams.length-1;i>=0;i--)if(S.time>=S.teams[i].returnAt){finishTeam(S.teams[i]);S.teams.splice(i,1)}
- threatTick(dt);
- if(S.oracle){if(S.oracle.deadline-S.oracle.start>5*1440+720)S.oracle.deadline=S.oracle.start+(S.oracle.build==="wall"?wallPlan().days:2)*1440;
-  if(!S.oracle.transmitted&&S.time>=(S.oracle.transmitAt||0))executeOracleIntent();
-  if(S.oracle.transmitted&&S.oracle.intent==="build"&&S.oracle.build&&!S.built[S.oracle.build]&&!S.construction&&canAfford(BUILDS[S.oracle.build].cost))startBuild(S.oracle.build);if(oracleDone())settleOracle(true);else if(S.time>=S.oracle.deadline)settleOracle(false)}
- const period=Math.floor(S.time/360),day=Math.floor(S.time/1440);
- if(day>S.lastDay){S.lastDay=day;dailySettle(false)}
- else if(period>S.lastPeriod){S.lastPeriod=period;if(Math.random()<.25)autoEvent()}
- markDaily();checkQuests();if(++tickN%10===0)save();render()}
+let _tickBusy=false,_tickErrAt=0;
+function _safeTick(name,fn){try{fn()}catch(e){const now=Date.now();
+ if(now-_tickErrAt>8000){_tickErrAt=now;try{console.warn(name,e)}catch(_){}}}}
+function tick(){if(_tickBusy)return;_tickBusy=true;
+ try{window._lastTick=Date.now();const dt=S.speed==="demo"?CFG.demoMinPerSec:CFG.normalMinPerSec;S.time+=dt;
+  _safeTick("points",()=>{if(accrueDailyPoints())save()});
+  _safeTick("doctrine",()=>{if($("doctrineSettings").classList.contains("on")&&S.doctrines.some(d=>d&&d.readyAt&&S.time>=d.readyAt&&!d.noteShown)){
+   S.doctrines.forEach(d=>{if(d&&S.time>=(d.readyAt||0))d.noteShown=true});
+   if(!document.activeElement||!document.activeElement.classList.contains("doctrineInput"))renderDoctrineList()}});
+  _safeTick("people",()=>peopleTick(dt));
+  _safeTick("social",()=>{socialTick();chatReplyTick();if(tickN%20===0)aiExploreTick()});
+  _safeTick("construction",()=>{if(S.construction){const c=S.construction;
+   const rate=c.workers.reduce((a,i)=>a+(S.people[i]?PERS[S.people[i].per].work:0),0)/2;
+   c.progress+=dt*rate;const cb=BUILDS[c.id];if(cb)advanceDevArea(cb.x,cb.y,2,dt/900,2);
+   if(c.progress>=c.total)finishBuild()}});
+  _safeTick("teams",()=>{for(let i=S.teams.length-1;i>=0;i--)if(S.time>=S.teams[i].returnAt){finishTeam(S.teams[i]);S.teams.splice(i,1)}});
+  _safeTick("threat",()=>threatTick(dt));
+  _safeTick("oracle",()=>{if(S.oracle){
+   if(S.oracle.deadline-S.oracle.start>5*1440+720)S.oracle.deadline=S.oracle.start+(S.oracle.build==="wall"?wallPlan().days:2)*1440;
+   if(!S.oracle.transmitted&&S.time>=(S.oracle.transmitAt||0))executeOracleIntent();
+   if(S.oracle.transmitted&&S.oracle.intent==="build"&&S.oracle.build&&!S.built[S.oracle.build]&&!S.construction&&canAfford(BUILDS[S.oracle.build].cost))startBuild(S.oracle.build);
+   if(oracleDone())settleOracle(true);else if(S.time>=S.oracle.deadline)settleOracle(false)}});
+  const period=Math.floor(S.time/360),day=Math.floor(S.time/1440);
+  _safeTick("daily",()=>{if(day>S.lastDay){S.lastDay=day;dailySettle(false)}
+   else if(period>S.lastPeriod){S.lastPeriod=period;if(Math.random()<.25)autoEvent()}});
+  _safeTick("quests",()=>{markDaily();checkQuests()});
+  if(++tickN%10===0)_safeTick("save",save);
+  _safeTick("render",()=>{renderHead();
+   if(screen==="world")renderWorld();
+   else if(screen==="colony"){if(!document.body.classList.contains("colony25d")||tickN%3===0||colonyPanelKind)renderColony()}
+   else if(screen==="church"&&tickN%3===0)renderChurch()});
+ }finally{_tickBusy=false}}
 function toggleSpeed(){S.speed=S.speed==="demo"?"normal":"demo";toast(S.speed==="demo"?"試玩加速開啟":"正式節奏：1 日 = 2 小時現實");save();render()}
 function exportSave(){S.savedAt=Date.now();const blob=new Blob([JSON.stringify(JSON.parse(packSave(S)),null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="colonial-god-sim-save.json";a.click();URL.revokeObjectURL(a.href)}
@@ -3103,7 +3182,7 @@ function worldHeight(x,y){const n=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*4375
  const dx=x-.52,dy=y-.52;h+=.28-Math.sqrt(dx*dx+dy*dy)*.55;return h}
 function drawWorldSandbox(){const c=$("worldSandbox");if(!c)return;ensureWorld();
  const sig="biome3:"+S.world.sites.filter(x=>x.discovered).map(x=>x.id+Math.round(x.x)+","+Math.round(x.y)).join(",");
- if(c.dataset.sig===sig&&c.dataset.drawn)return;c.dataset.sig=sig;c.dataset.drawn="1";
+ if(c.dataset.sig===sig&&c.dataset.drawn){if(c.dataset.baked!==sig)bakeWorldLayers(c,sig);return}c.dataset.sig=sig;c.dataset.drawn="1";
  if(c.width!==540){c.width=540;c.height=663}
  const x=c.getContext("2d"),W=c.width,H=c.height;x.imageSmoothingEnabled=false;
  const hash=(i,j)=>{let n=(Math.imul(i+1,374761393)+Math.imul(j+1,668265263))^0x5bf03635;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295};
@@ -3192,7 +3271,30 @@ function drawWorldSandbox(){const c=$("worldSandbox");if(!c)return;ensureWorld()
    for(let k=-2;k<=2;k++){const px=cx+k*15;R(px-2,cy-16-Math.abs(k)*2,4,24,"#9fd8d2");R(px-4,cy-20-Math.abs(k)*2,8,6,"#dff8f2")}}
   else{ell(42,18,"rgba(190,158,104,.55)");ell(30,12,"rgba(214,196,158,.65)",7)}
  }
+ bakeWorldLayers(c,sig);
 }
+function bakeWorldLayers(src,sig){try{
+ const far=$("worldFar"),near=$("worldNear");if(!far||!near||!src)return;
+ const fx=far.getContext("2d");fx.imageSmoothingEnabled=false;fx.clearRect(0,0,far.width,far.height);
+ fx.drawImage(src,0,0,far.width,far.height);
+ const nx=near.getContext("2d"),W=near.width,H=near.height;
+ nx.imageSmoothingEnabled=true;nx.imageSmoothingQuality="high";nx.clearRect(0,0,W,H);
+ nx.drawImage(src,0,0,W,H);
+ const hash=(i,j)=>{let n=(Math.imul(i+1,374761393)+Math.imul(j+1,668265263))^0x5bf03635;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295};
+ for(let j=6;j<H-6;j+=9)for(let i=6;i<W-6;i+=9){
+  const h=worldHeight(i/W,j/H),r=hash(i,j);
+  if(h>.58&&h<.8&&r<.34){nx.fillStyle="rgba(62,49,39,.30)";nx.beginPath();nx.ellipse(i,j+7,10,3.5,0,0,7);nx.fill();
+   nx.fillStyle="#6b4a2c";nx.fillRect(i-1.5,j,3,8);
+   for(let q=0;q<5;q++){const a=q/5*6.283;nx.fillStyle=q%2?"rgba(47,107,62,.92)":"rgba(93,148,78,.92)";
+    nx.beginPath();nx.arc(i+Math.cos(a)*6,j-5+Math.sin(a)*4,6.5,0,7);nx.fill()}
+   nx.fillStyle="rgba(143,189,109,.85)";nx.beginPath();nx.arc(i-3,j-10,4.5,0,7);nx.fill()}
+  else if(h>=.8&&r<.2){nx.fillStyle="rgba(62,49,39,.28)";nx.beginPath();nx.ellipse(i,j+5,11,3.5,0,0,7);nx.fill();
+   nx.fillStyle=r<.1?"#a99a80":"#776b5c";nx.beginPath();nx.ellipse(i,j,9,6,-.25,0,7);nx.fill();
+   nx.fillStyle="rgba(232,224,204,.8)";nx.beginPath();nx.ellipse(i-3,j-3,4,2.4,-.4,0,7);nx.fill()}
+  else if(h<.455&&r<.1){nx.strokeStyle="rgba(238,248,238,.65)";nx.lineWidth=2;
+   nx.beginPath();nx.moveTo(i-7,j);nx.quadraticCurveTo(i,j-3,i+7,j);nx.stroke()}
+  else if(h>.5&&h<.62&&r>.94){nx.fillStyle=r>.97?"#f2d27c":"#e8b7c5";nx.beginPath();nx.arc(i,j,2.4,0,7);nx.fill()}}
+ src.dataset.baked=sig}catch(e){}}
 function drawWorldTerrain(){drawWorldSandbox()}
 function fixSitesOnLand(){ensureWorld();S.world.sites.forEach(site=>{let x=site.x/100,y=site.y/100,tries=0;
  while((worldHeight(x,y)<.48||worldHeight(x,y)>.8)&&tries<80){x=.52+Math.cos(tries*2.4)*(.12+tries*.004);y=.52+Math.sin(tries*2.4)*(.12+tries*.004);tries++}
@@ -3241,7 +3343,7 @@ try{drawColonyPixel=function(){};drawDevLayer=function(){};
  ["grid","colonyPixel","devLayer"].forEach(id=>{const c=document.getElementById(id);if(c){c.width=1;c.height=1;c.dataset.drawn="1"}});
 }catch(e){}
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance",alpha:false,preserveDrawingBuffer:false});renderer.autoClear=true;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
 renderer.outputEncoding=THREE.sRGBEncoding;
 host.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc8bd);scene.fog=new THREE.Fog(0xa9c9b4,78,150);
@@ -3527,16 +3629,41 @@ function rebuildDynamic(){
   dynGroup.add(g)});
 }
 /* 人物 billboard：原繪本圖集去白底一次，alphaTest + depthWrite 防穿透 */
-const sheetTex=new Map(),frameTex=new Map();
-function loadSheet(name){if(sheetTex.has(name))return sheetTex.get(name);
- const pr=loadSheetImage(name).then(im=>{const c=document.createElement("canvas");
-  c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});
-  x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),px=d.data;
-  for(let i=0;i<px.length;i+=4){const r=px[i],g=px[i+1],b=px[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
-   if(mx>224&&mx-mn<38)px[i+3]=Math.round(px[i+3]*clamp((244-mx)/20,0,1))}
-  x.putImageData(d,0,0);const tex=new THREE.CanvasTexture(c);
-  tex.encoding=THREE.sRGBEncoding;tex.minFilter=THREE.LinearMipmapLinearFilter;return tex}).catch(()=>null);
- sheetTex.set(name,pr);return pr}
+const frameTex=new Map(),framePending=new Map();
+function frameRect(sheet,cols,rows,col,row){
+ const dim=SHEET_DIM[sheet]||[880,660],grid=SHEET_GRID[sheet]||{};
+ let xs=grid.x,ys=grid.y;
+ if(!xs||xs.length!==cols+1)xs=Array.from({length:cols+1},(_,i)=>dim[0]*i/cols);
+ if(!ys||ys.length!==rows+1)ys=Array.from({length:rows+1},(_,i)=>dim[1]*i/rows);
+ col=clamp(col,0,cols-1);row=clamp(row,0,rows-1);
+ const cw=xs[col+1]-xs[col],ch=ys[row+1]-ys[row];
+ const ix=Math.max(2.5,Math.min(4,cw*.025)),iy=Math.max(2,Math.min(3.5,ch*.022));
+ return{dim,x:xs[col]+ix,y:ys[row]+iy,w:cw-2*ix,h:ch-2*iy}}
+function loadFrameTexture(sheet,cols,rows,col,row){
+ const key=[sheet,col,row].join(":");
+ if(frameTex.has(key))return Promise.resolve(frameTex.get(key));
+ if(framePending.has(key))return framePending.get(key);
+ const job=loadSheetImage(sheet).then(im=>{
+  const r=frameRect(sheet,cols,rows,col,row);
+  const sx=r.x/r.dim[0]*im.naturalWidth,sy=r.y/r.dim[1]*im.naturalHeight;
+  const sw=Math.max(8,r.w/r.dim[0]*im.naturalWidth),sh=Math.max(8,r.h/r.dim[1]*im.naturalHeight);
+  const c=document.createElement("canvas");
+  c.width=Math.round(sw*2);c.height=Math.round(sh*2);
+  const x=c.getContext("2d",{willReadFrequently:true});
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  x.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),px=d.data;let opaque=0;
+  for(let i=0;i<px.length;i+=4){const rr=px[i],gg=px[i+1],bb=px[i+2],mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb);
+   if(mx>224&&mx-mn<38)px[i+3]=Math.round(px[i+3]*clamp((244-mx)/20,0,1));
+   if(px[i+3]>40)opaque++}
+  if(opaque<px.length/4*.015)throw new Error("empty frame "+key);
+  x.putImageData(d,0,0);
+  const tex=new THREE.CanvasTexture(c);
+  tex.encoding=THREE.sRGBEncoding;tex.minFilter=THREE.LinearMipmapLinearFilter;
+  tex.magFilter=THREE.LinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
+  const out={tex,aspect:r.w/r.h};frameTex.set(key,out);return out;
+ }).catch(e=>{framePending.delete(key);throw e});
+ framePending.set(key,job);return job}
 function personFrame(p){const v=ensureVisual(p),pose=personPose(p);
  const rate={walk:170,carry:210,work:230,wave:190,talk:330,worship:620,idle:760}[pose]||240;
  const frame=Math.floor(Date.now()/rate+v.phase);
@@ -3548,21 +3675,20 @@ function personFrame(p){const v=ensureVisual(p),pose=personPose(p);
  if(p.age>=45)return["age",7,9,col,3];
  if(p.fanatic)return["citizen",7,9,v.variant%7,5];
  return["people",7,9,col,PROF_ROW[p.prof]??0]}
+function applyFrame(sprite,out){sprite.material.map=out.tex;sprite.material.alphaTest=.32;
+ sprite.material.transparent=true;sprite.material.depthWrite=true;sprite.material.needsUpdate=true;
+ sprite.scale.set(1.42*out.aspect,1.42,1);sprite.visible=true;sprite.userData.storybook=true}
 function setSpriteFrame(sprite,p){const[sheet,cols,rows,col,row]=personFrame(p);
  const key=[sheet,col,row].join(":");
- if(sprite.userData.frameKey===key)return;sprite.userData.frameKey=key;
- sprite.visible=true;loadSheet(sheet).then(tex=>{if(!tex||sprite.userData.frameKey!==key){sprite.visible=true;return}
-  const dim=SHEET_DIM[sheet]||[880,660],grid=SHEET_GRID[sheet]||{};
-  let xs=grid.x,ys=grid.y;
-  if(!xs||xs.length!==cols+1)xs=Array.from({length:cols+1},(_,i)=>dim[0]*i/cols);
-  if(!ys||ys.length!==rows+1)ys=Array.from({length:rows+1},(_,i)=>dim[1]*i/rows);
-  const cw=xs[col+1]-xs[col],ch=ys[row+1]-ys[row],ix=Math.max(2.5,Math.min(4,cw*.025)),iy=Math.max(2,Math.min(3.5,ch*.022));
-  let t=frameTex.get(key);
-  if(!t){t=tex.clone();t.needsUpdate=true;
-   t.repeat.set((cw-2*ix)/dim[0],(ch-2*iy)/dim[1]);
-   t.offset.set((xs[col]+ix)/dim[0],1-(ys[row+1]-iy)/dim[1]);frameTex.set(key,t)}
-  sprite.material.map=t;sprite.material.needsUpdate=true;sprite.visible=true;
-  const aspect=(cw-2*ix)/(ch-2*iy);sprite.scale.set(1.42*aspect,1.42,1)})}
+ if(sprite.userData.frameKey===key&&sprite.userData.storybook)return;
+ sprite.userData.frameKey=key;sprite.visible=true;
+ const ready=frameTex.get(key);
+ if(ready){applyFrame(sprite,ready);return}
+ /* 未就緒時保留上一張繪本幀；只有最初短暫 fallback，絕不每幀閃回剪影 */
+ loadFrameTexture(sheet,cols,rows,col,row).then(out=>{
+  if(sprite.userData.frameKey===key)applyFrame(sprite,out);
+ }).catch(()=>{sprite.userData.frameKey="";
+  if(!sprite.userData.storybook)sprite.visible=true})}
 const peopleObj=new Map(),beastObj=new Map(),fallbackTex=new Map();
 function personFallback(p){const col=PROF_COLOR[p.prof]||"#8fae67";if(fallbackTex.has(col))return fallbackTex.get(col);
  const c=document.createElement("canvas");c.width=96;c.height=128;const x=c.getContext("2d");
@@ -3603,17 +3729,28 @@ function constructionSlot(p){const c=S.construction;if(!c)return null;
  const slots=c.id==="wall"?[[-3.4,1.5],[-1.8,1.7],[1.8,1.7],[3.4,1.5],[-4.8,1.2],[4.8,1.2]]
   :[[-2.9,1.7],[-1.5,2.35],[1.5,2.35],[2.9,1.7],[-3.25,-.4],[3.25,-.4]];
  const s=slots[idx%slots.length];return{x:bx+s[0],z:bz+s[1],worker:true}}
+function moveVisual(o,tx,tz,dt,maxSpeed){
+ const dx=tx-o.x,dz=tz-o.z,dist=Math.hypot(dx,dz);
+ if(dist>7){o.x=tx;o.z=tz;return dist}
+ if(dist>.001){const step=Math.min(dist,maxSpeed*dt);
+  /* 距離大時稍快追趕，但有硬上限，不跳格、不暴衝 */
+  const boost=dist>2.2?1.45:dist>1.1?1.18:1;
+  const s=Math.min(dist,step*boost);o.x+=dx/dist*s;o.z+=dz/dist*s}
+ return dist}
 function updatePeople(dt,now){const seen=new Set();
  for(const p of S.people){if(p.team||p.buried||p.inside)continue;seen.add(p.id);
   const o=peopleObj.get(p.id)||makePerson(p);
   let tx=W2X(p.x),tz=W2Z(p.y);const slot=constructionSlot(p);
   if(slot){tx=slot.x;tz=slot.z}
-  if(Math.hypot(tx-o.x,tz-o.z)>3.2){o.x=tx;o.z=tz}const k=1-Math.exp(-Math.min(dt,.033)*5.5);o.x+=(tx-o.x)*k;o.z+=(tz-o.z)*k;
-  const pos=resolveVisual({x:o.x,z:o.z},p);o.x=pos.x;o.z=pos.z;
+  const dist=moveVisual(o,tx,tz,dt,p.carry?.78:.92);
+  const pos=resolveVisual({x:o.x,z:o.z},p);
+  /* 軟推離建築，避免硬推造成前後重覆 */
+  o.x+=(pos.x-o.x)*.38;o.z+=(pos.z-o.z)*.38;
   const working=slot||p.phase==="work";
-  const bob=working?Math.abs(Math.sin(now/150+p.id))*0.09:Math.abs(Math.sin(now/210+p.id*1.7))*0.035;
+  const moving=dist>.08&&!working;
+  const bob=working?Math.abs(Math.sin(now/170+p.id))*0.07:moving?Math.abs(Math.sin(now/190+p.id*1.7))*0.045:0;
   o.g.position.set(o.x,bob,o.z);o.g.visible=true;
-  o.spr.material.rotation=working?Math.sin(now/150+p.id)*.06:0;
+  o.spr.material.rotation=working?Math.sin(now/170+p.id)*.05:0;
   o.spr.material.color.set(p.dead?0x9a9a9a:0xffffff);
   o.carry.visible=!!p.carry;
   const fade=(p.doorFadeUntil&&now<p.doorFadeUntil)||(p.doorInUntil&&now<p.doorInUntil);
@@ -3630,37 +3767,47 @@ function makeBeast(u){const g=new THREE.Group(),dark=0x3a332c;
  scene.add(g);const o={g,x:W2X(u.x||40),z:W2Z(u.y||40)};beastObj.set(u,o);return o}
 function updateBeasts(dt){const units=(S.threat&&(S.threat.state==="warn"||S.threat.state==="battle"||S.threat.state==="retreat")&&S.threat.units)||[];
  const seen=new Set(units.filter(u=>u.alive));
- for(const u of seen){const o=beastObj.get(u)||makeBeast(u),k=1-Math.exp(-Math.min(dt,.033)*4);if(Math.hypot(W2X(u.x)-o.x,W2Z(u.y)-o.z)>3.2){o.x=W2X(u.x);o.z=W2Z(u.y)}
-  o.x+=(W2X(u.x)-o.x)*k;o.z+=(W2Z(u.y)-o.z)*k;
-  o.g.position.set(o.x,Math.abs(Math.sin(performance.now()/160))*0.06,o.z);
-  o.g.rotation.y=Math.atan2(-o.x,-o.z)+Math.PI/2;o.g.visible=true;
-  const s=Date.now()-(u.hitAt||0)<450?1.12:1;o.g.scale.setScalar(s)}
+ for(const u of seen){const o=beastObj.get(u)||makeBeast(u);
+  const px=o.x,pz=o.z,dist=moveVisual(o,W2X(u.x),W2Z(u.y),dt,1.02);
+  const vx=o.x-px,vz=o.z-pz;
+  if(Math.hypot(vx,vz)>.0005){const targetRot=Math.atan2(vx,vz)-Math.PI/2;
+   if(o.rot===undefined)o.rot=targetRot;
+   let d=targetRot-o.rot;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
+   o.rot+=d*Math.min(1,dt*7)}
+  o.g.position.set(o.x,dist>.08?Math.abs(Math.sin(performance.now()/170+o.x))*0.055:0,o.z);
+  if(o.rot!==undefined)o.g.rotation.y=o.rot;o.g.visible=true;
+  const sc=Date.now()-(u.hitAt||0)<450?1.1:1;o.g.scale.setScalar(sc)}
  for(const[u,o]of beastObj)if(!seen.has(u))o.g.visible=false;
  return[...seen]}
 /* DOM 標籤：氣泡/選中人物/野獸血條，投影到屏幕 */
-function project(x,y,z){const v=new THREE.Vector3(x,y,z).project(camera);
- return{x:(v.x*.5+.5)*wrap.clientWidth,y:(-v.y*.5+.5)*wrap.clientHeight,behind:v.z>1}}
+const _projV=new THREE.Vector3(),_labelEls=new Map();
+function project(x,y,z){_projV.set(x,y,z).project(camera);
+ return{x:(_projV.x*.5+.5)*wrap.clientWidth,y:(-_projV.y*.5+.5)*wrap.clientHeight,behind:_projV.z>1}}
 function updateLabels(beasts){const now=Date.now(),items=[];
  const vis=S.people.filter(p=>!p.team&&!p.buried&&!p.inside);
  vis.filter(p=>p.bubble&&now<p.bubbleUntil).slice(0,3).forEach(p=>{const o=peopleObj.get(p.id);
-  if(o&&o.g.visible)items.push({key:"bub"+p.id,cls:"c3bub",x:o.x,y:1.78,z:o.z,text:p.bubble})});
+  if(o&&o.g.visible)items.push({key:"bub"+p.id,cls:"c3bub",x:o.x,y:1.62,z:o.z,text:p.bubble})});
  const sel=S.people[selPerson];
  if(sel&&!sel.inside&&!sel.team){const o=peopleObj.get(sel.id);
-  if(o&&o.g.visible)items.push({key:"sel",cls:"c3name",x:o.x,y:1.66,z:o.z,text:PERS[sel.per].person+" · "+(sel.dead?"安息":sel.label)})}
+  if(o&&o.g.visible)items.push({key:"sel",cls:"c3name",x:o.x,y:1.58,z:o.z,text:PERS[sel.per].person+" · "+(sel.dead?"安息":sel.label)})}
  if(S.construction){const b=S.construction.id==="wall"?{x:40,y:50.6}:BUILDS[S.construction.id];
   if(b)items.push({key:"build",cls:"c3build",x:W2X(b.x),y:3.1,z:W2Z(b.y),text:"施工中"})}
+ const hpScale=clamp(30/viewSize,.62,1.28);
  beasts.forEach((u,i)=>{const o=beastObj.get(u);if(o&&o.g.visible&&u.alive)
-  items.push({key:"beast"+i,cls:"beast c3beast",x:o.x,y:1.62,z:o.z,hp:clamp(u.hp/u.max*100,0,100)})});
+  items.push({key:"beast"+i,cls:"beast c3beast",x:o.x,y:1.48,z:o.z,hp:clamp(u.hp/u.max*100,0,100),scale:hpScale})});
  const seen=new Set();
- for(const it of items){seen.add(it.key);let el=labels.querySelector(`[data-lkey="${it.key}"]`);
-  if(!el){el=document.createElement("div");el.dataset.lkey=it.key;labels.appendChild(el)}
-  el.className=it.cls;if(it.hp!==undefined){el.dataset.targetId="threat";el.dataset.targetKind="threat";
+ for(const it of items){seen.add(it.key);let el=_labelEls.get(it.key);
+  if(!el){el=document.createElement("div");el.dataset.lkey=it.key;labels.appendChild(el);_labelEls.set(it.key,el)}
+  if(el.className!==it.cls)el.className=it.cls;
+  if(it.hp!==undefined){el.dataset.targetId="threat";el.dataset.targetKind="threat";
    const html=`<div class="hpbar"><i style="width:${Math.round(it.hp)}%"></i></div>`;
    if(el._html!==html){el._html=html;el.innerHTML=html}}
   else if(el.textContent!==it.text)el.textContent=it.text;
-  const sc=project(it.x,it.y,it.z);el.style.display=sc.behind?"none":"";
-  el.style.left=Math.round(sc.x)+"px";el.style.top=Math.round(sc.y)+"px"}
- [...labels.children].forEach(el=>{if(!seen.has(el.dataset.lkey))el.remove()})}
+  const sc=project(it.x,it.y,it.z);
+  el.style.display=sc.behind?"none":"";
+  el.style.left=sc.x.toFixed(1)+"px";el.style.top=sc.y.toFixed(1)+"px";
+  el.style.transform=it.scale?`translate(-50%,-100%) scale(${it.scale.toFixed(3)})`:"translate(-50%,-100%)"}
+ for(const[key,el]of _labelEls)if(!seen.has(key)){el.remove();_labelEls.delete(key)}}
 /* 鏡頭操作 + 點選/長按 */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),pts=new Map();
 let moved=0,lastDist=0,downAt=0,downPos=null,longTimer=null,longFired=false;
@@ -3709,15 +3856,19 @@ function snapVisuals(){lastT=performance.now();window._visualEpoch=null;
  for(const[u,o]of beastObj){o.x=W2X(u.x||40);o.z=W2Z(u.y||40)}}
 document.addEventListener("visibilitychange",snapVisuals);
 const _go25=window.go;if(typeof _go25==="function")window.go=function(s){snapVisuals();const r=_go25(s);snapVisuals();return r};
+let _frameErrAt=0;
 function frame(now){raf=requestAnimationFrame(frame);
  const dt=Math.min(.033,Math.max(0,(now-lastT)/1000||.016));lastT=now;
  if(screen!=="colony"||document.hidden)return;
- rebuildDynamic();updatePeople(dt,Date.now());const beasts=updateBeasts(dt);
- if(now-flameT>180){flameT=now;if(dynGroup)dynGroup.traverse(o=>{if(o.name==="flame")o.scale.set(1,0.9+Math.random()*.25,1)})}
- const h=S.time%1440/60,night=(h>=19||h<5)?.45:(h>=17||h<7)?.18:0;
- sun.intensity=.82-night*.45;scene.background.setHSL(.42,.32,.82-night*.38);
- renderer.render(scene,camera);updateLabels(beasts)}
+ try{
+  rebuildDynamic();updatePeople(dt,Date.now());const beasts=updateBeasts(dt);
+  if(now-flameT>240){flameT=now;if(dynGroup)dynGroup.traverse(o=>{if(o.name==="flame")o.scale.set(1,0.9+Math.random()*.25,1)})}
+  const h=S.time%1440/60,night=(h>=19||h<5)?.45:(h>=17||h<7)?.18:0;
+  sun.intensity=.82-night*.45;scene.background.setHSL(.42,.32,.82-night*.38);
+  renderer.render(scene,camera);updateLabels(beasts);
+ }catch(e){if(now-_frameErrAt>8000){_frameErrAt=now;try{console.warn("colony frame",e)}catch(_){}}}}
 resize();rebuildDynamic();raf=requestAnimationFrame(frame);
+setTimeout(()=>{try{for(let row=0;row<8;row++)setTimeout(()=>{for(const col of[0,1,4])loadFrameTexture("people",7,9,col,row).catch(()=>{})},row*90)}catch(e){}},350);
 window._colony25d={renderer,scene,camera,get viewSize(){return viewSize},target,
  resetCamera(){target.set(0,0,0);viewSize=34;applyCamera()}};
 })();
