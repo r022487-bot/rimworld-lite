@@ -589,6 +589,67 @@ header .tr{min-height:34px}header h1{white-space:nowrap;overflow:hidden;text-ove
 #colonyWorld.lod-far .per.selected .face{outline:3px solid #e8c476}
 #colonyWorld.lod-far .beast .bf .spr{width:38px;height:34px}
 @media (prefers-reduced-motion:reduce){#colonyWorld .per .face,#colonyWorld.lod-near .bld[data-bid="farm"] .bi .spr{animation:none!important}}
+
+/* ===== 修正批6：固定人物／農田清地面／世界遠沙盒近地形／使命羊皮紙／祭壇構圖／村民連續／村莊密度 ===== */
+#missionInfo{background:radial-gradient(circle at 50% -10%,rgba(255,238,180,.75),transparent 46%),linear-gradient(180deg,#4a3a28,#2e2a24 58%,#1f252b)!important;color:#3e3127}
+#missionInfo .in{max-width:560px;margin:0 auto}
+#missionInfo .tr{color:#f3ead8;letter-spacing:2px}
+#missionInfo .card{background:linear-gradient(180deg,#f8efdb,#eadfc2)!important;border:1.5px solid #8a6420!important;color:#3e3127!important;box-shadow:inset 0 0 0 3px rgba(201,155,63,.25),0 12px 28px rgba(0,0,0,.38)!important;border-radius:10px 20px 10px 20px}
+#missionInfo .mut{color:#5c4938!important;line-height:1.75}
+#missionInfo h3{display:flex;align-items:center;gap:9px;color:#33291a}
+.missionSeal{flex:none;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#f2d27c,#b98a2e 68%,#8a6420);color:#fff7e0;border:1.5px solid #6f5218;box-shadow:inset 0 0 0 2px rgba(255,247,224,.45),0 3px 8px rgba(62,49,39,.35);font-size:15px;font-weight:900}
+#missionInfo .ghost{background:rgba(246,236,212,.16)!important;color:#f3ead8!important;border-color:rgba(232,196,118,.75)!important;font-size:20px}
+#missionInfo .missionProgress{background:rgba(92,73,56,.22)}
+/* 神諭：祭壇在上，神父左、獨白右且貼底，不再壓祭壇 */
+.priestScene{align-items:flex-end!important;padding:196px 2px 4px!important;overflow:visible!important}
+.oracleAltar{top:2px!important;width:min(282px,72vw)!important}
+.oracleCandles{top:42px!important;padding:0 7%!important;box-sizing:border-box}
+.oracleCandles .spr{width:42px!important;flex:none}
+.priestFig{order:1;align-self:flex-end}
+.mono{order:2;align-self:flex-end!important;margin-bottom:20px;max-height:min(36dvh,280px)!important}
+#oracleScreen.kb .priestScene{padding:86px 2px 0!important}
+#oracleScreen.kb .oracleAltar{width:min(176px,50vw)!important}
+#oracleScreen.kb .oracleCandles{top:14px!important;padding:0 10%!important}
+#oracleScreen.kb .mono{margin-bottom:4px;max-height:92px!important}
+/* 世界：遠沙盒色塊，近地形圖畫，交叉淡化 */
+#worldSandbox{position:absolute;inset:0;width:100%;height:100%;z-index:0;transition:opacity .35s ease}
+#worldTerrain{transition:opacity .35s ease,filter .35s ease}
+#worldMap.world-far #worldSandbox{opacity:1}#worldMap.world-far #worldTerrain{opacity:0}
+#worldMap.world-mid #worldSandbox{opacity:.45}#worldMap.world-mid #worldTerrain{opacity:.72}
+#worldMap.world-near #worldSandbox{opacity:0}#worldMap.world-near #worldTerrain{opacity:1;filter:saturate(1.08) contrast(1.03)}
+#worldMap.world-far .worldSite{width:31px;height:31px;min-width:31px;border-width:2px}
+#worldMap.world-far .worldSite.colonySite{width:38px;height:38px}
+#worldMap.world-far .worldSite b{top:33px;font-size:9.5px}#worldMap.world-far .worldSite.colonySite b{top:40px}
+#worldMap.world-far .worldSite small{display:none}
+#worldMap.world-far .worldMover{width:56px;height:26px}#worldMap.world-far .worldMover .spr{width:56px}
+#worldMap.world-near .worldSite{box-shadow:0 0 0 5px rgba(255,246,216,.20),0 8px 20px rgba(0,0,0,.34)}
+/* 農田：只剩完整田地圖，不再有地面色塊／光暈底盤 */
+.bld[data-bid="farm"]:before,.bld[data-bid="farm"] .bi:before{display:none!important;content:none!important}
+.bld[data-bid="farm"]{background:transparent!important}
+#colonyWorld.lod-near .bld[data-bid="farm"] .bi .spr{height:98px}
+#colonyWorld.lod-mid .bld[data-bid="farm"] .bi .spr{height:86px}
+/* 村民：位置連續插值，進出門淡入淡出，不閃現 */
+#people .per{transition:left .92s linear,top .92s linear,opacity .45s ease}
+#people .per .face{transition:opacity .45s ease,transform .45s ease}
+#people .per.doorFade{opacity:.12;pointer-events:none}
+#people .per.doorFade .face{transform:scale(.72) translateY(5px)}
+#people .per.doorIn{animation:doorIn .55s ease-out}
+@keyframes doorIn{from{opacity:0}to{opacity:1}}
+#people .per.doorIn .face{animation:doorInFace .55s ease-out}
+@keyframes doorInFace{from{transform:scale(.72) translateY(5px)}to{transform:scale(1) translateY(0)}}
+/* 殖民地生活物件密度：遠景收起小物，近景村莊 */
+#props{position:absolute;inset:0;z-index:5;pointer-events:none}
+.prop{position:absolute;transform:translate(-50%,-92%);transform-origin:50% 92%;filter:drop-shadow(0 5px 4px rgba(62,49,39,.34));line-height:1}
+.prop .spr{display:block}
+.prop.tree .spr{height:78px;width:auto}.prop.pine .spr{height:86px;width:auto}
+.prop.rock .spr{height:48px;width:auto}.prop.well .spr{height:72px;width:auto}
+.prop.fire .spr{height:42px;width:auto;animation:fireFlicker 1.1s ease-in-out infinite alternate}
+.prop.grass .spr{height:38px;width:auto;opacity:.92}
+@keyframes fireFlicker{to{transform:scale(1.05) translateY(-1px);filter:brightness(1.13)}}
+#colonyWorld.lod-far .prop{display:none}
+#colonyWorld.lod-mid .prop.sm{display:none}
+#colonyWorld.lod-mid .prop .spr{filter:none}
+@media (prefers-reduced-motion:reduce){#people .per{transition:none}.prop.fire .spr{animation:none}}
 </style></head><body>
 <div id="app">
 <header>
@@ -603,7 +664,7 @@ header .tr{min-height:34px}header h1{white-space:nowrap;overflow:hidden;text-ove
 </header>
 
 <section class="screen" id="s-world">
- <div class="world" id="worldMap"><div id="worldInner"><canvas id="worldTerrain" width="900" height="1100"></canvas><div class="sea"></div><div class="terrain forestA"></div><div class="terrain forestB"></div><div class="terrain mountains"></div><div class="terrain river"></div><div class="terrain plains"></div>
+ <div class="world" id="worldMap"><div id="worldInner"><canvas id="worldSandbox" width="900" height="1100"></canvas><canvas id="worldTerrain" width="900" height="1100"></canvas><div class="sea"></div><div class="terrain forestA"></div><div class="terrain forestB"></div><div class="terrain mountains"></div><div class="terrain river"></div><div class="terrain plains"></div>
   <div id="worldLocs"></div><div id="worldMovers"></div><div id="threatPin"></div><canvas id="fogLayer" width="900" height="1100"></canvas></div>
   <div id="worldMiracleRail" aria-label="奇蹟"><div id="miracleNote"></div><div class="skillGrid" id="miracles"></div></div>
   <div class="worldTools">
@@ -622,7 +683,7 @@ header .tr{min-height:34px}header h1{white-space:nowrap;overflow:hidden;text-ove
 </section>
 
 <section class="screen" id="s-colony">
- <div class="cwrap" id="colonyWrap"><div id="colonyWorld"><canvas class="grid" id="grid" width="1600" height="1600" aria-label="殖民地 80×80 地圖"></canvas><div id="blds"></div><div id="beasts"></div><div id="people"></div><div class="night" id="night"></div></div>
+ <div class="cwrap" id="colonyWrap"><div id="colonyWorld"><canvas class="grid" id="grid" width="1600" height="1600" aria-label="殖民地 80×80 地圖"></canvas><div id="blds"></div><div id="props"></div><div id="beasts"></div><div id="people"></div><div class="night" id="night"></div></div>
   <div id="colonyMiracleRail" aria-label="戰時快速施法"></div><div id="miracleFx"></div><div class="colonyTools">
    <button id="ct-detail" onclick="toggleColonyPanel('detail')" title="人物詳情" aria-label="人物詳情">詳</button>
    <button id="ct-people" onclick="toggleColonyPanel('people')" title="人口列表" aria-label="人口列表">人</button>
@@ -679,7 +740,7 @@ header .tr{min-height:34px}header h1{white-space:nowrap;overflow:hidden;text-ove
 <div id="lpCard" onclick="this.classList.remove('on')"></div>
 <svg id="lpRing" viewBox="0 0 54 54" aria-hidden="true"><circle class="lpBg" cx="27" cy="27" r="24"></circle><circle class="lpFg" id="lpRingFg" cx="27" cy="27" r="24" transform="rotate(-90 27 27)"></circle></svg>
 <div id="missionInfo" class="silverPage"><div class="in">
- <div class="tr"><b style="font-size:20px">📜 神聖使命</b><button class="ghost icobtn" onclick="closeMissionInfo()" title="返回" aria-label="返回">↩️</button></div>
+ <div class="tr"><b style="font-size:20px"><span class="missionSeal">使</span> 神聖使命</b><button class="ghost icobtn" onclick="closeMissionInfo()" title="返回" aria-label="返回">←</button></div>
  <div id="missionInfoBody" style="margin-top:12px"></div>
 </div></div>
 <div id="godData" class="silverPage"><div class="in">
@@ -761,26 +822,37 @@ function sprRect(sheet,x,y,w,h,cls=""){const dim=SHEET_DIM[sheet]||[880,660],pad
 const PROF_ROW={"農夫":0,"伐木工":1,"石匠":2,"工匠":3,"探索者":4,"守衛":5,"藥師":6,"商販":7};
 const ADV_ROW={"莊園主":0,"林業師":1,"建築師":2,"鍛造師":3,"遊俠":4,"騎士":5,"醫師":6,"行商領袖":7};
 const FINAL_ROW={"大地祭司":0,"鎧鬥士":1,"萬商領袖":2,"影武士":3,"先知":4,"聖騎士":5,"狂戰士":6,"魔槍士":7};
-function personPose(p){const now=Date.now();
- if(p.dead)return"idle";
- if(p.waveUntil&&now<p.waveUntil)return"wave";
- if(p.chatUntil&&now<p.chatUntil)return"talk";
- const moving=(p.phase==="go"||p.phase==="return")&&Math.hypot((p.tx??p.x)-p.x,(p.ty??p.y)-p.y)>.35;
- if(p.carry&&moving)return"carry";
- if(moving)return"walk";
- if(["敬拜","守祭壇"].includes(p.label))return"worship";
- if(p.phase==="work"||["種田","砍樹","採石","施工","防禦","守牆"].includes(p.label))return"work";
- return"idle"}
-function personSpr(p){const pose=personPose(p),rate={walk:180,carry:220,work:240,wave:180,talk:320,worship:620,idle:720}[pose]||240;
- const frame=Math.floor(Date.now()/rate+p.id),cls="pose pose-"+pose;
+function ensureVisual(p){if(!p.visual||typeof p.visual!=="object")p.visual={};
+ const v=p.visual,id=Math.abs(+p.id||0);
+ if(!isFinite(+v.variant))v.variant=(id*7+String(p.per||"").length*3)%9;
+ if(!isFinite(+v.phase))v.phase=(id%6)*1.37;
+ if(!isFinite(+v.tint))v.tint=[-8,-4,0,4,8,12][id%6];
+ if(!isFinite(+v.heroRow))v.heroRow=id%8;
+ return v}
+function personPose(p){const now=Date.now();let pose="idle";
+ if(p.dead)pose="idle";
+ else if(p.waveUntil&&now<p.waveUntil)pose="wave";
+ else if(p.chatUntil&&now<p.chatUntil)pose="talk";
+ else{const moving=(p.phase==="go"||p.phase==="return")&&Math.hypot((p.tx??p.x)-p.x,(p.ty??p.y)-p.y)>.35;
+  if(p.carry&&moving)pose="carry";
+  else if(moving)pose="walk";
+  else if(["敬拜","守祭壇"].includes(p.label))pose="worship";
+  else if(p.phase==="work"||["種田","砍樹","採石","施工","防禦","守牆"].includes(p.label))pose="work"}
+ if(p._pose&&p._pose!==pose&&now-(p._poseAt||0)<260&&!p.dead)return p._pose;
+ if(p._pose!==pose){p._pose=pose;p._poseAt=now}
+ return pose}
+function personSpr(p){const v=ensureVisual(p),pose=personPose(p),rate={walk:170,carry:210,work:230,wave:190,talk:330,worship:620,idle:760}[pose]||240;
+ const frame=Math.floor(Date.now()/rate+v.phase),cls="pose pose-"+pose;
  const col7=pose==="walk"||pose==="carry"?frame%4:pose==="idle"?frame%2:4+frame%3;
- const col9=pose==="walk"||pose==="carry"?frame%4:pose==="work"?6+frame%3:pose==="idle"?frame%2:4+frame%2;
- if(p.hero)return spr("final",7,8,col7,p.id%8,cls);
+ if(p.hero)return spr("final",7,8,col7,v.heroRow,cls);
  if(ADV_ROW[p.prof]!==undefined)return spr("adv",7,8,col7,ADV_ROW[p.prof],cls);
- if(p.age<5)return spr("age",7,9,1+frame%3,0,cls);if(p.age<15)return spr("age",7,9,col7,1,cls);if(p.age>=45)return spr("age",7,9,pose==="walk"||pose==="carry"?frame%4:col7,3,cls);
- if(p.fanatic)return spr("citizen",7,9,pose==="walk"||pose==="carry"?frame%4:col7,5,cls);
+ if(p.age<5)return spr("age",7,9,1+v.variant%3,0,cls);
+ if(p.age<15)return spr("age",7,9,col7,1,cls);
+ if(p.age>=45)return spr("age",7,9,col7,3,cls);
+ if(p.fanatic)return spr("citizen",7,9,v.variant%7,5,cls);
  const row=PROF_ROW[p.prof]??0;
- return p.id%2?spr("diverse",9,8,col9,row,cls):spr("people",7,9,col7,row,cls)}
+ const html=spr("people",7,9,col7,row,cls);
+ return v.tint?html.replace('style="','style="filter:hue-rotate('+v.tint+'deg) saturate(1.03);'):html}
 const BUILD_RECT=[
  [[14,50,90,73],[120,45,83,80],[233,42,90,84],[344,37,71,89],[447,58,99,62],[550,56,104,67],[676,50,84,73],[773,45,92,80]],
  [[18,134,88,104],[118,127,95,111],[235,127,85,111],[329,125,99,116],[445,151,105,77],[549,132,105,98],[669,147,101,87],[769,141,97,95]],
@@ -894,7 +966,7 @@ function migrate(){ensureWorld();delete S.prays;if(typeof S.doctrine!=="string")
  S.people.forEach((p,i)=>{if(!isFinite(+p.faith))p.faith=[68,52,74,45,58,39][i%6];p.faith=clamp(+p.faith,0,100);
   if(!isFinite(+p.faithCap))p.faithCap=Math.max(70,p.faith);if(!p.prof)p.prof={cautious:"藥師",brave:"守衛",diligent:"農夫",lazy:"商販",timid:"藥師",free:"探索者"}[p.per]||"農夫";
   if(!isFinite(+p.age))p.age=20+i;if(!p.phase)p.phase="go";if(typeof p.carry!=="string")p.carry="";
-  p.dead=!!p.dead||p.hp<=0;p.buried=!!p.buried;p.fanatic=!!p.fanatic;p.hero=!!p.hero});
+  p.dead=!!p.dead||p.hp<=0;p.buried=!!p.buried;p.fanatic=!!p.fanatic;p.hero=!!p.hero;ensureVisual(p)});
  normalizePoints();if(!S.relations||typeof S.relations!=="object")S.relations={};if(!Array.isArray(S.recentLines))S.recentLines=[];S.people.forEach(p=>{if(p.inside&&!DOORS[p.inside])p.inside=null;if(isRiver(p.x,p.y)){const n=nearestWalkable(p.x,p.y);p.x=n[0];p.y=n[1]}});if(!Array.isArray(S.worldMovers))S.worldMovers=[];if(typeof S.offlineReport!=="string")S.offlineReport="";
  if(!S.buildingHp||typeof S.buildingHp!=="object")S.buildingHp={};
  if(!S.miraclePrefs||typeof S.miraclePrefs!=="object")S.miraclePrefs={};
@@ -1007,7 +1079,7 @@ function renderHead(){normalizePoints();const gd=gameDate(),h=Math.floor(S.time%
  $("hVal").textContent=happiness();$("hName").textContent=happyName();$("hMul").textContent="×"+strength();
  const q=QUESTS[S.questStep],qi=["📜","🧭","🏗️","😊70","🐺"][S.questStep]||"✓",di=["🍞40","🧭","😊70","📜","❤️70","🪵🪨50"][S.daily.idx];
  setHTML($("questBar"),`${icon("ui_quest")} <b>引導使命</b> ${qi} ${Math.min(S.questStep+1,5)}/5 <span style="opacity:.75">· ${icon("ui_daily")} <b>每日使命</b> ${di}${S.daily.done?" ✓":" 0/1"} · 按下看詳情</span>`)}
-function applyWorldTransform(){ensureWorld();const el=$("worldInner");if(el){el.style.transform=`translate(${S.world.panX}px,${S.world.panY}px) scale(${S.world.zoom})`;el.style.setProperty("--worldIconScale",clamp(Math.pow(S.world.zoom,-.82),.42,1.25).toFixed(3))}}
+function applyWorldTransform(){ensureWorld();const el=$("worldInner"),map=$("worldMap");if(el){el.style.transform=`translate(${S.world.panX}px,${S.world.panY}px) scale(${S.world.zoom})`;el.style.setProperty("--worldIconScale",clamp(Math.pow(S.world.zoom,-.82),.42,1.25).toFixed(3))}if(map){const lod=S.world.zoom<1.05?"far":S.world.zoom>=1.45?"near":"mid";map.classList.remove("world-far","world-mid","world-near");map.classList.add("world-"+lod);map.dataset.lod=lod}}
 function zoomWorld(f){ensureWorld();S.world.zoom=clamp(S.world.zoom*f,.65,2.6);
  const lim=260*Math.max(0,S.world.zoom-.65);S.world.panX=clamp(S.world.panX,-lim,lim);S.world.panY=clamp(S.world.panY,-lim,lim);
  applyWorldTransform();save()}
@@ -1208,16 +1280,16 @@ function drawColonyMap(){const c=$("grid");if(!c||c.dataset.drawn)return;c.datas
   for(let i=1;i<pts.length-1;i++){const xc=(pts[i][0]+pts[i+1][0])/2*cell,yc=(pts[i][1]+pts[i+1][1])/2*cell;ctx.quadraticCurveTo(pts[i][0]*cell,pts[i][1]*cell,xc,yc)}
   const last=pts[pts.length-1];ctx.lineTo(last[0]*cell,last[1]*cell);ctx.stroke()};
  const paths=[
-  [[24.8,40.6],[29,39.4],[34,40.8],[38.2,41.2],[40,41.1]],
-  [[33.7,37.2],[35.2,39.2],[37.4,40.7],[40,41.1]],
-  [[45.8,37.4],[44.2,39.3],[42.2,40.8],[40,41.1]],
-  [[40.2,37.6],[39.2,39.2],[39.8,40.4],[40,41.1]],
-  [[40,41.1],[41.2,44.2],[39.6,47.4],[40.4,50.6]],
-  [[40,41.1],[43.6,42.6],[47.2,43.4],[50.8,45.2]],
-  [[40,41.1],[36.4,43.2],[33.2,45.6],[30.4,48.4]]];
- paths.forEach(pts=>path(pts,1.18,"rgba(122,96,58,.34)"));
- paths.forEach(pts=>path(pts,.92,"#d6c49e"));
- paths.forEach(pts=>path(pts,.48,"rgba(238,222,178,.72)"));
+  [[24.8,40.8],[28.6,39.2],[32.4,41.3],[36.2,40.1],[39.2,41.3],[40,41.15]],
+  [[33.7,37.4],[34.8,39.0],[36.8,40.9],[38.8,40.4],[40,41.15]],
+  [[45.7,37.6],[44.0,38.7],[42.6,40.6],[41.0,40.7],[40,41.15]],
+  [[40.1,33.4],[39.0,35.4],[40.7,37.6],[39.5,39.6],[40,41.15]],
+  [[40,41.15],[41.4,43.6],[39.7,46.2],[41.0,48.8],[40.2,50.8]],
+  [[40,41.15],[42.8,42.2],[44.6,44.4],[47.4,43.8],[50.6,45.4]],
+  [[40,41.15],[37.4,42.8],[35.2,44.0],[33.4,46.0],[30.6,48.2]]];
+ paths.forEach(pts=>path(pts,.86,"rgba(122,96,58,.30)"));
+ paths.forEach(pts=>path(pts,.66,"#d6c49e"));
+ paths.forEach(pts=>path(pts,.34,"rgba(238,222,178,.72)"));
  ctx.fillStyle="rgba(122,96,58,.28)";ctx.beginPath();ctx.ellipse(40*cell,41.15*cell,2.15*cell,1.35*cell,-.08,0,7);ctx.fill();
  ctx.fillStyle="#dec9a2";ctx.beginPath();ctx.ellipse(40*cell,41.15*cell,1.88*cell,1.12*cell,-.08,0,7);ctx.fill();
  ctx.strokeStyle="rgba(150,124,78,.38)";ctx.lineWidth=Math.max(1.4,cell*.055);
@@ -1239,6 +1311,29 @@ function drawColonyMap(){const c=$("grid");if(!c||c.dataset.drawn)return;c.datas
    for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(x+Math.cos(j*1.57)*cell*.1,y+Math.sin(j*1.57)*cell*.08,cell*.075,0,7);ctx.fill()}
    ctx.fillStyle="rgba(232,166,54,.9)";ctx.beginPath();ctx.arc(x,y,cell*.055,0,7);ctx.fill()}
   else{ctx.fillStyle="rgba(166,124,66,.30)";ctx.beginPath();ctx.ellipse(x,y,cell*.28,cell*.1,srnd()*3,0,7);ctx.fill()}}
+ // village density: work yards, garden beds, fences, wood/stone piles (not on farm)
+ const yard=(x,y,rx,ry,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x*cell,y*cell,rx*cell,ry*cell,-.12,0,7);ctx.fill()};
+ yard(33.5,38.3,2.7,1.25,"rgba(190,158,104,.34)");yard(46.2,45.2,2.5,1.15,"rgba(170,142,96,.30)");
+ yard(36.4,44.6,2.2,1.0,"rgba(196,170,112,.28)");yard(43.8,38.2,1.7,.8,"rgba(190,158,104,.24)");
+ for(let i=0;i<850;i++){const gx=MAP_IN0+srnd()*(MAP_IN1-MAP_IN0),gy=MAP_IN0+srnd()*(MAP_IN1-MAP_IN0);
+  if(isRiver(gx,gy)||(gx>43.4&&gx<49.1&&gy>33.2&&gy<38.1)||Math.hypot(gx-40,gy-40)<3.4)continue;
+  const x=gx*cell,y=gy*cell,k=srnd();
+  if(k<.52){ctx.fillStyle=srnd()<.5?"rgba(232,248,170,.48)":"rgba(54,108,54,.38)";
+   for(let j=0;j<4;j++){ctx.beginPath();ctx.ellipse(x+(srnd()-.5)*cell*.7,y+(srnd()-.5)*cell*.4,cell*(.12+srnd()*.13),cell*(.22+srnd()*.18),(srnd()-.5)*.6,0,7);ctx.fill()}}
+  else if(k<.72){ctx.fillStyle=pick(["rgba(255,238,160,.88)","rgba(255,183,202,.85)","rgba(255,255,255,.86)","rgba(196,167,255,.8)"]);
+   for(let j=0;j<5;j++){ctx.beginPath();ctx.arc(x+Math.cos(j*1.26)*cell*.13,y+Math.sin(j*1.26)*cell*.1,cell*.085,0,7);ctx.fill()}
+   ctx.fillStyle="rgba(232,166,54,.95)";ctx.beginPath();ctx.arc(x,y,cell*.06,0,7);ctx.fill()}
+  else if(k<.88){ctx.fillStyle="rgba(118,112,96,.5)";ctx.beginPath();ctx.ellipse(x,y,cell*(.2+srnd()*.22),cell*.13,srnd()*3,0,7);ctx.fill()}
+  else{ctx.fillStyle="rgba(150,116,70,.42)";ctx.beginPath();ctx.ellipse(x,y,cell*.38,cell*.13,srnd()*3,0,7);ctx.fill()}}
+ const fence=(x1,y1,x2,y2)=>{ctx.strokeStyle="rgba(110,82,48,.78)";ctx.lineWidth=Math.max(2,cell*.09);ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(x1*cell,y1*cell);ctx.lineTo(x2*cell,y2*cell);ctx.stroke();
+  const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)*1.4));
+  for(let i=0;i<=n;i++){const x=(x1+(x2-x1)*i/n)*cell,y=(y1+(y2-y1)*i/n)*cell;
+   ctx.beginPath();ctx.moveTo(x,y-cell*.28);ctx.lineTo(x,y+cell*.12);ctx.stroke()}};
+ fence(30.8,38.6,36.2,38.9);fence(43.6,44.1,48.8,44.3);fence(36.8,43.1,39.2,42.7);fence(41.2,42.8,43.8,43.5);
+ const pile=(x,y,col,n)=>{for(let i=0;i<n;i++){ctx.fillStyle=col;ctx.beginPath();
+  ctx.ellipse((x+(srnd()-.5)*1.1)*cell,(y+(srnd()-.5)*.55)*cell,cell*(.28+srnd()*.2),cell*.16,srnd()*.8-.4,0,7);ctx.fill()}};
+ pile(31.6,37.2,"rgba(138,102,60,.82)",9);pile(48.6,46.9,"rgba(128,122,108,.85)",10);pile(35.1,46.8,"rgba(154,120,72,.78)",7);
  const sun=ctx.createRadialGradient(34*cell,30*cell,2*cell,40*cell,40*cell,34*cell);
  sun.addColorStop(0,"rgba(255,244,190,.20)");sun.addColorStop(.55,"rgba(255,240,180,.07)");sun.addColorStop(1,"rgba(255,240,180,0)");
  ctx.fillStyle=sun;ctx.fillRect(0,0,c.width,c.height);
@@ -1262,6 +1357,18 @@ function renderColony(){drawColonyMap();
   const prog=b.building?`<span class="prog"><i style="width:${Math.round(S.construction.progress/S.construction.total*100)}%"></i></span>`:"";
   const state=b.building?"🚧":b.hp<65?"💨":b.upgradeable?"⬆️":"";
   return`<button data-bid="${b.id}" data-lp="building:${b.id}" class="bld lp ${b.hp<65?"damaged":""} ${b.upgradeable?"upgradeable":""}" style="left:${b.x/MAP_N*100}%;top:${b.y/MAP_N*100}%;z-index:${100+Math.round(b.y*10)}" onclick="openBuildingInterior('${b.id}')"><span class="bi">${buildingSpr(b)}</span><small>${state}${b.building?"":b.name}</small>${prog}</button>`}).join(""));
+ const propSig=(S.built.warehouse?1:0)+","+(S.built.medical?1:0)+","+(S.built.wall?1:0);
+ if($("props").dataset.sig!==propSig){$("props").dataset.sig=propSig;
+  const P=(cls,x,y,sheet,cols,rows,c,r)=>`<span class="prop ${cls}" style="left:${x/MAP_N*100}%;top:${y/MAP_N*100}%;z-index:${90+Math.round(y*10)}">${spr(sheet,cols,rows,c,r)}</span>`;
+  $("props").innerHTML=[
+   P("tree",29.6,33.2,"terrain",6,6,0,1),P("tree",50.6,33.4,"terrain",6,6,2,1),
+   P("pine",30.2,49.2,"terrain",6,6,3,1),P("tree",50.2,49.6,"terrain",6,6,1,1),
+   P("tree sm",36.2,30.4,"terrain",6,6,1,1),P("pine sm",44.6,50.6,"terrain",6,6,4,1),
+   P("rock sm",52,43.8,"terrain",6,6,3,2),P("rock sm",28.8,43.4,"terrain",6,6,3,2),
+   P("well",36.6,45.3,"terrain",6,6,1,5),P("fire sm",33.5,38.1,"terrain",6,6,3,4),
+   P("tree sm",42.7,34.6,"terrain",6,6,2,1),P("pine sm",37.3,49.4,"terrain",6,6,5,1),
+   P("fire sm",47.8,42.4,"terrain",6,6,5,4),P("rock sm",32.2,44.8,"terrain",6,6,3,2)
+  ].join("")}
  const th=S.threat,war=th.state==="warn"||th.state==="battle";
  const rail=$("colonyMiracleRail");rail.classList.toggle("on",war);
  if(war)setHTML(rail,`<div class="skillGrid">${miracleButtonsHTML()}</div>`);
@@ -1276,13 +1383,13 @@ function renderColony(){drawColonyMap();
  const now=Date.now(),vis=S.people.filter(p=>!p.team&&!p.buried&&!p.inside),pel=$("people");
  const bubbleIds=new Set(vis.filter(p=>p.bubble&&now<p.bubbleUntil).sort((a,b)=>(b.id===selPerson)-(a.id===selPerson)||(b.chatUntil||0)-(a.chatUntil||0)).slice(0,3).map(p=>p.id));
  const status=p=>p.dead?["#777","安息"]:p.hp<50?["#e05a4e","受傷"]:p.hunger>70?["#f2b84b","飢餓"]:p.mood<40?["#9b7ede","低落"]:null;
- const sig=vis.map(p=>[p.id,p.label,p.phase,p.carry,p.dead,p.fanatic,p.hero,personPose(p),p.faceDir||1,selPerson===p.id,p.bubble&&now<p.bubbleUntil?p.bubble:"",status(p)?.[1]||""].join(":")).join("|");
+ const sig=vis.map(p=>[p.id,p.label,p.phase,p.carry,p.dead,p.fanatic,p.hero,personPose(p),p.faceDir||1,selPerson===p.id,p.bubble&&now<p.bubbleUntil?p.bubble:"",status(p)?.[1]||"",p.doorFadeUntil&&now<p.doorFadeUntil?"fade":"",p.doorInUntil&&now<p.doorInUntil?"in":""].join(":")).join("|");
  const px=p=>clamp(p.x,.6,MAP_N-.6)/MAP_N*100,py=p=>clamp(p.y,1.1,MAP_N-.4)/MAP_N*100;
  const inner=p=>{const st=status(p);return`${bubbleIds.has(p.id)?`<span class="bub">${esc(p.bubble)}</span>`:""}
   <span class="face" style="background:${PERS[p.per].color};color:${PERS[p.per].color}">${personSpr(p)}${st?`<span class="statusDot" style="background:${st[0]}" title="${st[1]}"></span>`:""}${p.carry?`<span class="carry">${p.carry}</span>`:""}</span><span class="pname">${PERS[p.per].person} · ${p.dead?"安息":p.label}</span>`};
  const nodes=[...pel.children];
- if(nodes.length!==vis.length||vis.some((p,i)=>+nodes[i].dataset.pid!==p.id)){pel.dataset.sig=sig;pel.innerHTML=vis.map(p=>`<button data-lp="person:${p.id}" class="per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}" data-pid="${p.id}" data-pose="${personPose(p)}" style="left:${px(p)}%;top:${py(p)}%;z-index:${100+Math.round(p.y*10)};--faceDir:${p.faceDir||1}" onclick="selPerson=${p.id};openColonyPanel('detail');render()">${inner(p)}</button>`).join("")}
- else{const changed=pel.dataset.sig!==sig;pel.dataset.sig=sig;vis.forEach((p,i)=>{const n=nodes[i];if(changed){n.innerHTML=inner(p);n.className=`per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}`}n.style.left=px(p)+"%";n.style.top=py(p)+"%";n.style.zIndex=100+Math.round(p.y*10);n.dataset.pose=personPose(p);n.style.setProperty("--faceDir",p.faceDir||1)})}
+ if(nodes.length!==vis.length||vis.some((p,i)=>+nodes[i].dataset.pid!==p.id)){pel.dataset.sig=sig;pel.innerHTML=vis.map(p=>`<button data-lp="person:${p.id}" class="per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""} ${p.doorFadeUntil&&now<p.doorFadeUntil?"doorFade":""} ${p.doorInUntil&&now<p.doorInUntil?"doorIn":""}" data-pid="${p.id}" data-pose="${personPose(p)}" style="left:${px(p)}%;top:${py(p)}%;z-index:${100+Math.round(p.y*10)};--faceDir:${p.faceDir||1}" onclick="selPerson=${p.id};openColonyPanel('detail');render()">${inner(p)}</button>`).join("")}
+ else{const changed=pel.dataset.sig!==sig;pel.dataset.sig=sig;vis.forEach((p,i)=>{const n=nodes[i];if(changed){n.innerHTML=inner(p);n.className=`per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""} ${p.doorFadeUntil&&now<p.doorFadeUntil?"doorFade":""} ${p.doorInUntil&&now<p.doorInUntil?"doorIn":""}`}n.style.left=px(p)+"%";n.style.top=py(p)+"%";n.style.zIndex=100+Math.round(p.y*10);n.dataset.pose=personPose(p);n.style.setProperty("--faceDir",p.faceDir||1)})}
  const h=S.time%1440/60;$("night").style.opacity=(h>=19||h<5)?.72:(h>=17||h<7)?.28:0;
  const _cnow=Date.now(),_csig=selPerson+"|"+colonyPanelKind+"|"+vis.map(p=>Math.round(p.hp)+Math.round(p.faith)+(p.dead?1:0)).join(",");
  if(_csig!==renderColony._sig||_cnow-(renderColony._t||0)>=2500||!$("colonyPeople").innerHTML){
@@ -1515,10 +1622,10 @@ function missionRewardText(r){const names={pts:"神恩微光",faith:"信仰漸�
  return Object.keys(r||{}).map(k=>names[k]||"家園得益").join("、")||"—"}
 function openMissionInfo(){const q=QUESTS[S.questStep],doneGuide=S.questStep>=QUESTS.length;
  const guidePct=doneGuide?100:Math.round(S.questStep/QUESTS.length*100);
- $("missionInfoBody").innerHTML=`<div class="card"><h3>📜 引導使命 ${Math.min(S.questStep+1,5)}/5</h3>
+ $("missionInfoBody").innerHTML=`<div class="card"><h3><span class="missionSeal">引</span>引導使命 ${Math.min(S.questStep+1,5)}/5</h3>
   <div class="missionProgress"><i style="width:${guidePct}%"></i></div>
   <div class="mut">${doneGuide?"引導使命已全部完成。":`<b>標題：</b>${esc(q.text)}<br><b>進度：</b>第 ${S.questStep+1} 項，共 5 項<br><b>獎勵：</b>${missionRewardText(q.reward)}<br><b>狀態：</b>進行中`}</div></div>
- <div class="card"><h3>🌅 每日使命</h3><div class="mut"><b>標題：</b>${esc(DAILY[S.daily.idx])}<br>
+ <div class="card"><h3><span class="missionSeal">日</span>每日使命</h3><div class="mut"><b>標題：</b>${esc(DAILY[S.daily.idx])}<br>
   <b>進度：</b>${S.daily.done?"1/1":"0/1"}<br><b>獎勵：</b>神恩微光<br><b>狀態：</b>${S.daily.done?"已完成 ✓":"進行中"}<br>每日遊戲日重置。</div></div>`;
  $("missionInfo").classList.add("on")}
 function closeMissionInfo(){$("missionInfo").classList.remove("on")}
@@ -1862,12 +1969,12 @@ function finishTeam(t){const members=t.members.map(i=>S.people[i]);
  amt=Math.max(1,Math.round(amt));
  const site=worldSite(t.loc);if(site&&site.kind==="resource"){amt=Math.min(amt,Math.floor(site.stock));
   if(amt<=0){log(`探索隊到${LOCS[t.loc].name}，資源已採盡（剩餘 0/${site.maxStock}），空手而回。`);
-   members.forEach(p=>{p.team=null;p.label="休息";p.x=40;p.y=43.6});
+   members.forEach(p=>{p.team=null;p.label="休息";p.x=40+rnd(-.7,.7);p.y=44.6;p.doorInUntil=Date.now()+560});
    S.flags.explored=(S.flags.explored||0)+1;S.flags.dailyExploreDay=Math.floor(S.time/1440)+1;checkQuests();save();return}
   site.stock-=amt}
  S.res[focusRes]+=amt;let extra="";
  if(t.loc==="forest"&&Math.random()<.4){S.res.med+=1;extra="，另帶回藥品 1"}
- members.forEach(p=>{p.team=null;p.label="休息";p.x=40;p.y=43.6;
+ members.forEach(p=>{p.team=null;p.label="休息";p.x=40+rnd(-.7,.7);p.y=44.6;p.doorInUntil=Date.now()+560;
   if(Math.random()<PERS[p.per].injury){p.hp-=ri(10,25);if(p.hp<=0)killPerson(p,"在遠行中離世");else{log(`${PERS[p.per].person}遠行時受傷，神父已為他包紮。`);say(p,"hurt")}}});
  S.flags.explored=(S.flags.explored||0)+1;S.flags.dailyExploreDay=Math.floor(S.time/1440)+1;
  const hidden=S.world.sites.filter(x=>!x.discovered&&(x.kind!=="reserved"||settlementScale().name==="小鎮"||settlementScale().name==="城市"));
@@ -1960,7 +2067,7 @@ function autoEvent(){const kind=pick(["resource","refugee","medicine"]),p=pick(S
   else log("民眾商量後留守家園，資源點留待日後。")}
  if(kind==="refugee"){const accept=popCount()<beds()&&S.res.food>12;
   if(accept){const per=pick(Object.keys(PERS));
-   S.people.push({id:S.people.length,per,x:40,y:44.8,tx:40,ty:40,act:"idle",label:"休息",mood:70,hp:90,hunger:30,faith:40,faithCap:75,prof:"農夫",age:24,phase:"go",carry:"",dead:false,buried:false,fanatic:false,hero:false,until:0,bubble:"",bubbleUntil:0,explore:0,team:null,build:null});
+   S.people.push({id:S.people.length,per,x:40,y:46.2,doorInUntil:Date.now()+560,tx:40,ty:40,act:"idle",label:"休息",mood:70,hp:90,hunger:30,faith:40,faithCap:75,prof:"農夫",age:24,phase:"go",carry:"",dead:false,buried:false,fanatic:false,hero:false,until:0,bubble:"",bubbleUntil:0,explore:0,team:null,build:null});
    log(`流民求收留，子民按教義與餘糧商量後接納，人口增至 ${S.people.length}。`);toast("新民眾加入")}
   else log(popCount()>=beds()?"流民求收留，但沒有空床，民眾只能送上乾糧目送他們離開。":"糧食緊張，民眾商量後婉拒流民，心中不安。")}
  if(kind==="medicine"){const hurt=S.people.filter(x=>x.hp<60).sort((a,b)=>a.hp-b.hp)[0];
@@ -2139,7 +2246,7 @@ function chatReplyTick(){const now=Date.now();
 function decide(p){decideInner(p);
  const insideId=INSIDE_LABELS[p.label];
  if(insideId&&(insideId!=="medical"||S.built.medical)){p.insideTarget=insideId}
- else{p.insideTarget=null;if(p.inside){const d=DOORS[p.inside]||DOORS.camp;p.x=d[0]+rnd(-.6,.6);p.y=d[1]+rnd(0,.6);p.inside=null}}
+ else{p.insideTarget=null;if(p.inside){const d=DOORS[p.inside]||DOORS.camp;p.x=d[0]+rnd(-.45,.45);p.y=d[1]+rnd(.05,.45);p.inside=null;p.doorInUntil=Date.now()+560}}
  setPath(p)}
 let peopleFrame=0;
 function peopleTick(dt){const batches=Math.min(4,Math.max(1,Math.ceil(S.people.length/3))),batch=peopleFrame++%batches;
@@ -2162,7 +2269,8 @@ function peopleTick(dt){const batches=Math.min(4,Math.max(1,Math.ceil(S.people.l
    if(p.carry==="🪵")S.res.wood+=1;if(p.carry==="🪨")S.res.stone+=1;if(p.carry==="🌾")S.res.food+=1;
    p.carry="";p.phase="go";p.until=0}
   else if(p.phase==="go"){
-   if(p.insideTarget)p.inside=p.insideTarget;
+   if(p.insideTarget&&!p.inside&&!p.doorFadeUntil){p.doorFadeUntil=Date.now()+460;p.insidePending=p.insideTarget;
+    const pp=p;setTimeout(()=>{if(pp.insidePending){pp.inside=pp.insidePending;pp.insidePending=null;pp.doorFadeUntil=0;if(screen==="colony")render()}},470)}
    if(["種田","砍樹","採石","施工"].includes(p.label)){p.phase="work";p.workUntil=S.time+rnd(35,75)}
    if(p.label==="食飯"&&p.hunger>40){p.hunger=Math.max(15,p.hunger-45);p.mood=clamp(p.mood+1,0,100)}
    if(p.label==="睡覺")p.hp=clamp(p.hp+.4,0,100);
@@ -2200,7 +2308,12 @@ function worldHeight(x,y){const n=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*4375
  return n(xi,yi)*(1-u)*(1-v)+n(xi+1,yi)*u*(1-v)+n(xi,yi+1)*(1-u)*v+n(xi+1,yi+1)*u*v};
  let h=noise(x*4,y*4)*.55+noise(x*9,y*9)*.3+noise(x*20,y*20)*.15;
  const dx=x-.52,dy=y-.52;h+=.28-Math.sqrt(dx*dx+dy*dy)*.55;return h}
-function drawWorldTerrain(){const c=$("worldTerrain");if(!c||c.dataset.drawn)return;c.dataset.drawn="1";const x=c.getContext("2d"),W=c.width,H=c.height,img=x.createImageData(W,H);
+function drawWorldSandbox(){const c=$("worldSandbox");if(!c||c.dataset.drawn)return;c.dataset.drawn="1";
+ const x=c.getContext("2d"),W=c.width,H=c.height,cell=10;
+ for(let j=0;j<H;j+=cell)for(let i=0;i<W;i+=cell){const h=worldHeight((i+cell/2)/W,(j+cell/2)/H);
+  x.fillStyle=h<.38?"#2f7fc4":h<.43?"#69b7d8":h<.47?"#e8d28a":h<.58?"#79b657":h<.68?"#4e8f4a":h<.78?"#7d9a58":h<.86?"#9a8f7a":"#f2f0e6";
+  x.fillRect(i,j,cell,cell)}}
+function drawWorldTerrain(){drawWorldSandbox();const c=$("worldTerrain");if(!c||c.dataset.drawn)return;c.dataset.drawn="1";const x=c.getContext("2d"),W=c.width,H=c.height,img=x.createImageData(W,H);
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const u=i/W,v=j/H,h=worldHeight(u,v),o=(j*W+i)*4;let r,g,b;
   if(h<.38){r=62;g=116;b=145}else if(h<.43){r=126;g=175;b=190}else if(h<.47){r=222;g=205;b=160}
   else if(h<.62){r=139;g=158;b=109}else if(h<.72){r=92;g=125;b=82}else if(h<.82){r=112;g=104;b=92}else{r=168;g=164;b=154}
@@ -2232,13 +2345,13 @@ function initArt(){const set=(id,h)=>{const e=$(id);if(e)e.innerHTML=h};
  const resRect=i=>sprRect("miracle",24+i*120.5,506,110,110);
  set("resFoodIco",resRect(0));set("resWoodIco",resRect(1));set("resStoneIco",resRect(2));
  set("resMedIco",resRect(3));set("resFaithIco",resRect(5));set("resPtsIco",resRect(6));
- set("altarArt",sprRect("church",158,52,118,88));set("candleArt",sprRect("church",720,48,58,96));
+ set("altarArt",sprRect("church",158,52,118,88));set("candleArt",sprRect("church",686,52,52,90));
  set("oracleAltar",sprRect("church",158,52,118,88));
- set("oracleCandles",sprRect("church",720,48,58,96)+sprRect("church",790,48,58,96));
+ set("oracleCandles",sprRect("church",686,52,52,90)+sprRect("church",789,48,48,94));
  set("priestFig",sprRect("church",52,158,62,82));
  dewhiteSheet("enemy");dewhiteSheet("neutral");
  drawWorldTerrain();fixSitesOnLand()}
 setInterval(()=>{if(screen!=="colony"||document.hidden)return;const st=window._colonyMapState?window._colonyMapState():null;if(st&&st.lod!=="near")return;
- document.querySelectorAll("#people .per").forEach(n=>{const p=S.people.find(x=>x.id===+n.dataset.pid);if(!p)return;const old=n.querySelector(".face .spr");if(old){const html=personSpr(p),m=html.match(/background-position:([^;]+)/);if(!old.classList.contains("pose-"+personPose(p))||!m||old.style.backgroundPosition!==m[1].trim())old.outerHTML=html}n.dataset.pose=personPose(p);n.style.setProperty("--faceDir",p.faceDir||1)})},240);
+ document.querySelectorAll("#people .per").forEach(n=>{const p=S.people.find(x=>x.id===+n.dataset.pid);if(!p)return;const old=n.querySelector(".face .spr");if(old){const html=personSpr(p),m=html.match(/background-position:([^;]+)/);if(!old.classList.contains("pose-"+personPose(p))||!m||old.style.backgroundPosition!==m[1].trim())old.outerHTML=html}n.dataset.pose=personPose(p);n.style.setProperty("--faceDir",p.faceDir||1)})},165);
 let tickN=0;load();initArt();go("colony");showOfflineReport();setInterval(tick,1000);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});addEventListener("beforeunload",save);
 </script></body></html>
