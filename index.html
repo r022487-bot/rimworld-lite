@@ -1082,6 +1082,39 @@ body.screen-church #app{padding-bottom:calc(var(--navClear) + 56px)}
 .colonyFlag{right:1px!important;top:-17px!important;width:36px!important;height:25px!important;border:2px solid #5c4938!important;z-index:6!important;background:#fff}
 .colonyFlag img{width:100%!important;height:100%!important;object-fit:cover}
 .colonyFlag:before{left:-4px!important;width:4px!important;background:#5a4020!important}
+
+/* ===== 25d3 batch ===== */
+#s-church{scroll-padding-top:calc(76px + env(safe-area-inset-top,0px));scroll-padding-bottom:112px}
+#s-church .ledger{margin-bottom:118px!important}
+#s-church .ledger .popscroll{max-height:none!important;overflow:visible!important;padding:2px 1px 10px!important;touch-action:pan-y!important}
+#s-church .ledger .popcard{content-visibility:auto;contain-intrinsic-size:132px;transform:translateZ(0)}
+#oracleScreen.kb{grid-template-rows:92px 38px 52px 18px!important}
+#oracleScreen.kb .priestScene{display:flex!important;align-items:flex-end!important;justify-content:center!important;height:92px!important;min-height:92px!important;padding:0!important}
+#oracleScreen.kb .priestFig{margin:0 auto!important;left:auto!important;right:auto!important;transform:none!important}
+#oracleScreen.kb .oracleInputWrap{height:52px!important;min-height:52px!important;max-height:52px!important;padding:2px!important}
+#oracleScreen.kb #oracleInput{height:46px!important;min-height:46px!important;max-height:46px!important;padding:10px 54px 8px 12px!important;line-height:24px!important;overflow:hidden!important;white-space:nowrap}
+#oracleScreen .oracleInputWrap{height:58px;min-height:58px;max-height:58px}
+#oracleScreen #oracleInput{height:50px;min-height:50px;max-height:50px;line-height:24px;overflow:hidden;white-space:nowrap}
+.priestScene:before{display:none!important}
+.priestScene{background:radial-gradient(ellipse at 50% 16%,rgba(255,236,180,.42),transparent 46%),linear-gradient(180deg,#4a3826 0 61%,#7a5f3d 61.3%,#54402c 78%,#35271b 100%)!important}
+.priestScene:after{left:0!important;right:0!important;bottom:0!important;height:39%!important;background:radial-gradient(ellipse at 50% 8%,rgba(255,232,176,.28),transparent 58%),linear-gradient(180deg,rgba(214,188,146,.14),rgba(52,38,24,.34))!important;border-radius:0!important;transform:none!important}
+.oracleAltar{top:18px!important}
+.oracleAltar:after{bottom:-18px!important;width:96%!important;height:30px!important;background:radial-gradient(ellipse,rgba(20,12,6,.66),rgba(20,12,6,.22) 58%,transparent 76%)!important}
+.oracleCandles{top:150px!important}
+.linkCandles{position:absolute;right:14px;top:14px;z-index:5;display:flex;gap:5px;align-items:flex-end;pointer-events:none}
+.linkCandles i{display:block;width:7px;height:24px;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#fff2cf,#c9a86a);position:relative;box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.linkCandles i:before{content:"";position:absolute;left:50%;top:-11px;width:9px;height:13px;transform:translateX(-50%);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff8d8 0 22%,#f2c14e 48%,#d97a2b 78%,transparent 82%);filter:drop-shadow(0 0 7px rgba(255,190,80,.95));animation:candleGlow 1.5s ease-in-out infinite alternate}
+body.link-weak .linkCandles i:nth-child(3):before,body.link-off .linkCandles i:before{opacity:.12;filter:grayscale(1);animation:none}
+body.link-weak .linkCandles i:before{animation-duration:.55s;filter:drop-shadow(0 0 4px rgba(232,145,58,.8))}
+body.link-off .oracleCandles .spr,body.link-off .candles .spr{filter:grayscale(.75) brightness(.62)!important;animation:none!important}
+body.link-weak .oracleCandles .spr,body.link-weak .candles .spr{filter:drop-shadow(0 0 6px rgba(232,145,58,.75)) brightness(.9)!important}
+.colonyFlag{right:0!important;top:-19px!important;width:34px!important;height:23px!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+.colonyFlag img{width:100%!important;height:100%!important;object-fit:cover!important;clip-path:polygon(0 0,100% 12%,88% 50%,100% 88%,0 100%)!important;border:0!important;filter:sepia(.18) saturate(.92) drop-shadow(0 2px 2px rgba(46,35,28,.45))}
+.colonyFlag:before{left:-3px!important;top:-3px!important;bottom:-4px!important;width:3px!important;border-radius:2px;background:#5a4020!important}
+.worldSite .ic{filter:drop-shadow(0 3px 2px rgba(46,35,28,.38))}
+.worldSite[data-biome="alien"] .ic:before{transform:scale(.82);opacity:.82;box-shadow:0 0 8px rgba(140,230,220,.45)}
+.worldSite[data-biome="sea"]{z-index:5}.worldSite[data-biome="sea"] b{transform:translateY(-2px)}
+#colony3dLabels .c3name,#colony3dLabels .c3bub,#colony3dLabels .c3build{will-change:left,top;transform:translate(-50%,-100%) translateZ(0);backface-visibility:hidden}
 </style></head><body>
 <div id="app">
 <header>
@@ -1150,7 +1183,7 @@ body.screen-church #app{padding-bottom:calc(var(--navClear) + 56px)}
 <div id="oracleScreen">
  <div class="tr"><b style="font-size:20px">頒布神諭</b><button class="ghost icobtn" onclick="closeOracle()" title="返回">↩️</button></div>
  <div class="mut" id="priestStat" style="margin-top:5px"></div>
- <div class="priestScene"><div class="oracleAltar" id="oracleAltar"></div><div class="oracleCandles" id="oracleCandles"></div><div class="priestFig" id="priestFig"></div><div class="mono" id="mono"></div></div>
+ <div class="priestScene"><div class="linkCandles" aria-label="神父感應燭光"><i></i><i></i><i></i></div><div class="oracleAltar" id="oracleAltar"></div><div class="oracleCandles" id="oracleCandles"></div><div class="priestFig" id="priestFig"></div><div class="mono" id="mono"></div></div>
  <div class="chips" id="oracleChips"></div>
  <div class="oracleInputWrap"><textarea id="oracleInput" rows="2" maxlength="60" placeholder="寫下神諭…" oninput="oraclePreview()"></textarea><button id="oracleSendBtn" onclick="issueTextOracle()" title="頒布神諭" aria-label="頒布神諭">頒</button></div>
  <div class="mut" id="oracleHint" style="margin:7px 2px"></div>
@@ -1601,7 +1634,7 @@ function ensureWorld(){if(!S.world||!Array.isArray(S.world.sites))S.world=defaul
   if(!site){S.world.sites.push({...d});continue}
   for(const k of Object.keys(d))if(site[k]===undefined)site[k]=d[k];
   if(site.kind==="resource"){site.maxStock=Math.max(1,+site.maxStock||d.maxStock);site.stock=clamp(isFinite(+site.stock)?+site.stock:d.stock,0,site.maxStock)}}
- if(!isFinite(+S.world.zoom))S.world.zoom=2;S.world.zoom=clamp(+S.world.zoom,1,4);
+ if(!isFinite(+S.world.zoom))S.world.zoom=2;S.world.zoom=clamp(+S.world.zoom,.35,4);
  if(!isFinite(+S.world.panX))S.world.panX=0;if(!isFinite(+S.world.panY))S.world.panY=0;
  if(typeof S.colonyName!=="string"||!S.colonyName.trim())S.colonyName="晨光營地";return S.world}
 function worldSite(id){ensureWorld();return S.world.sites.find(x=>x.id===id)}
@@ -1639,7 +1672,7 @@ function migrate(){ensureWorld();delete S.prays;if(typeof S.doctrine!=="string")
  if(!isFinite(+S.threat.angle))S.threat.angle=0;if(typeof S.threat.dir!=="string")S.threat.dir="東";
  if(!isFinite(+S.threat.beasts))S.threat.beasts=3;if(!isFinite(+S.threat.x))S.threat.x=76;if(!isFinite(+S.threat.y))S.threat.y=40;
  if(!S.priest)S.priest={mood:60,faith:62};S.priest.name=S.priest.name||"安德烈神父";S.priest.rank=S.priest.rank||"神父";S.priest.medical=S.priest.medical||2;
- if(S.threat&&(S.threat.state==="warn"||S.threat.state==="battle"))ensureThreatUnits();
+ if(S.threat&&(S.threat.state==="warn"||S.threat.state==="battle"||S.threat.state==="retreat"))ensureThreatUnits();
  if(S.oracle&&S.oracle.type&&!S.oracle.intent){const map={develop:["gather","發展"],bless:["rest","庇佑"],explore:["explore","探索"]};
   const m=map[S.oracle.type]||["gather","神諭"];S.oracle.intent=m[0];S.oracle.label=m[1];S.oracle.text=m[1];delete S.oracle.type}}
 function offline(){const realMin=(Date.now()-(S.savedAt||Date.now()))/60000;if(realMin<2)return;
@@ -1650,7 +1683,7 @@ function offline(){const realMin=(Date.now()-(S.savedAt||Date.now()))/60000;if(r
   if(Math.random()<.16){attacked=true;const victims=alivePeople().filter(x=>!x.team).sort(()=>Math.random()-.5).slice(0,ri(1,2));
    victims.forEach(v=>{v.hp-=ri(18,42);hurt++;if(v.hp<=0){deaths++;killPerson(v,"在您不在時遇襲離世")}});
    S.res.food=Math.max(0,S.res.food-ri(2,8))}}
- if(S.threat.state==="warn"||S.threat.state==="battle"){attacked=true;S.threat.state="none";S.threat.units=[];S.threat.warnAt=S.time+ri(...CFG.threatGap)}
+ if(S.threat.state==="warn"||S.threat.state==="battle"||S.threat.state==="retreat"){attacked=true;S.threat.state="none";S.threat.units=[];S.threat.warnAt=S.time+ri(...CFG.threatGap)}
  S.time+=gameMin;
  const lines=[];
  if(deaths)lines.push("🕯️ 安息：教堂前多了一處空位，眾人仍為離去的人點燈。");
@@ -1735,8 +1768,10 @@ function renderHead(){normalizePoints();const gd=gameDate(),h=Math.floor(S.time%
  $("hVal").textContent=happiness();$("hName").textContent=happyName();$("hMul").textContent="×"+strength();
  const q=QUESTS[S.questStep],qi=["📜","🧭","🏗️","😊70","🐺"][S.questStep]||"✓",di=["🍞40","🧭","😊70","📜","❤️70","🪵🪨50"][S.daily.idx];
  setHTML($("questBar"),`${icon("ui_quest")} <b>引導使命</b> ${qi} ${Math.min(S.questStep+1,5)}/5 <span style="opacity:.75">· ${icon("ui_daily")} <b>每日使命</b> ${di}${S.daily.done?" ✓":" 0/1"} · 按下看詳情</span>`)}
-function worldZoomLevels(map){const need=map&&map.clientWidth?Math.max(map.clientWidth/360,map.clientHeight/442):2;
- const min=Math.max(1.75,Math.ceil(need*4)/4);return[1.75,2,2.5,3,3.5,4].filter(z=>z>=min-.001)}
+function worldZoomLevels(map){const fit=map&&map.clientWidth?Math.min(map.clientWidth/360,map.clientHeight/442):1;
+ const cover=map&&map.clientWidth?Math.max(map.clientWidth/360,map.clientHeight/442):2;
+ const levels=[fit,1,1.25,1.5,1.75,2,2.5,3,3.5,4].filter((z,i,a)=>z>0&&a.findIndex(x=>Math.abs(x-z)<.03)===i);
+ return levels.sort((a,b)=>a-b)}
 function applyWorldTransform(){ensureWorld();const el=$("worldInner"),map=$("worldMap");if(!el||!map)return;
  const levels=worldZoomLevels(map),zoom=levels.reduce((a,z)=>Math.abs(z-S.world.zoom)<Math.abs(a-S.world.zoom)?z:a,levels[0]);
  S.world.zoom=zoom;const step=2*zoom;
@@ -1859,7 +1894,8 @@ function moverArt(icon){
 function moverProgress(m,now){
  if(m.type==="team"){const total=Math.max(1,m.returnAt-(m.startAt||m.returnAt-360));
   const prog=clamp(1-(m.returnAt-now)/total,0,1);return prog<.5?prog*2:(1-prog)*2}
- if(m.type==="invader"){return m.state==="warn"?clamp((now-m.warnAt)/360,0,1)*.55
+ if(m.type==="invader"){if(m.state==="retreat")return clamp((now-(m.retreatAt||now))/180,0,1);
+  return m.state==="warn"?clamp((now-m.warnAt)/360,0,1)*.55
   :.55+clamp(1-Math.max(0,m.endsAt-now)/360,0,1)*.45}
  return clamp((now-m.start)/(m.end-m.start),0,1)}
 function updateMoverPositions(){const wrap=$("worldMovers");if(!wrap||!window._movers)return;
@@ -1880,10 +1916,12 @@ function renderWorldMovers(){const now=S.time,movers=[];
   movers.push({id:"team-"+t.loc+"-"+(t.startAt||0),type:"team",icon:"explore",label:prog<.5?"探索隊":"歸途",
    startAt:t.startAt,returnAt:t.returnAt,path:worldPath(52,52,site.x,site.y)})}
  const beastSite=worldSite("enemy-beast");
- if((S.threat.state==="warn"||S.threat.state==="battle")&&(beastSite?.discovered||S.threat.state==="battle")){const ang=(+S.threat.angle||0)*Math.PI/180;
+ if((S.threat.state==="warn"||S.threat.state==="battle"||S.threat.state==="retreat")&&(beastSite?.discovered||S.threat.state==="battle")){const ang=(+S.threat.angle||0)*Math.PI/180;
   const sx=52+Math.cos(ang)*38,sy=52+Math.sin(ang)*38;
-  movers.push({id:"invader",type:"invader",icon:"beast",label:"入侵者",hostile:true,
-   state:S.threat.state,warnAt:S.threat.warnAt,endsAt:S.threat.endsAt,path:worldPath(sx,sy,52,52)})}
+  const retreat=S.threat.state==="retreat";
+  movers.push({id:"invader",type:"invader",icon:"beast",label:retreat?"撤退中":"入侵者",hostile:true,
+   state:S.threat.state,warnAt:S.threat.warnAt,endsAt:S.threat.endsAt,retreatAt:S.threat.retreatAt,
+   path:retreat?worldPath(52,52,sx,sy):worldPath(sx,sy,52,52)})}
  if(!Array.isArray(S.worldMovers))S.worldMovers=[];
  const kinds=[["商隊","caravan"],["求援隊","relief"],["遷移隊","migrate"]];
  if(S.worldMovers.length<3&&Math.random()<.02){const [label,icon]=pick(kinds),a=rnd(0,Math.PI*2);
@@ -2198,7 +2236,7 @@ makePanelDrag("projPanel","projPanelHead","projPanelClose","projPanelResize",vie
   const prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===1){S.world.panX+=e.clientX-prev.x;S.world.panY+=e.clientY-prev.y}
   else if(pts.size===2){const a=[...pts.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
-   if(lastDist>0&&d>0){if(!pinchZoom)pinchZoom=S.world.zoom;pinchZoom=clamp(pinchZoom*d/lastDist,1,4);S.world.zoom=pinchZoom}
+   if(lastDist>0&&d>0){if(!pinchZoom)pinchZoom=S.world.zoom;pinchZoom=clamp(pinchZoom*d/lastDist,.35,4);S.world.zoom=pinchZoom}
    if(lastMid){S.world.panX+=mid.x-lastMid.x;S.world.panY+=mid.y-lastMid.y}
    lastDist=d;lastMid=mid}
   applyWorldTransform();e.preventDefault()});
@@ -2265,6 +2303,9 @@ function oracleSteps(o){if(!o)return[];
  if(o.intent==="rest")return["神父傳諭，眾人領命","傷者安歇","神父照料","眾人復原"];
  if(o.intent==="defend")return["神父傳諭，眾人領命","整備守具","登牆警戒","威脅退去"];
  if(o.intent==="gather")return["神父傳諭，眾人領命","前往採集","搬運回村","木石入庫"];
+ if(o.intent==="rename")return["神父傳諭，眾人領命","眾人誦念新名","旗幟與帳冊改記新名","神父回報"];
+ if(o.intent==="festival")return["神父傳諭，眾人領命","聚集祭壇，點起燭火","共食祈禱，彼此安慰","餘韻未散，神父回報"];
+ if(o.intent==="comfort")return["神父傳諭，眾人領命","神父逐一安慰","眾人彼此扶持","人心漸安"];
  return["神父傳諭","眾人執行","回報成果"]}
 function oracleStepIndex(o){if(!o)return 0;const steps=oracleSteps(o);
  if(!o.transmitted)return 0;
@@ -2279,7 +2320,9 @@ function oracleStepIndex(o){if(!o)return 0;const steps=oracleSteps(o);
 function oracleStepsHTML(o){const steps=oracleSteps(o),cur=oracleStepIndex(o);
  return `<ol class="oracleSteps">${steps.map((t,i)=>`<li class="${i<cur?"done":i===cur?"now":""}"><i>${i<cur?"✓":i+1}</i><span>${t}</span></li>`).join("")}</ol>`}
 function oracleDeadlineText(o){const left=o.deadline-S.time;
- return left>2880?"期限寬裕，子民按部就班":left>1440?"尚有數日，工程仍在推進":left>360?"期限將近，神父催促眾人":"期限迫近，須看瓶頸所在"}
+ if(o.intent==="rename")return"新名正在子民口中傳開";
+ if(o.intent==="festival")return"燭火與笑聲，正在家園裡蔓延";
+ return left>2880?"期限寬裕，子民按部就班":left>1440?"尚有數日，子民仍在推進":left>360?"期限將近，神父催促眾人":"期限迫近，須看瓶頸所在"}
 function renderChurch(){
  const _popOld=document.querySelector("#popOverview .popscroll"),_popTop=_popOld?_popOld.scrollTop:0,_pageY=window.scrollY;
  const doctrineSet=S.doctrines.filter(Boolean).length;
@@ -2501,10 +2544,16 @@ function inscribeDoctrine(i){if(i>=settlementScale().doctrines){toast("此條教
 /* ===== 行動 ===== */
 function say(p,cat){const lines=DIALOGUE[p.per][cat];if(!lines)return;p.bubble=pick(lines);p.bubbleUntil=Date.now()+3500}
 function moodAll(v){S.people.forEach(p=>p.mood=clamp(p.mood+v,0,100))}
-const CHIPS=["先儲糧","建城牆","探索森林","全員休息治療","加強防守","建倉庫","探索海邊","升級農田"];
+const CHIPS=["先儲糧","建城牆","探索森林","全員休息治療","加強防守","舉行祭典","建倉庫","探索海邊"];
 function parseOracle(raw){const t=(raw||"").trim();if(!t)return null;
+ const neg=/不要|不用|停止|取消|唔好|別/.test(t);
+ const nameM=t.match(/(?:改名(?:為|做)?|名字改為|名稱改為|改稱為|命名為|叫作|叫做|稱為)[\s（(「『"']*([^）)」』，。；;\s]{1,14})/);
+ if(nameM||/改名|換個名字|新名字/.test(t))return{intent:"rename",name:nameM?nameM[1].replace(/[）)」』]+$/,""):"",label:nameM?("改名為「"+nameM[1].replace(/[）)」』]+$/,"")+"」"):"改名"};
+ if(/祭典|慶典|慶祝|節慶|感恩祭|豐收祭|點燈祈禱|舉行.*祭/.test(t))return{intent:"festival",label:"舉行祭典"};
+ if(/安慰|鼓勵|不要怕|唔好驚|振作|安心/.test(t))return{intent:"comfort",label:"安慰子民"};
+ if(neg&&/探索|出發|遠行/.test(t))return{intent:"rest",label:"留守家園"};
  const rules=[
-  [/城牆|圍牆|築牆/,{intent:"build",build:"wall",label:"建城牆"}],
+  [/城牆|圍牆|築牆|木欄|柵欄|防線/,{intent:"build",build:"wall",label:"建城牆"}],
   [/倉庫/,{intent:"build",build:"warehouse",label:"建倉庫"}],
   [/醫療|醫務|藥房/,{intent:"build",build:"medical",label:"建醫療站"}],
   [/營地|床位|擴充.*住|住屋/,{intent:"build",build:"campUp",label:"營地擴充"}],
@@ -2513,9 +2562,9 @@ function parseOracle(raw){const t=(raw||"").trim();if(!t)return null;
   [/海邊|海岸|海灘|捕魚/,{intent:"explore",loc:"sea",label:"探索海邊"}],
   [/高山|山地|礦山|上山/,{intent:"explore",loc:"mountain",label:"探索高山"}],
   [/探索|出發|遠行|探路/,{intent:"explore",loc:"forest",label:"探索"}],
-  [/儲糧|存糧|糧食|種田|耕作|農/,{intent:"stock",label:"儲糧"}],
-  [/休息|治療|養傷|休養|醫治/,{intent:"rest",label:"休息治療"}],
-  [/防守|守牆|守門|固守|迎戰|守住|警戒/,{intent:"defend",label:"加強防守"}],
+  [/儲糧|存糧|糧食|種田|耕作|農|收成|播種|開田/,{intent:"stock",label:"儲糧"}],
+  [/休息|治療|養傷|休養|醫治|瞓覺|睡覺|食飯|吃飯|回家|回營/,{intent:"rest",label:"休息治療"}],
+  [/防守|守牆|守門|固守|迎戰|守住|警戒|備戰|巡守/,{intent:"defend",label:"加強防守"}],
   [/砍樹|木材|伐木/,{intent:"gather",label:"採集木材"}],
   [/採石|石材|采石/,{intent:"gather",label:"採集石材"}],
   [/建造|建築|興建|建設|發展/,{intent:"buildAny",label:"發展建設"}]];
@@ -2572,6 +2621,13 @@ $("oracleScreen").addEventListener("wheel",e=>{if(!e.target.closest(".mono,texta
 if(window.visualViewport){visualViewport.addEventListener("resize",syncOracleViewport,{passive:true});
  visualViewport.addEventListener("scroll",syncOracleViewport,{passive:true})}
 window.addEventListener("resize",syncOracleViewport,{passive:true});syncBottomInset();
+window._linkState=navigator.onLine?"clear":"off";
+function setLinkState(st){window._linkState=st;document.body.classList.toggle("link-weak",st==="weak");document.body.classList.toggle("link-off",st==="off")}
+async function probeLink(){if(!navigator.onLine){setLinkState("off");return}
+ const t0=performance.now();try{await fetch(location.pathname+"?linkprobe="+Date.now(),{method:"HEAD",cache:"no-store"});
+  setLinkState(performance.now()-t0>900?"weak":"clear")}catch(e){setLinkState(navigator.onLine?"weak":"off")}}
+addEventListener("online",probeLink);addEventListener("offline",()=>setLinkState("off"));
+setLinkState(window._linkState);probeLink();setInterval(probeLink,30000);
 window.addEventListener("orientationchange",()=>{oracleBaseH=0;setTimeout(syncOracleViewport,120)});
 $("oracleInput").addEventListener("focus",()=>{syncOracleViewport();setTimeout(syncOracleViewport,120);setTimeout(syncOracleViewport,350);clearInterval(oracleSyncTimer);oracleSyncTimer=setInterval(syncOracleViewport,400)});
 $("oracleInput").addEventListener("blur",()=>setTimeout(syncOracleViewport,120));
@@ -2591,9 +2647,16 @@ function closeOracle(){const scr=$("oracleScreen");oracleBaseH=0;clearInterval(o
 function oraclePreview(){const t=$("oracleInput").value.trim(),cost=oracleCostToday();$("oracleSendBtn").disabled=S.pts<cost;
  if(!t){$("mono").textContent=priestSituation();
   $("oracleHint").textContent=cost===0?"今日首道免費":"需耗神力";return}
- const r=parseOracle(t);
- $("mono").textContent=r?`主是說「${r.label}」嗎……我明白了，會這樣傳給民眾。`
-  :"主啊……這句話我未能領會。試試「建城牆」「探索森林」「先儲糧」「全員休息治療」「加強防守」。";
+ const r=parseOracle(t),clarity=window._linkState||"clear";
+ const reply=r?({rename:`主啊，新名如種子落土。我會讓眾人誦念「${r.name||"新名"}」，帳冊與旗幟下都改記此名。`,
+  festival:"主啊，我明白了。點起燭火，聚眾共食祈禱，讓疲憊的人在火光旁安歇。",
+  comfort:"主啊，我會逐一安慰他們。話語如燈，照亮低落的心。",
+  rest:"主啊，我會叫傷者安歇，親自照料，不讓他們硬撐。",
+  defend:"主啊，眾人會整備守具、登牆警戒，守住家園。",
+  explore:"主啊，我會派人沿陸路遠行，帶回所見與物產。",
+  stock:"主啊，我會叫眾人下田耕作，先把糧倉填實。"}[r.intent]||`主是說「${r.label}」嗎……我明白了，會這樣傳給民眾。`):"";
+ $("mono").textContent=r?(clarity==="off"?"燭火微弱，話語如隔霧而來……我只聽清大概："+reply:clarity==="weak"?"燭火搖曳，我凝神細聽："+reply:reply)
+  :"主啊……這句話我未能領會。試試「建城牆」「探索森林」「先儲糧」「舉行祭典」「全員休息治療」。";
  $("oracleHint").textContent=r?`神父領會：${r.label} · 成事後神恩微光、信仰漸深`:"神父尚未領會 · 不扣點"}
 function issueTextOracle(){const text=$("oracleInput").value.trim().slice(0,60);
  const r=parseOracle(text);
@@ -2604,7 +2667,7 @@ function issueTextOracle(){const text=$("oracleInput").value.trim().slice(0,60);
  S.pts-=cost;if(cost===0)S.oracleFreeDay=Math.floor(S.time/1440)+1;
  const transmitDelay=S.priest.faith<25?720:S.priest.faith<40?240:60;
  const oracleDays=r.intent==="build"&&r.build==="wall"?wallPlan().days:r.intent==="build"||r.intent==="buildAny"?2:1;
- S.oracle={intent:r.intent,build:r.build||null,loc:r.loc||null,label:r.label,text,start:S.time,transmitAt:S.time+transmitDelay,transmitted:false,deadline:S.time+oracleDays*1440+transmitDelay,
+ S.oracle={intent:r.intent,build:r.build||null,loc:r.loc||null,name:r.name||"",label:r.label,text,start:S.time,transmitAt:S.time+transmitDelay,transmitted:false,deadline:S.time+oracleDays*1440+transmitDelay,
   base:{built:Object.values(S.built).filter(Boolean).length,mat:S.res.wood+S.res.stone,food:S.res.food,explored:S.flags.explored||0,repelled:!!S.flags.threatRepelled}};
  S.flags.oracleIssued=true;
  log(`神諭下達：「${text}」。${S.priest.name}覆述「${r.label}」，${transmitDelay>60?"心中動搖，傳諭較慢":"逐人傳播"}，子民按信仰與性格回應。`);
@@ -2619,7 +2682,13 @@ function executeOracleIntent(){const o=S.oracle;if(!o||o.transmitted)return;o.tr
   if(S.teams.length===n)log("探索隊未能出發：人手或食物不足，子民先處理眼下瓶頸。")}
  if(o.intent==="build"&&!S.built[o.build]&&!S.construction)startBuild(o.build);
  if(o.intent==="buildAny"&&!S.construction){const next=Object.keys(BUILDS).find(k=>!S.built[k]&&canAfford(BUILDS[k].cost));if(next)startBuild(next)}
- alivePeople().forEach(p=>{if(!p.team)p.until=0})}
+ if(o.intent==="rename"&&o.name){S.colonyName=o.name;log(`神父在祭壇前誦念新名，子民齊聲應和：此地從今稱為「${o.name}」。`)}
+ if(o.intent==="festival"){const shared=Math.min(6,Math.floor(S.res.food*.08));S.res.food=Math.max(0,S.res.food-shared);
+  alivePeople().forEach(p=>{if(!p.team){p.label=p.faith>60?"敬拜":"聚腳";p.mood=clamp(p.mood+7,0,100);p.faith=clamp(p.faith+3,0,p.faithCap||100);p.until=S.time+240}});
+  S.faith=clamp(S.faith+4,0,100);log("祭典開始：燭火沿祭壇亮起，子民聚在一起共食祈禱，笑聲蓋過疲憊。");showDialog("free","今晚的火光真暖，大家都在。")}
+ if(o.intent==="comfort"){alivePeople().forEach(p=>{p.mood=clamp(p.mood+5,0,100);p.faith=clamp(p.faith+2,0,p.faithCap||100)});
+  log("神父逐一安慰子民，低落的人慢慢抬起頭來。")}
+ alivePeople().forEach(p=>{if(!p.team&&o.intent!=="festival")p.until=0})}
 function oracleDone(){if(!S.oracle)return false;const o=S.oracle,elapsed=S.time-o.start;
  if(o.intent==="build")return o.build?S.built[o.build]:Object.values(S.built).filter(Boolean).length>o.base.built;
  if(o.intent==="buildAny")return Object.values(S.built).filter(Boolean).length>o.base.built;
@@ -2628,6 +2697,9 @@ function oracleDone(){if(!S.oracle)return false;const o=S.oracle,elapsed=S.time-
  if(o.intent==="rest")return elapsed>=360&&S.people.every(p=>p.hp>=70);
  if(o.intent==="defend")return (!o.base.repelled&&S.flags.threatRepelled)||elapsed>=720&&S.threat.state!=="battle";
  if(o.intent==="gather")return S.res.wood+S.res.stone>=60||S.res.wood+S.res.stone>=o.base.mat+10;
+ if(o.intent==="rename")return o.transmitted&&(!o.name||S.colonyName===o.name);
+ if(o.intent==="festival")return o.transmitted&&elapsed>=240;
+ if(o.intent==="comfort")return o.transmitted&&elapsed>=180;
  return false}
 function settleOracle(ok){const name=S.oracle.label;S.oracle=null;
  if(ok){S.pts+=CFG.oracleReward.pts;S.faith=clamp(S.faith+CFG.oracleReward.faith,0,100);moodAll(CFG.oracleReward.mood);
@@ -2809,6 +2881,11 @@ function threatTick(dt){const th=S.threat;
   alivePeople().forEach(p=>{if(!p.team){p.until=0;say(p,"fear")}});
   log(`${th.faction||"野獸"}由${th.dir}方外圍行入殖民地！子民拿起工具迎戰，等待神明介入。`);
   toast(`⚔️ ${th.dir}方${th.faction||"野獸"}襲擊中！`)}
+ else if(th.state==="retreat"){ensureThreatUnits();let any=false;
+  for(const u of th.units.filter(x=>x.alive)){any=true;const dx=(u.tx??76)-u.x,dy=(u.ty??40)-u.y,d=Math.hypot(dx,dy);
+   if(d>.4){u.x+=dx/d*Math.min(.55,d);u.y+=dy/d*Math.min(.55,d)}else u.alive=false}
+  syncThreatHp();
+  if(!any||S.time-(th.retreatAt||S.time)>180){th.state="none";th.units=[];log(th.retreatLooted?"入侵者帶著掠奪物退入荒野，腳印漸漸消失。":"殘餘入侵者退入荒野，家園恢復安靜。");save()}}
  else if(th.state==="battle"){ensureThreatUnits();
   const defenders=alivePeople().filter(p=>!p.team);
   for(const p of defenders){const u=th.units.filter(x=>x.alive).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
@@ -2826,13 +2903,15 @@ function threatTick(dt){const th=S.threat;
      if(S.buildingHp[b.id]<65&&!b._warned)log(`${b.name}受損冒煙，子民邊戰邊護著家園。`)}}}
   syncThreatHp();
   if(S.time>=th.endsAt)checkThreatEnd(true);else checkThreatEnd()}}
+function beginThreatRetreat(looted){const th=S.threat;th.state="retreat";th.retreatAt=S.time;th.retreatLooted=!!looted;
+ th.units.forEach(u=>{if(u.alive){u.retreating=true;u.tx=u.x+(u.x-40)*1.8;u.ty=u.y+(u.y-40)*1.8}})}
 function checkThreatEnd(timeout){const th=S.threat;if(th.state!=="battle")return;syncThreatHp();
- if(th.hp<=0||!th.units.some(u=>u.alive)){th.state="none";th.units=[];th.warnAt=S.time+ri(...CFG.threatGap);S.flags.threatRepelled=true;
+ if(th.hp<=0||!th.units.some(u=>u.alive)){beginThreatRetreat(false);th.warnAt=S.time+ri(...CFG.threatGap);S.flags.threatRepelled=true;
   const loot=ri(6,10);S.res.food+=loot;S.pts+=10;S.faith=clamp(S.faith+8,0,100);moodAll(8);
   alivePeople().forEach(p=>{p.faith=clamp(p.faith+4,0,p.faithCap||100);p.until=0});
   log(`${th.faction||"野獸"}被擊退！子民歡呼，神父帶領眾人感謝。`);toast("擊退入侵者！點數 +10");
   showDialog("diligent","守住了！大家都還在，這就夠了。");checkQuests();save()}
- else if(timeout){th.state="none";th.units=[];th.warnAt=S.time+ri(...CFG.threatGap);
+ else if(timeout){beginThreatRetreat(true);th.warnAt=S.time+ri(...CFG.threatGap);
   const loss=Math.min(8,Math.floor(S.res.food));S.res.food-=loss;S.faith=clamp(S.faith-15,0,100);moodAll(-10);
   const victims=alivePeople().filter(p=>!p.team).sort(()=>Math.random()-.5).slice(0,ri(1,2));
   victims.forEach(p=>{p.hp-=ri(20,38);if(p.hp<=0)killPerson(p,"在襲擊中離世")});
@@ -3165,7 +3244,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-per
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.outputEncoding=THREE.sRGBEncoding;
 host.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe0d8);scene.fog=new THREE.Fog(0xcfe4d2,62,118);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc8bd);scene.fog=new THREE.Fog(0xa9c9b4,78,150);
 const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,320);
 const target=new THREE.Vector3(0,0,0);let viewSize=34;
 const CAM_OFF=new THREE.Vector3(38,50,38);
@@ -3200,7 +3279,7 @@ const isWaterXZ=(x,z)=>Math.abs(x-(riverXAt(z+40)-40))<2.35;
 /* 地形：單一 vertex-color mesh，縮放只改相機，不重建地形。 */
 (function terrain(){const SIZE=76,SEG=64,g=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG);g.rotateX(-Math.PI/2);
  const pos=g.attributes.position,colors=new Float32Array(pos.count*3);
- const grass=new THREE.Color(0x86aa5d),grass2=new THREE.Color(0x6f9450),dry=new THREE.Color(0xb7a86e),sand=new THREE.Color(0xc9b083),tmp=new THREE.Color();
+ const grass=new THREE.Color(0x749c52),grass2=new THREE.Color(0x557f42),dry=new THREE.Color(0xb7a86e),sand=new THREE.Color(0xc9b083),tmp=new THREE.Color();
  for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);
   const dc=Math.max(Math.abs(x)/17,Math.abs(z)/15),edge=clamp((dc-.82)/.9,0,1);
   let h=(Math.sin(x*.16)*Math.cos(z*.13)*.8+Math.sin((x+z)*.07)*.7)*edge+edge*edge*2.4;
@@ -3213,15 +3292,18 @@ const isWaterXZ=(x,z)=>Math.abs(x-(riverXAt(z+40)-40))<2.35;
   colors[i*3]=tmp.r;colors[i*3+1]=tmp.g;colors[i*3+2]=tmp.b}
  g.setAttribute("color",new THREE.BufferAttribute(colors,3));g.computeVertexNormals();
  scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true})));
+ const outer=mesh(geo("outerGround",()=>new THREE.CircleGeometry(95,40)),0x668c4e,0,-.22,0);outer.rotation.x=-Math.PI/2;scene.add(outer);
+ const rim=mesh(geo("outerRim",()=>new THREE.RingGeometry(37.4,46,40)),0x5d8148,0,-.05,0);rim.rotation.x=-Math.PI/2;scene.add(rim);
  /* 河流 ribbon + 橋 */
- const pts=[],idx=[],N=56;
- for(let i=0;i<=N;i++){const z=-38+76*i/N,x=riverXAt(z+40)-40;pts.push(x-1.55,-.16,z,x+1.55,-.16,z);
-  if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
- const rg=new THREE.BufferGeometry();rg.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));rg.setIndex(idx);rg.computeVertexNormals();
- scene.add(new THREE.Mesh(rg,new THREE.MeshLambertMaterial({color:0x4f93b8,transparent:true,opacity:.92})));
- const bridge=new THREE.Group(),bx=riverXAt(40)-40;/* 河道真值：橋只跨 riverXAt 凹槽，橋下補深水面 */
-  const under=mesh(geo("bridgeWater",()=>new THREE.PlaneGeometry(3.4,4.6)),0x3f84ad,bx,-.13,0);under.rotation.x=-Math.PI/2;scene.add(under);
- bridge.add(box(5.6,.28,1.9,0x9a7448,bx,.18,0));
+ const ribbon=(half,y,col,op)=>{const pts=[],idx=[],N=72;
+  for(let i=0;i<=N;i++){const z=-40+80*i/N,x=riverXAt(z+40)-40,w=half*(1+.16*Math.sin(z*.35));
+   pts.push(x-w,y,z,x+w,y,z);if(i<N){const q=i*2;idx.push(q,q+1,q+2,q+1,q+3,q+2)}}
+  const rg=new THREE.BufferGeometry();rg.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));rg.setIndex(idx);rg.computeVertexNormals();
+  const m=new THREE.Mesh(rg,new THREE.MeshLambertMaterial({color:col,transparent:op<1,opacity:op}));scene.add(m);return m};
+ ribbon(2.05,-.2,0xbfa276,1);ribbon(1.62,-.14,0x4f93b8,.94);ribbon(.55,-.1,0x8fc3d8,.55);
+ const bridge=new THREE.Group(),bx=riverXAt(40)-40;
+ bridge.add(box(.42,.72,1.7,0x8b8578,bx-1.55,-.12,0));bridge.add(box(.42,.72,1.7,0x8b8578,bx+1.55,-.12,0));
+ for(let j=-3;j<=3;j++)bridge.add(box(.72,.2,1.95,j%2?0x9a7448:0xa98258,bx+j*.78,.18,0));
  for(let j=-2;j<=2;j++){bridge.add(box(.16,.8,.16,0x6f5136,bx+j*1.25,.68,-.82));bridge.add(box(.16,.8,.16,0x6f5136,bx+j*1.25,.68,.82))}
  bridge.add(box(5.4,.14,.14,0x7a5a36,bx,1.02,-.82));bridge.add(box(5.4,.14,.14,0x7a5a36,bx,1.02,.82));scene.add(bridge);
  /* 土路與廣場：instanced disc，一次建立。 */
@@ -3233,12 +3315,12 @@ const isWaterXZ=(x,z)=>Math.abs(x-(riverXAt(z+40)-40))<2.35;
  curve(0,3.2,0,13,.4,18);curve(0,0,-6.5,-4.3,-.7,14);curve(0,0,6.2,-4.3,.7,14);
  curve(0,0,-6.5,3.4,.6,14);curve(0,0,6.2,3.4,-.6,14);curve(-6.5,-4.3,-14,0,-1,16);curve(0,13,0,22,.5,14);
  discs.count=dn;scene.add(discs);
- const plaza=mesh(geo("plaza",()=>new THREE.CircleGeometry(1.95,28)),0xb8a47e,0,.055,2.6);plaza.rotation.x=-Math.PI/2;scene.add(plaza);
-  const plazaRing=mesh(geo("plazaRing",()=>new THREE.RingGeometry(1.95,2.28,28)),0x9a8a68,0,.05,2.6);plazaRing.rotation.x=-Math.PI/2;scene.add(plazaRing);
+ const plaza=mesh(geo("plaza",()=>new THREE.CircleGeometry(1.32,28)),0xb8a47e,0,.055,2.6);plaza.rotation.x=-Math.PI/2;scene.add(plaza);
+  const plazaRing=mesh(geo("plazaRing",()=>new THREE.RingGeometry(1.32,1.58,28)),0x9a8a68,0,.05,2.6);plazaRing.rotation.x=-Math.PI/2;scene.add(plazaRing);
 })();
 /* 樹木/岩石/草簇 instanced */
 (function nature(){const spots=[];
- for(let i=0;i<220&&spots.length<110;i++){const x=rr(-34,34),z=rr(-34,34);
+ for(let i=0;i<220&&spots.length<110;i++){const x=rr(-31,31),z=rr(-31,31);
   if(Math.abs(x)<13.5&&Math.abs(z)<12)continue;
   if(Math.abs(x-(riverXAt(z+40)-40))<3)continue;spots.push([x,z,rr(.75,1.45)])}
  const trunk=new THREE.InstancedMesh(geo("trunk",()=>new THREE.CylinderGeometry(.16,.24,1.1,6)),mat(0x6f5136),spots.length);
@@ -3252,11 +3334,11 @@ const isWaterXZ=(x,z)=>Math.abs(x-(riverXAt(z+40)-40))<2.35;
   else{crown2.setMatrixAt(i,m4);pv.y=-10;m4.compose(pv,q,sv);crown.setMatrixAt(i,m4)}});
  scene.add(trunk,crown,crown2);
  const rocks=new THREE.InstancedMesh(geo("rock",()=>new THREE.DodecahedronGeometry(.42,0)),mat(0x8b8578),70);
- for(let i=0;i<70;i++){let x=rr(-30,30),z=rr(-30,30);if(Math.abs(x)<12&&Math.abs(z)<11){x+=x<0?-7:7}if(isWaterXZ(x,z))x+=5;
+ for(let i=0;i<70;i++){let x=rr(-29,29),z=rr(-29,29);if(Math.abs(x)<12&&Math.abs(z)<11){x+=x<0?-7:7}if(isWaterXZ(x,z))x+=5;
   e.set(srnd()*3,srnd()*3,0);q.setFromEuler(e);pv.set(x,terrainH(x,z)+.16,z);const k=rr(.5,1.5);sv.set(k,k*.75,k);m4.compose(pv,q,sv);rocks.setMatrixAt(i,m4)}
  scene.add(rocks);
  const tufts=new THREE.InstancedMesh(geo("tuft",()=>new THREE.ConeGeometry(.22,.55,5)),mat(0x74985a),240);
- for(let i=0;i<240;i++){let x=rr(-24,24),z=rr(-22,22);if(isWaterXZ(x,z))x+=4.5;e.set(rr(-.15,.15),srnd()*6.28,rr(-.15,.15));q.setFromEuler(e);
+ for(let i=0;i<240;i++){let x=rr(-23,23),z=rr(-21,21);if(isWaterXZ(x,z))x+=4.5;e.set(rr(-.15,.15),srnd()*6.28,rr(-.15,.15));q.setFromEuler(e);
   pv.set(x,terrainH(x,z)+.22,z);const k=rr(.7,1.5);sv.set(k,k,k);m4.compose(pv,q,sv);tufts.setMatrixAt(i,m4)}
  scene.add(tufts);
 })();
@@ -3297,9 +3379,18 @@ function houseModel(wallC,roofC,scale=1){const g=new THREE.Group();
  else{g.add(box(.9,.12,.5,0x7d9b6a,-.72,.2,1.3));g.add(cone(.22,.5,6,0xc96a7a,-.95,.48,1.3));g.add(cone(.2,.44,6,0xe8b7c5,-.5,.45,1.3));g.add(box(.1,1.05,.1,0x6f5136,1.32,.52,.9));g.add(box(.52,.3,.04,0xc99b3f,1.58,1.18,.9))}
  g.scale.setScalar(scale);return g}
 function tentModel(scale=1,roofC=0xc7a878){const g=new THREE.Group();
- const t=cone(1.65,1.9,4,roofC,0,.95,0);t.rotation.y=Math.PI/4;t.scale.z=.82;g.add(t);
- g.add(box(.62,.95,.08,0x4a3421,0,.48,1.12));g.add(box(.09,1.15,.09,0x6f5136,0,1.75,0));
- g.add(box(.55,.3,.04,0xc99b3f,.3,2.15,0));g.scale.setScalar(scale);return g}
+ g.add(box(2.15,.16,2.5,0x8a6a45,0,.08,0));
+ const roofL=box(1.55,.12,2.65,roofC,-.58,.92,0);roofL.rotation.z=.72;g.add(roofL);
+ const roofR=box(1.55,.12,2.65,roofC,.58,.92,0);roofR.rotation.z=-.72;g.add(roofR);
+ g.add(box(.14,.14,2.75,0x6f5136,0,1.52,0));
+ const back=roof(2.05,1.42,.1,0xbfae8e);back.position.z=-1.24;g.add(back);
+ const frontL=box(.72,1.05,.08,0xd8c49a,-.58,.55,1.24);frontL.rotation.z=.18;g.add(frontL);
+ const frontR=box(.72,1.05,.08,0xcbb58d,.58,.55,1.24);frontR.rotation.z=-.18;g.add(frontR);
+ g.add(box(.58,.92,.07,0x4a3421,0,.48,1.28));
+ [[-1.05,1.28],[1.05,1.28],[-1.05,-1.28],[1.05,-1.28]].forEach(p=>g.add(box(.1,1.05,.1,0x6f5136,p[0],.52,p[1])));
+ g.add(box(.09,.8,.09,0x6f5136,0,1.78,1.05));g.add(box(.5,.27,.04,0xc99b3f,.28,2.02,1.05));
+ g.add(cyl(.26,.32,.45,8,0x8a623c,1.28,.23,.85));g.add(box(.55,.38,.42,0xb08754,-1.28,.2,.72));
+ g.scale.setScalar(scale);return g}
 function churchModel(){const t=tier(),g=new THREE.Group();
  if(t===0){/* 營地：祭壇帳篷 + 營火 */
   const tent=tentModel(1.55,0xd8c49a);tent.position.z=-.7;g.add(tent);
@@ -3365,7 +3456,7 @@ function wallModel(stage){const g=new THREE.Group(),t=tier(),HX=[9.2,10.6,11.8,1
   [-.42,.42].forEach((off,j)=>{pv.set(s.x+Math.cos(s.ry)*off,H+.15,s.z-Math.sin(s.ry)*off);m4.compose(pv,q,sv);cren.setMatrixAt(n*2+j,m4)});
   n++});
  walls.count=n;cren.count=t===0?0:n*2;posts.count=t===0?n:0;g.add(walls,cren,posts);
- if(stage>=2){[[-HX,-HZ],[HX,-HZ],[HX,HZ],[-HX,HZ]].forEach(p=>{
+ if(stage>=3&&t>=2){[[-HX,-HZ],[HX,-HZ],[HX,HZ],[-HX,HZ]].forEach(p=>{
    g.add(cyl(.92,1.05,H+1.15,9,col,p[0],(H+1.15)/2,p[1]));
    const cap=cone(1.28,1,9,0x7d5a44,p[0],H+1.65,p[1]);g.add(cap)})}
  if(stage>=1){g.add(box(.42,H+1.25,.42,col,-1.55,(H+1.25)/2,HZ));g.add(box(.42,H+1.25,.42,col,1.55,(H+1.25)/2,HZ));
@@ -3409,10 +3500,10 @@ function rebuildDynamic(){
  else if(c&&c.id==="wall")wallModel(stage);
  else if(tier()===0){/* 營地木欄：貼合營地、低矮稀疏、留入口，不冒充城牆 */
   const g=new THREE.Group(),HX=9.2,HZ=8.4;
-  const post=(x,z)=>g.add(box(.13,.72,.13,0x7a5a36,x,.36,z));
-  for(let x=-HX;x<=HX;x+=1.55){if(Math.abs(x)>1.6){post(x,-HZ);post(x,HZ)}}
-  for(let z=-HZ+1.55;z<HZ;z+=1.55){post(-HX,z);post(HX,z)}
-  const rail=(w,d,x,z)=>g.add(box(w,.09,d,0x9a7448,x,.52,z));
+  const post=(x,z)=>g.add(box(.12,.52,.12,0x7a5a36,x,.26,z));
+  for(let x=-HX;x<=HX;x+=2.15){if(Math.abs(x)>1.7){post(x,-HZ);post(x,HZ)}}
+  for(let z=-HZ+2.15;z<HZ;z+=2.15){post(-HX,z);post(HX,z)}
+  const rail=(w,d,x,z)=>g.add(box(w,.07,d,0x9a7448,x,.38,z));
   rail(HX*2,.09,0,-HZ);rail(HX-1.6,.09,-(HX+1.6)/2,HZ);rail(HX-1.6,.09,(HX+1.6)/2,HZ);
   rail(.09,HZ*2,-HX,0);rail(.09,HZ*2,HX,0);
   dynGroup.add(g)}
@@ -3427,6 +3518,12 @@ function rebuildDynamic(){
   if(i%3===0)materialPiles(g,0,0,.68);
   else if(i%3===1){g.add(box(.78,.56,.58,0xb08754,0,.28,0));g.add(cyl(.3,.36,.56,8,0x8a623c,.72,.28,.18))}
   else{g.add(box(.1,1,.1,0x6f5136,-.75,.5,0));g.add(box(.1,1,.1,0x6f5136,.75,.5,0));g.add(box(1.6,.05,.05,0xd8c49a,0,.96,0));g.add(box(.46,.56,.04,0xe8dcc0,-.35,.64,0));g.add(box(.4,.48,.04,0x9fc4d8,.32,.68,0))}
+  dynGroup.add(g)});
+ [[-5.8,6.9],[5.9,6.7],[-7.4,-6.6],[7.5,-6.4],[0,7.4],[-2.8,-7.9],[3,-7.8]].forEach((p,i)=>{
+  const g=new THREE.Group();g.position.set(p[0],0,p[1]);g.rotation.y=i*.83;
+  if(i%3===0){g.add(cyl(.3,.36,.62,8,0x8a623c,0,.31,0));g.add(box(.8,.14,.34,0x7a5a36,.62,.12,.18))}
+  else if(i%3===1){g.add(box(.72,.48,.52,0xb08754,0,.24,0));g.add(cone(.24,.5,6,0x7d9b6a,.62,.28,.1))}
+  else{g.add(box(.95,.12,.42,0x7d9b6a,0,.14,0));g.add(cone(.2,.46,6,0xe8c476,-.28,.4,0));g.add(cone(.18,.4,6,0xc96a7a,.25,.37,0))}
   dynGroup.add(g)});
 }
 /* 人物 billboard：原繪本圖集去白底一次，alphaTest + depthWrite 防穿透 */
@@ -3454,7 +3551,7 @@ function personFrame(p){const v=ensureVisual(p),pose=personPose(p);
 function setSpriteFrame(sprite,p){const[sheet,cols,rows,col,row]=personFrame(p);
  const key=[sheet,col,row].join(":");
  if(sprite.userData.frameKey===key)return;sprite.userData.frameKey=key;
- loadSheet(sheet).then(tex=>{if(!tex||sprite.userData.frameKey!==key)return;
+ sprite.visible=true;loadSheet(sheet).then(tex=>{if(!tex||sprite.userData.frameKey!==key){sprite.visible=true;return}
   const dim=SHEET_DIM[sheet]||[880,660],grid=SHEET_GRID[sheet]||{};
   let xs=grid.x,ys=grid.y;
   if(!xs||xs.length!==cols+1)xs=Array.from({length:cols+1},(_,i)=>dim[0]*i/cols);
@@ -3466,10 +3563,18 @@ function setSpriteFrame(sprite,p){const[sheet,cols,rows,col,row]=personFrame(p);
    t.offset.set((xs[col]+ix)/dim[0],1-(ys[row+1]-iy)/dim[1]);frameTex.set(key,t)}
   sprite.material.map=t;sprite.material.needsUpdate=true;sprite.visible=true;
   const aspect=(cw-2*ix)/(ch-2*iy);sprite.scale.set(1.42*aspect,1.42,1)})}
-const peopleObj=new Map(),beastObj=new Map();
+const peopleObj=new Map(),beastObj=new Map(),fallbackTex=new Map();
+function personFallback(p){const col=PROF_COLOR[p.prof]||"#8fae67";if(fallbackTex.has(col))return fallbackTex.get(col);
+ const c=document.createElement("canvas");c.width=96;c.height=128;const x=c.getContext("2d");
+ x.fillStyle="rgba(62,49,39,.28)";x.beginPath();x.ellipse(48,120,28,7,0,0,7);x.fill();
+ x.fillStyle="#e8b98d";x.beginPath();x.arc(48,28,17,0,7);x.fill();
+ x.fillStyle="#3e2c20";x.beginPath();x.arc(48,21,18,Math.PI,0);x.fill();
+ x.fillStyle=col;x.beginPath();x.moveTo(28,48);x.lineTo(68,48);x.lineTo(74,92);x.lineTo(58,92);x.lineTo(54,120);x.lineTo(42,120);x.lineTo(38,92);x.lineTo(22,92);x.closePath();x.fill();
+ x.strokeStyle="#5c4938";x.lineWidth=5;x.stroke();
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;fallbackTex.set(col,t);return t}
 function makePerson(p){const g=new THREE.Group();
- const sm=new THREE.SpriteMaterial({transparent:false,alphaTest:.45,depthWrite:true,depthTest:true,color:0xffffff});
- const spr=new THREE.Sprite(sm);spr.center.set(.5,0);spr.position.y=.02;spr.scale.set(1.05,1.42,1);spr.visible=false;
+ const sm=new THREE.SpriteMaterial({map:personFallback(p),transparent:true,alphaTest:.08,depthWrite:true,depthTest:true,color:0xffffff});
+ const spr=new THREE.Sprite(sm);spr.center.set(.5,0);spr.position.y=.02;spr.scale.set(1.02,1.42,1);spr.visible=true;
  spr.userData={kind:"person",id:p.id};g.add(spr);
  const sh=shadow(0,0,.42,.24,.3);g.add(sh);
  const carry=box(.42,.34,.34,0xb08754,.48,1.02,0);carry.visible=false;g.add(carry);
@@ -3503,7 +3608,7 @@ function updatePeople(dt,now){const seen=new Set();
   const o=peopleObj.get(p.id)||makePerson(p);
   let tx=W2X(p.x),tz=W2Z(p.y);const slot=constructionSlot(p);
   if(slot){tx=slot.x;tz=slot.z}
-  const k=1-Math.exp(-dt*5.5);o.x+=(tx-o.x)*k;o.z+=(tz-o.z)*k;
+  if(Math.hypot(tx-o.x,tz-o.z)>3.2){o.x=tx;o.z=tz}const k=1-Math.exp(-Math.min(dt,.033)*5.5);o.x+=(tx-o.x)*k;o.z+=(tz-o.z)*k;
   const pos=resolveVisual({x:o.x,z:o.z},p);o.x=pos.x;o.z=pos.z;
   const working=slot||p.phase==="work";
   const bob=working?Math.abs(Math.sin(now/150+p.id))*0.09:Math.abs(Math.sin(now/210+p.id*1.7))*0.035;
@@ -3512,18 +3617,20 @@ function updatePeople(dt,now){const seen=new Set();
   o.spr.material.color.set(p.dead?0x9a9a9a:0xffffff);
   o.carry.visible=!!p.carry;
   const fade=(p.doorFadeUntil&&now<p.doorFadeUntil)||(p.doorInUntil&&now<p.doorInUntil);
-  o.spr.material.transparent=fade;o.spr.material.opacity=fade?.45:1;
+  o.spr.visible=true;o.spr.material.transparent=true;o.spr.material.opacity=fade?.45:1;
   setSpriteFrame(o.spr,p)}
  for(const[id,o]of peopleObj)if(!seen.has(id))o.g.visible=false}
 function makeBeast(u){const g=new THREE.Group(),dark=0x3a332c;
- g.add(box(1.25,.72,.62,dark,0,.62,0));g.add(box(.58,.52,.55,0x4a4038,.82,.78,0));
+ g.add(box(1.45,.82,.72,dark,0,.68,0));g.add(box(.66,.6,.62,0x4a4038,.94,.86,0));
+ g.add(box(.1,.1,.08,0xf2c14e,1.24,.98,-.18));g.add(box(.1,.1,.08,0xf2c14e,1.24,.98,.18));
+ g.add(cone(.09,.28,5,0xfff2cf,1.22,.58,-.14));g.add(cone(.09,.28,5,0xfff2cf,1.22,.58,.14));
  g.add(cone(.14,.55,5,0xd8c49a,.78,1.18,-.24));g.add(cone(.14,.55,5,0xd8c49a,.78,1.18,.24));
  [[-.42,-.22],[.42,-.22],[-.42,.22],[.42,.22]].forEach(p=>g.add(box(.18,.62,.18,dark,p[0],.31,p[1])));
  g.add(box(.62,.14,.14,dark,-.88,.78,0));g.add(shadow(0,0,.85,.45,.32));
  scene.add(g);const o={g,x:W2X(u.x||40),z:W2Z(u.y||40)};beastObj.set(u,o);return o}
-function updateBeasts(dt){const units=(S.threat&&(S.threat.state==="warn"||S.threat.state==="battle")&&S.threat.units)||[];
+function updateBeasts(dt){const units=(S.threat&&(S.threat.state==="warn"||S.threat.state==="battle"||S.threat.state==="retreat")&&S.threat.units)||[];
  const seen=new Set(units.filter(u=>u.alive));
- for(const u of seen){const o=beastObj.get(u)||makeBeast(u),k=1-Math.exp(-dt*4);
+ for(const u of seen){const o=beastObj.get(u)||makeBeast(u),k=1-Math.exp(-Math.min(dt,.033)*4);if(Math.hypot(W2X(u.x)-o.x,W2Z(u.y)-o.z)>3.2){o.x=W2X(u.x);o.z=W2Z(u.y)}
   o.x+=(W2X(u.x)-o.x)*k;o.z+=(W2Z(u.y)-o.z)*k;
   o.g.position.set(o.x,Math.abs(Math.sin(performance.now()/160))*0.06,o.z);
   o.g.rotation.y=Math.atan2(-o.x,-o.z)+Math.PI/2;o.g.visible=true;
@@ -3536,18 +3643,24 @@ function project(x,y,z){const v=new THREE.Vector3(x,y,z).project(camera);
 function updateLabels(beasts){const now=Date.now(),items=[];
  const vis=S.people.filter(p=>!p.team&&!p.buried&&!p.inside);
  vis.filter(p=>p.bubble&&now<p.bubbleUntil).slice(0,3).forEach(p=>{const o=peopleObj.get(p.id);
-  if(o)items.push({cls:"c3bub",x:o.x,y:1.75,z:o.z,text:p.bubble})});
+  if(o&&o.g.visible)items.push({key:"bub"+p.id,cls:"c3bub",x:o.x,y:1.78,z:o.z,text:p.bubble})});
  const sel=S.people[selPerson];
  if(sel&&!sel.inside&&!sel.team){const o=peopleObj.get(sel.id);
-  if(o)items.push({cls:"c3name",x:o.x,y:1.62,z:o.z,text:PERS[sel.per].person+" · "+(sel.dead?"安息":sel.label)})}
+  if(o&&o.g.visible)items.push({key:"sel",cls:"c3name",x:o.x,y:1.66,z:o.z,text:PERS[sel.per].person+" · "+(sel.dead?"安息":sel.label)})}
  if(S.construction){const b=S.construction.id==="wall"?{x:40,y:50.6}:BUILDS[S.construction.id];
-  if(b)items.push({cls:"c3build",x:W2X(b.x),y:3.1,z:W2Z(b.y),
-   text:"施工中 "+Math.round(S.construction.progress/Math.max(1,S.construction.total)*100)+"%"})}
- const html=items.map(it=>{const s=project(it.x,it.y,it.z);
-  return s.behind?"":`<div class="${it.cls}" style="left:${s.x}px;top:${s.y}px">${esc(it.text)}</div>`}).join("")
-  +beasts.map(u=>{const o=beastObj.get(u);if(!o)return"";const s=project(o.x,1.55,o.z);
-   return`<div class="beast c3beast" data-target-id="threat" data-target-kind="threat" style="left:${s.x}px;top:${s.y}px"><div class="hpbar"><i style="width:${clamp(u.hp/u.max*100,0,100)}%"></i></div></div>`}).join("");
- if(labels._html!==html){labels._html=html;labels.innerHTML=html}}
+  if(b)items.push({key:"build",cls:"c3build",x:W2X(b.x),y:3.1,z:W2Z(b.y),text:"施工中"})}
+ beasts.forEach((u,i)=>{const o=beastObj.get(u);if(o&&o.g.visible&&u.alive)
+  items.push({key:"beast"+i,cls:"beast c3beast",x:o.x,y:1.62,z:o.z,hp:clamp(u.hp/u.max*100,0,100)})});
+ const seen=new Set();
+ for(const it of items){seen.add(it.key);let el=labels.querySelector(`[data-lkey="${it.key}"]`);
+  if(!el){el=document.createElement("div");el.dataset.lkey=it.key;labels.appendChild(el)}
+  el.className=it.cls;if(it.hp!==undefined){el.dataset.targetId="threat";el.dataset.targetKind="threat";
+   const html=`<div class="hpbar"><i style="width:${Math.round(it.hp)}%"></i></div>`;
+   if(el._html!==html){el._html=html;el.innerHTML=html}}
+  else if(el.textContent!==it.text)el.textContent=it.text;
+  const sc=project(it.x,it.y,it.z);el.style.display=sc.behind?"none":"";
+  el.style.left=Math.round(sc.x)+"px";el.style.top=Math.round(sc.y)+"px"}
+ [...labels.children].forEach(el=>{if(!seen.has(el.dataset.lkey))el.remove()})}
 /* 鏡頭操作 + 點選/長按 */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),pts=new Map();
 let moved=0,lastDist=0,downAt=0,downPos=null,longTimer=null,longFired=false;
@@ -3575,11 +3688,11 @@ cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;e.stopProp
   if(moved>5){clearTimeout(longTimer);
    const scale=viewSize/Math.max(1,wrap.clientHeight);
    /* 等角俯視：屏幕右 ≈ 世界 +x-z，屏幕下 ≈ 世界 +x+z（拖地圖跟手） */
-   target.x=clamp(target.x-(dx*.72+dy*.72)*scale,-24,24);
-   target.z=clamp(target.z-(-dx*.72+dy*.72)*scale,-24,24);applyCamera()}}
+   const lim=Math.max(0,30-viewSize*.32);target.x=clamp(target.x-(dx*.72+dy*.72)*scale,-lim,lim);
+   target.z=clamp(target.z-(-dx*.72+dy*.72)*scale,-lim,lim);applyCamera()}}
  else if(pts.size===2){clearTimeout(longTimer);const a=[...pts.values()],
    d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-  if(lastDist>0&&d>0){viewSize=clamp(viewSize*lastDist/d,15,96);applyCamera()}
+  if(lastDist>0&&d>0){viewSize=clamp(viewSize*lastDist/d,14,84);applyCamera()}
   lastDist=d;moved+=10}});
 const endPointer=e=>{if(!pts.has(e.pointerId))return;e.stopPropagation();
  const wasSingle=pts.size===1;pts.delete(e.pointerId);clearTimeout(longTimer);
@@ -3587,20 +3700,23 @@ const endPointer=e=>{if(!pts.has(e.pointerId))return;e.stopPropagation();
  if(wasSingle&&moved<8&&Date.now()-downAt<600&&!longFired)activate(pick(e.clientX,e.clientY),false)};
 cv.addEventListener("pointerup",endPointer);cv.addEventListener("pointercancel",endPointer);
 cv.addEventListener("wheel",e=>{e.preventDefault();e.stopPropagation();
- viewSize=clamp(viewSize*(e.deltaY<0?.9:1.11),15,96);applyCamera()},{passive:false});
+ viewSize=clamp(viewSize*(e.deltaY<0?.9:1.11),14,84);applyCamera()},{passive:false});
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 /* 主渲染：只在殖民地頁跑，背景/其他頁停，省電省記憶體 */
 let lastT=performance.now(),raf=0,flameT=0,labelT=0;
-document.addEventListener("visibilitychange",()=>{lastT=performance.now();window._visualEpoch=null});
-const _go25=window.go;if(typeof _go25==="function")window.go=function(s){lastT=performance.now();window._visualEpoch=null;return _go25(s)};
+function snapVisuals(){lastT=performance.now();window._visualEpoch=null;
+ for(const p of S.people){const o=peopleObj.get(p.id);if(o){o.x=W2X(p.x);o.z=W2Z(p.y)}}
+ for(const[u,o]of beastObj){o.x=W2X(u.x||40);o.z=W2Z(u.y||40)}}
+document.addEventListener("visibilitychange",snapVisuals);
+const _go25=window.go;if(typeof _go25==="function")window.go=function(s){snapVisuals();const r=_go25(s);snapVisuals();return r};
 function frame(now){raf=requestAnimationFrame(frame);
- const dt=Math.min(.05,(now-lastT)/1000||.016);lastT=now;
+ const dt=Math.min(.033,Math.max(0,(now-lastT)/1000||.016));lastT=now;
  if(screen!=="colony"||document.hidden)return;
  rebuildDynamic();updatePeople(dt,Date.now());const beasts=updateBeasts(dt);
  if(now-flameT>180){flameT=now;if(dynGroup)dynGroup.traverse(o=>{if(o.name==="flame")o.scale.set(1,0.9+Math.random()*.25,1)})}
  const h=S.time%1440/60,night=(h>=19||h<5)?.45:(h>=17||h<7)?.18:0;
  sun.intensity=.82-night*.45;scene.background.setHSL(.42,.32,.82-night*.38);
- renderer.render(scene,camera);if(now-labelT>80){labelT=now;updateLabels(beasts)}}
+ renderer.render(scene,camera);updateLabels(beasts)}
 resize();rebuildDynamic();raf=requestAnimationFrame(frame);
 window._colony25d={renderer,scene,camera,get viewSize(){return viewSize},target,
  resetCamera(){target.set(0,0,0);viewSize=34;applyCamera()}};
