@@ -440,6 +440,74 @@ body.oracleOpen #s-church{visibility:hidden}
 .worldMover.beast .spr{width:38px;height:38px}
 .worldMover small{top:calc(100% + 1px);left:50%;transform:translateX(-50%);background:rgba(38,30,20,.9);color:#fff7e0;border:1px solid rgba(232,196,118,.6);border-radius:999px;padding:2px 8px;font-size:10px;text-shadow:none;white-space:nowrap}
 .per .face .spr{width:auto}
+
+/* ===== 修正批3：薄片/地面/農田/迷霧/標籤/神諭祭壇/避讓/資源欄/長按 ===== */
+:root{--navClear:calc(152px + env(safe-area-inset-bottom,0px) + var(--vvBottom))}
+html{scroll-padding-bottom:var(--navClear)}#app{padding-bottom:var(--navClear)}
+.spr{background-repeat:no-repeat!important;image-rendering:auto;transform:translateZ(0)}
+[data-lp]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#lpCard{bottom:calc(96px + env(safe-area-inset-bottom,0px) + var(--vvBottom));max-height:42dvh;overflow:auto}
+.res{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px}
+.res>div:nth-child(n+5){display:none!important}
+.res div{min-height:36px;display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 2px;overflow:hidden;white-space:nowrap}
+.res .spr{width:21px;height:21px;flex:none}.res b{font-size:13px;margin:0}
+header .tr{min-height:34px}header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bld[data-bid="farm"] .bi .spr{height:74px;width:auto}
+.bld[data-bid="farm"] small{opacity:0;pointer-events:none;transform:translateY(4px);transition:.2s}
+.bld[data-bid="farm"]:focus small,.bld[data-bid="farm"]:active small{opacity:1}
+.bld small{margin-top:1px}
+.worldMover,.worldMover.hostile,.worldMover.beast{background:transparent!important;border:0!important;box-shadow:none!important}
+.worldMover{z-index:9;will-change:left,top}
+.worldMover small{top:calc(100% + 2px);z-index:3;background:rgba(35,26,18,.94)!important;color:#fff7e0!important;border:1px solid rgba(232,196,118,.78)!important;padding:2px 8px;font-size:10.5px;line-height:1.35;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.worldSite b{z-index:3;background:rgba(35,26,18,.92);color:#fff7e0;border:1px solid rgba(232,196,118,.65);border-radius:999px;padding:2px 7px}
+.altar{padding:16px 14px 14px}
+.altarIcon{display:flex;justify-content:center;align-items:flex-end;min-height:118px}
+.altarIcon .spr{width:min(238px,64vw)!important;height:auto!important;aspect-ratio:118/88;filter:drop-shadow(0 8px 8px rgba(62,49,39,.28))}
+.candles{display:flex;justify-content:center;margin-top:-8px}.candles .spr{width:48px!important;height:auto!important;aspect-ratio:58/96}
+.oracleSteps{list-style:none;margin:9px 0 0;padding:0;text-align:left;display:grid;gap:5px}
+.oracleSteps li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.42);color:#6a5a3d}
+.oracleSteps li i{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;background:#c7ced6;color:#5a6570;border:1px solid #9aa7b4}
+.oracleSteps li.done{color:#3f5a35}.oracleSteps li.done i{background:#7fae63;color:#fff;border-color:#5d8a4c}
+.oracleSteps li.now{color:#33291a;background:rgba(232,196,118,.38);box-shadow:inset 0 0 0 1px rgba(169,124,36,.55)}
+.oracleSteps li.now i{background:linear-gradient(180deg,var(--g),var(--g2));color:#2a1f08;border-color:var(--g2);animation:stepPulse 1.4s infinite alternate}
+@keyframes stepPulse{to{box-shadow:0 0 0 5px rgba(232,196,118,.28)}}
+#oracleScreen{background:radial-gradient(ellipse at 50% -8%,rgba(255,226,150,.55),transparent 48%),linear-gradient(180deg,#3a2d20 0,#4a3a28 34%,#2e2a24 72%,#1f252b 100%)!important;color:#f3ead8}
+#oracleScreen:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 38%,rgba(255,232,170,.16) 50%,transparent 63%),radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.48) 100%)}
+#oracleScreen>*{position:relative;z-index:1}
+#oracleScreen .tr b{letter-spacing:4px;color:#f3ead8}
+#oracleScreen .ghost{background:rgba(246,236,212,.16)!important;color:#f3ead8!important;border-color:rgba(232,196,118,.75)!important}
+#priestStat{color:#e8dcc0!important}
+.priestScene{position:relative;align-items:flex-end;gap:12px;padding:8px 2px 2px;overflow:visible}
+.oracleAltar{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(300px,76vw);text-align:center;pointer-events:none}
+.oracleAltar .spr{width:100%;height:auto;aspect-ratio:118/88;filter:drop-shadow(0 10px 12px rgba(0,0,0,.42))}
+.oracleCandles{position:absolute;left:0;right:0;top:34px;display:flex;justify-content:space-between;padding:0 2%;pointer-events:none}
+.oracleCandles .spr{width:44px;height:auto;aspect-ratio:58/96;filter:drop-shadow(0 0 13px rgba(255,190,80,.9));animation:candleGlow 1.8s ease-in-out infinite alternate}
+.oracleCandles .spr:last-child{animation-delay:.7s}
+@keyframes candleGlow{to{filter:drop-shadow(0 0 22px rgba(255,205,105,1)) brightness(1.12);transform:scale(1.035)}}
+.priestFig{flex:none;width:92px;height:150px;display:flex;align-items:flex-end;justify-content:center;font-size:0;filter:drop-shadow(0 10px 10px rgba(0,0,0,.5));transform-origin:bottom center;animation:priestBreath 3.2s ease-in-out infinite alternate}
+.priestFig .spr{width:82px;height:auto;aspect-ratio:62/82}
+@keyframes priestBreath{to{transform:translateY(-2px) scaleY(1.012)}}
+.mono{background:linear-gradient(180deg,#f8efdb,#eadfc2);color:#3e3127;border:1.5px solid #8a6420;box-shadow:inset 0 0 0 3px rgba(201,155,63,.28),0 10px 24px rgba(0,0,0,.35);border-radius:8px 18px 18px 8px;align-self:center;max-height:min(42dvh,300px)}
+.mono:before{border-right-color:#f3ead6}
+#oracleScreen .chips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;gap:8px;padding:4px 1px 7px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#oracleScreen .chips::-webkit-scrollbar{display:none}
+#oracleScreen .chip{flex:none;height:36px;padding:7px 13px;border-radius:999px;background:rgba(246,236,212,.92)!important;color:#3e3127!important;border:1px solid rgba(169,124,36,.75)!important;font-weight:700}
+.oracleInputWrap{background:rgba(246,236,212,.96);border:1.5px solid var(--g2);border-radius:16px;padding:4px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+#oracleInput{background:transparent!important;border:0!important;color:#33291a!important;min-height:52px}
+#oracleHint{color:#e8dcc0!important}
+#oracleScreen.kb{grid-template-rows:minmax(92px,1fr) 42px minmax(104px,auto) 18px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+#oracleScreen.kb .priestScene{height:auto;min-height:92px;padding:0}
+#oracleScreen.kb .oracleAltar{width:min(190px,52vw);opacity:.9}
+#oracleScreen.kb .oracleCandles{top:12px}#oracleScreen.kb .oracleCandles .spr{width:28px}
+#oracleScreen.kb .priestFig{width:58px;height:92px}#oracleScreen.kb .priestFig .spr{width:54px}
+#oracleScreen.kb .mono{height:auto;max-height:92px}
+#oracleScreen.kb .oracleInputWrap{min-height:104px}#oracleScreen.kb #oracleInput{min-height:96px}
+#oracleScreen.transmitting:before{background:radial-gradient(ellipse at 50% 8%,rgba(255,240,190,.95),rgba(255,210,110,.38) 34%,transparent 68%),linear-gradient(180deg,rgba(255,226,150,.35),transparent 72%)}
+#oracleScreen.transmitting .priestFig{animation:priestReceive .9s ease-in-out}
+@keyframes priestReceive{35%{transform:translateY(-7px) scale(1.04)}70%{transform:translateY(1px)}}
+.mapPanel{max-height:min(52dvh,calc(100dvh - var(--navClear) - 24px))}
+#buildingInterior{bottom:calc(96px + env(safe-area-inset-bottom,0px) + var(--vvBottom))}
+#projPanel{max-height:min(58dvh,calc(100dvh - var(--navClear) - 20px))}
 </style></head><body>
 <div id="app">
 <header>
@@ -506,11 +574,11 @@ body.oracleOpen #s-church{visibility:hidden}
 </section>
 </div>
 <div id="oracleScreen">
- <div class="tr"><b style="font-size:20px">⛪🧎</b><button class="ghost icobtn" onclick="closeOracle()" title="返回">↩️</button></div>
+ <div class="tr"><b style="font-size:20px">頒布神諭</b><button class="ghost icobtn" onclick="closeOracle()" title="返回">↩️</button></div>
  <div class="mut" id="priestStat" style="margin-top:5px"></div>
- <div class="priestScene"><div class="priestFig" id="priestFig">🧎</div><div class="mono" id="mono"></div></div>
+ <div class="priestScene"><div class="oracleAltar" id="oracleAltar"></div><div class="oracleCandles" id="oracleCandles"></div><div class="priestFig" id="priestFig"></div><div class="mono" id="mono"></div></div>
  <div class="chips" id="oracleChips"></div>
- <div class="oracleInputWrap"><textarea id="oracleInput" rows="2" maxlength="60" placeholder="✍️📜…" oninput="oraclePreview()"></textarea><button id="oracleSendBtn" onclick="issueTextOracle()" title="頒布神諭" aria-label="頒布神諭">📜</button></div>
+ <div class="oracleInputWrap"><textarea id="oracleInput" rows="2" maxlength="60" placeholder="寫下神諭…" oninput="oraclePreview()"></textarea><button id="oracleSendBtn" onclick="issueTextOracle()" title="頒布神諭" aria-label="頒布神諭">頒</button></div>
  <div class="mut" id="oracleHint" style="margin:7px 2px"></div>
 </div>
 <button id="pointsHud" onclick="claimDailyPoints()" title="神明點數，每日領取" aria-label="神明點數">🔆 0</button>
@@ -600,12 +668,12 @@ function spr(sheet,cols,rows,col,row,cls=""){
  if(!xs||xs.length!==cols+1)xs=Array.from({length:cols+1},(_,i)=>dim[0]*i/cols);
  if(!ys||ys.length!==rows+1)ys=Array.from({length:rows+1},(_,i)=>dim[1]*i/rows);
  col=clamp(col,0,cols-1);row=clamp(row,0,rows-1);
- const cw=xs[col+1]-xs[col],ch=ys[row+1]-ys[row],ix=sheet==="enemy"?cw*.055:Math.min(1.5,cw*.008),iy=Math.min(1.5,ch*.008);
+ const cw=xs[col+1]-xs[col],ch=ys[row+1]-ys[row],ix=sheet==="enemy"?Math.max(4,cw*.07):Math.max(2.5,Math.min(4,cw*.025)),iy=Math.max(2,Math.min(3.5,ch*.022));
  const left=(xs[col]+ix)/dim[0],top=(ys[row]+iy)/dim[1],wf=(cw-2*ix)/dim[0],hf=(ch-2*iy)/dim[1];
  const px=wf>=1?50:left/(1-wf)*100,py=hf>=1?50:top/(1-hf)*100;
  const aspect=((cw-2*ix)/(ch-2*iy)).toFixed(3);
  return `<span class="spr ${cls}" style="background-image:var(--sh-${sheet});background-size:${(100/wf).toFixed(2)}% ${(100/hf).toFixed(2)}%;background-position:${px.toFixed(2)}% ${py.toFixed(2)}%;aspect-ratio:${aspect}"></span>`}
-function sprRect(sheet,x,y,w,h,cls=""){const dim=SHEET_DIM[sheet]||[880,660];
+function sprRect(sheet,x,y,w,h,cls=""){const dim=SHEET_DIM[sheet]||[880,660],pad=sheet==="enemy"?4:2;x+=pad;y+=pad;w-=pad*2;h-=pad*2;
  const left=x/dim[0],top=y/dim[1],wf=w/dim[0],hf=h/dim[1];
  const px=wf>=1?50:left/(1-wf)*100,py=hf>=1?50:top/(1-hf)*100;
  return `<span class="spr ${cls}" style="background-image:var(--sh-${sheet});background-size:${(100/wf).toFixed(2)}% ${(100/hf).toFixed(2)}%;background-position:${px.toFixed(2)}% ${py.toFixed(2)}%;aspect-ratio:${(w/h).toFixed(3)}"></span>`}
@@ -618,7 +686,7 @@ function personSpr(p){const frame=Math.floor(Date.now()/220+p.id)%4,working=["�
  if(p.age<5)return spr("age",7,9,1+frame%3,0);if(p.age<15)return spr("age",7,9,col,1);if(p.age>=45)return spr("age",7,9,col%4,3);
  if(p.fanatic)return spr("citizen",7,9,frame,5);
  const row=PROF_ROW[p.prof]??0;
- return p.id%2?spr("diverse",9,8,working?6+frame%3:(p.id%5),row):spr("people",7,9,col,row)}
+ return p.id%2?spr("diverse",9,8,working?6+frame%3:frame,row):spr("people",7,9,col,row)}
 const BUILD_RECT=[
  [[14,50,90,73],[120,45,83,80],[233,42,90,84],[344,37,71,89],[447,58,99,62],[550,56,104,67],[676,50,84,73],[773,45,92,80]],
  [[18,134,88,104],[118,127,95,111],[235,127,85,111],[329,125,99,116],[445,151,105,77],[549,132,105,98],[669,147,101,87],[769,141,97,95]],
@@ -835,8 +903,8 @@ function go(s){screen=s;document.body.className=document.body.className.replace(
 function render(){renderHead();if(screen==="world")renderWorld();if(screen==="colony")renderColony();if(screen==="church")renderChurch()}
 function gameDate(){const day=Math.floor(S.time/1440)+1;return{day,year:Math.floor((day-1)/360)+1,month:Math.floor((day-1)%360/30)+1,date:(day-1)%30+1}}
 function renderHead(){normalizePoints();const gd=gameDate(),h=Math.floor(S.time%1440/60),m=Math.floor(S.time%60);ensureWorld();
- $("colonyTitle").textContent=`⛪🏘️ ${S.colonyName}`;
- $("ckDay").textContent=`📅 第${gd.year}年${gd.month}月${gd.date}日 ${{早上:"🌅",中午:"☀️",晚上:"🌙",凌晨:"🌙"}[periodName()]||""}`;$("ckTime").textContent=`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+ $("colonyTitle").textContent=S.colonyName;
+ $("ckDay").textContent=`第${gd.year}年${gd.month}月${gd.date}日 · ${periodName()}`;$("ckTime").textContent=`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
  $("pointsHud").textContent=`🔆 ${Math.floor(S.pts)}`;
  $("ckSpeed").textContent=S.speed==="demo"?"⏩":"🐢";
  $("rFood").textContent=Math.floor(S.res.food);$("rWood").textContent=Math.floor(S.res.wood);$("rStone").textContent=Math.floor(S.res.stone);
@@ -869,12 +937,12 @@ function drawFog(clear){const c=$("fogLayer");if(!c||!c.getContext)return;
  const sig=clear.map(x=>x.x+","+x.y+","+x.r).join("|");if(c.dataset.sig===sig)return;c.dataset.sig=sig;
  const x=c.getContext("2d"),W=c.width,H=c.height;
  x.globalCompositeOperation="source-over";x.clearRect(0,0,W,H);
- x.fillStyle="rgba(38,50,62,.90)";x.fillRect(0,0,W,H);
+ x.fillStyle="rgba(34,46,58,.95)";x.fillRect(0,0,W,H);
  x.globalCompositeOperation="destination-out";
  for(const p of clear){const cx=p.x/100*W,cy=p.y/100*H,r=p.r/100*Math.min(W,H)*1.5;
   const g=x.createRadialGradient(cx,cy,0,cx,cy,r);
-  g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(.52,"rgba(0,0,0,1)");
-  g.addColorStop(.76,"rgba(0,0,0,.52)");g.addColorStop(1,"rgba(0,0,0,0)");
+  g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(.4,"rgba(0,0,0,1)");
+  g.addColorStop(.64,"rgba(0,0,0,.58)");g.addColorStop(.84,"rgba(0,0,0,.2)");g.addColorStop(1,"rgba(0,0,0,0)");
   x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
  x.globalCompositeOperation="source-over"}
 function landH(x,y){return worldHeight(clamp(x,0,100)/100,clamp(y,0,100)/100)}
@@ -931,9 +999,13 @@ function pathPos(path,k){k=clamp(k,0,1);let total=0;const segs=[];
    return{x:path[i][0]+(path[i+1][0]-path[i][0])*t,y:path[i][1]+(path[i+1][1]-path[i][1])*t,
     dx:path[i+1][0]-path[i][0],dy:path[i+1][1]-path[i][1]}}d-=segs[i]}
  const last=path[path.length-1];return{x:last[0],y:last[1],dx:1,dy:0}}
-function visualNow(){const rate=S.speed==="demo"?CFG.demoMinPerSec:CFG.normalMinPerSec;
- const elapsed=clamp((Date.now()-(window._lastTick||Date.now()))/1000,0,1.25);
- return S.time+elapsed*rate}
+function visualNow(){const rate=S.speed==="demo"?CFG.demoMinPerSec:CFG.normalMinPerSec,now=performance.now();
+ if(!window._visualEpoch||window._visualEpoch.rate!==rate)window._visualEpoch={real:now,game:S.time,rate};
+ let v=window._visualEpoch.game+(now-window._visualEpoch.real)/1000*rate;
+ const drift=S.time-v;
+ if(Math.abs(drift)>rate*2.5){window._visualEpoch={real:now,game:S.time,rate};v=S.time}
+ else if(Math.abs(drift)>rate*.35){window._visualEpoch.game+=drift*.025;v=window._visualEpoch.game+(now-window._visualEpoch.real)/1000*rate}
+ return v}
 function moverArt(icon){
  if(icon==="caravan")return sprRect("neutral",24,332,172,77);
  if(icon==="relief")return sprRect("neutral",8,468,206,58);
@@ -952,7 +1024,7 @@ function updateMoverPositions(){const wrap=$("worldMovers");if(!wrap||!window._m
   const k=moverProgress(m,now),pos=pathPos(m.path,k);
   const ahead=pathPos(m.path,clamp(k+(m.type==="team"&&k>0&&now>(m.startAt+m.returnAt)/2?-.01:.01),0,1));
   const dx=ahead.x-pos.x,dy=ahead.y-pos.y;
-  el.style.left=pos.x+"%";el.style.top=pos.y+"%";
+  el.style.left=pos.x.toFixed(3)+"%";el.style.top=pos.y.toFixed(3)+"%";
   const art=el.querySelector(".moverArt");
   if(art&&Math.abs(dx)>.001){const flip=dx<0,tilt=clamp(dy*22,-8,8);
    art.style.transform=`scaleX(${flip?-1:1}) rotate(${flip?-tilt:tilt}deg)`}}}
@@ -977,7 +1049,7 @@ function renderWorldMovers(){const now=S.time,movers=[];
  window._movers=movers;
  const sig=movers.map(m=>m.id+m.icon+m.label).join("|"),wrap=$("worldMovers");
  if(wrap.dataset.sig!==sig){wrap.dataset.sig=sig;
-  wrap.innerHTML=movers.map(m=>`<div class="worldMover ${m.hostile?"hostile":""} ${m.icon==="beast"?"beast":""}" data-mid="${m.id}"><span class="moverArt">${moverArt(m.icon)}</span><small>${m.label}</small></div>`).join("")}
+  wrap.innerHTML=movers.map(m=>`<div class="worldMover lp ${m.hostile?"hostile":""} ${m.icon==="beast"?"beast":""}" data-lp="team:${m.label}" data-mid="${m.id}"><span class="moverArt">${moverArt(m.icon)}</span><small>${m.label}</small></div>`).join("")}
  updateMoverPositions();
  if(!window._moverRaf){window._moverRaf=true;
   const loop=()=>{if(screen==="world")updateMoverPositions();requestAnimationFrame(loop)};
@@ -988,13 +1060,13 @@ function renderWorld(){ensureWorld();drawWorldTerrain();applyWorldTransform();
  const visible=S.world.sites.filter(x=>x.discovered&&(x.kind!=="reserved"||town));
  const siteButtons=visible.map(site=>{
   const pct=site.kind==="resource"?clamp(site.stock/site.maxStock*100,0,100):site.kind==="enemy"?clamp(site.hp/site.maxHp*100,0,100):100;
-  return`<button class="worldSite ${site.kind}" style="left:${site.x}%;top:${site.y}%" data-target-id="${site.id}" data-target-kind="${site.kind}" onclick="selectSite('${site.id}')" aria-label="${site.name}"><span class="ic">${site.kind==="enemy"?spr("enemy",8,5,7,site.id.includes("robot")?3:site.id.includes("yokai")?2:site.id.includes("bandit")?1:site.id.includes("alien")?4:0):site.kind==="neutral"?spr("neutral",4,8,Math.min(3,Math.floor((site.x||0)/25)),0):site.id==="forest"?spr("terrain",6,6,1,1):site.id==="mountain"?spr("terrain",6,6,0,2):spr("terrain",6,6,5,3)}</span><b>${site.name}</b><small><i style="width:${pct}%"></i></small></button>`}).join("");
- setHTML($("worldLocs"),`<button class="worldSite colonySite" style="left:52%;top:52%" data-target-id="colony" data-target-kind="colony" onclick="go('colony')" aria-label="${esc(S.colonyName)}"><span class="ic">${buildingSpr({id:"church"})}</span><span class="colonyFlag">${S.flagImage?`<img src="${S.flagImage}" alt="">`:""}</span><b>${esc(S.colonyName)}</b></button>`+siteButtons);
- const clear=[{x:52,y:52,r:30},...visible.map(x=>({x:x.x,y:x.y,r:17}))];
+  return`<button class="worldSite lp ${site.kind}" style="left:${site.x}%;top:${site.y}%" data-lp="site:${site.id}" data-target-id="${site.id}" data-target-kind="${site.kind}" onclick="selectSite('${site.id}')" aria-label="${site.name}"><span class="ic">${site.kind==="enemy"?spr("enemy",8,5,7,site.id.includes("robot")?3:site.id.includes("yokai")?2:site.id.includes("bandit")?1:site.id.includes("alien")?4:0):site.kind==="neutral"?spr("neutral",4,8,Math.min(3,Math.floor((site.x||0)/25)),0):site.id==="forest"?spr("terrain",6,6,1,1):site.id==="mountain"?spr("terrain",6,6,0,2):spr("terrain",6,6,5,3)}</span><b>${site.name}</b><small><i style="width:${pct}%"></i></small></button>`}).join("");
+ setHTML($("worldLocs"),`<button class="worldSite colonySite lp" style="left:52%;top:52%" data-lp="site:colony" data-target-id="colony" data-target-kind="colony" onclick="go('colony')" aria-label="${esc(S.colonyName)}"><span class="ic">${buildingSpr({id:"church"})}</span><span class="colonyFlag">${S.flagImage?`<img src="${S.flagImage}" alt="">`:""}</span><b>${esc(S.colonyName)}</b></button>`+siteButtons);
+ const clear=[{x:52,y:52,r:19},...visible.map(x=>({x:x.x,y:x.y,r:10.5}))];
  drawFog(clear);
  renderWorldMovers();
  const th=S.threat,ang=(+th.angle||0)*Math.PI/180,prog=th.state==="warn"?clamp((S.time-th.warnAt)/360,0,1)*.55:th.state==="battle"?.55+clamp(1-Math.max(0,th.endsAt-S.time)/360,0,1)*.45:0,tx=52+Math.cos(ang)*38*(1-prog),ty=52+Math.sin(ang)*38*(1-prog);
- setHTML($("threatPin"),(th.state==="warn"||th.state==="battle")?`<div class="threatPin" style="left:${tx}%;top:${ty}%" data-target-id="threat" data-target-kind="threat" aria-label="入侵者">${th.icon||icon("threat_beast")}</div>`:"");
+ setHTML($("threatPin"),(th.state==="warn"||th.state==="battle")?`<div class="threatPin" style="left:${tx}%;top:${ty}%" data-target-id="threat" data-target-kind="threat" aria-label="入侵者">${spr("enemy",8,5,0,enemyRow())}</div>`:"");
  const _wsig=selLoc+"|"+worldPanelKind+"|"+JSON.stringify(S.miraclePrefs)+"|"+Math.floor(S.pts)+"|"+S.world.sites.map(x=>x.id+(x.discovered?1:0)+Math.floor(x.stock||x.hp||0)).join(",");
  const _wnow=Date.now();
  setHTML($("miracles"),miracleButtonsHTML());
@@ -1030,11 +1102,11 @@ function drawColonyMap(){const c=$("grid");if(!c||c.dataset.drawn)return;c.datas
  const innerG=ctx.createRadialGradient(40*cell,40*cell,4*cell,40*cell,40*cell,19*cell);
  innerG.addColorStop(0,"rgba(150,190,105,.55)");innerG.addColorStop(.75,"rgba(125,170,90,.34)");innerG.addColorStop(1,"rgba(125,170,90,0)");
  ctx.fillStyle=innerG;ctx.beginPath();ctx.roundRect(ix,iy,iw,iw,cell*2.2);ctx.fill();
- ctx.fillStyle="#9a7a45";ctx.beginPath();ctx.roundRect(42.4*cell,32.4*cell,8.2*cell,6.2*cell,cell*.7);ctx.fill();
- ctx.fillStyle="rgba(255,240,200,.14)";ctx.beginPath();ctx.roundRect(42.7*cell,32.7*cell,7.6*cell,2.2*cell,cell*.6);ctx.fill();
- ctx.strokeStyle="rgba(90,60,30,.4)";ctx.lineWidth=Math.max(2,cell*.09);
- for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(42.8*cell,(33.1+i*.92)*cell);ctx.lineTo(50.2*cell,(33.1+i*.92)*cell);ctx.stroke()}
- for(let i=0;i<70;i++){const x=(43+srnd()*7)*cell,y=(33+srnd()*5.2)*cell;
+ ctx.fillStyle="#9a7a45";ctx.beginPath();ctx.roundRect(43*cell,33.35*cell,6.4*cell,4.55*cell,cell*.55);ctx.fill();
+ ctx.fillStyle="rgba(255,240,200,.14)";ctx.beginPath();ctx.roundRect(43.25*cell,33.6*cell,5.9*cell,1.55*cell,cell*.5);ctx.fill();
+ ctx.strokeStyle="rgba(90,60,30,.42)";ctx.lineWidth=Math.max(2,cell*.09);
+ for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(43.35*cell,(33.9+i*.78)*cell);ctx.lineTo(49.05*cell,(33.9+i*.78)*cell);ctx.stroke()}
+ for(let i=0;i<64;i++){const x=(43.4+srnd()*5.6)*cell,y=(33.8+srnd()*3.7)*cell;
   ctx.strokeStyle="rgba(105,165,70,.75)";ctx.lineWidth=Math.max(1.5,cell*.07);
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-cell*.12,y-cell*.34);ctx.moveTo(x,y);ctx.lineTo(x+cell*.13,y-cell*.3);ctx.stroke()}
  // smooth river: bank, water, highlight
@@ -1050,9 +1122,18 @@ function drawColonyMap(){const c=$("grid");if(!c||c.dataset.drawn)return;c.datas
  ctx.fillStyle="#8a6a45";ctx.fillRect(21.6*cell,39.4*cell,5*cell,2.2*cell);
  ctx.strokeStyle="rgba(62,49,39,.5)";ctx.lineWidth=2;
  for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo((22+i*.8)*cell,39.4*cell);ctx.lineTo((22+i*.8)*cell,41.6*cell);ctx.stroke()}
- ctx.strokeStyle="rgba(255,255,255,.016)";ctx.lineWidth=1;ctx.beginPath();
- for(let i=MAP_IN0;i<=MAP_IN1;i++){ctx.moveTo(i*cell,iy);ctx.lineTo(i*cell,iy+iw);ctx.moveTo(ix,i*cell);ctx.lineTo(ix+iw,i*cell)}
- ctx.stroke();
+ // natural ground decor (no visible grid): grass tufts, stones, flowers, fallen leaves
+ for(let i=0;i<950;i++){const gx=srnd()*MAP_N,gy=srnd()*MAP_N,x=gx*cell,y=gy*cell;
+  if(isRiver(gx,gy)||(gx>42.6&&gx<49.8&&gy>33&&gy<38.3)||Math.abs(gy-40.5)<.75||Math.abs(gx-40.5)<.75)continue;
+  const k=srnd();
+  if(k<.58){ctx.strokeStyle=srnd()<.5?"rgba(205,232,155,.34)":"rgba(38,82,42,.30)";ctx.lineWidth=Math.max(1.4,cell*.07);
+   for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(x+j*cell*.12,y);ctx.quadraticCurveTo(x+j*cell*.2,y-cell*.24,x+j*cell*.28,y-cell*.42);ctx.stroke()}}
+  else if(k<.76){ctx.fillStyle="rgba(118,112,96,.42)";ctx.beginPath();ctx.ellipse(x,y,cell*(.16+srnd()*.18),cell*.11,srnd()*3,0,7);ctx.fill();
+   ctx.fillStyle="rgba(255,255,240,.20)";ctx.beginPath();ctx.ellipse(x-cell*.06,y-cell*.05,cell*.1,cell*.05,-.5,0,7);ctx.fill()}
+  else if(k<.9){ctx.fillStyle=pick(["rgba(255,238,160,.75)","rgba(255,190,205,.72)","rgba(255,255,255,.72)"]);
+   for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(x+Math.cos(j*1.57)*cell*.1,y+Math.sin(j*1.57)*cell*.08,cell*.075,0,7);ctx.fill()}
+   ctx.fillStyle="rgba(232,166,54,.9)";ctx.beginPath();ctx.arc(x,y,cell*.055,0,7);ctx.fill()}
+  else{ctx.fillStyle="rgba(166,124,66,.30)";ctx.beginPath();ctx.ellipse(x,y,cell*.28,cell*.1,srnd()*3,0,7);ctx.fill()}}
  ctx.strokeStyle="rgba(232,196,118,.26)";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(ix,iy,iw,iw,cell*1.2);ctx.stroke();
  if(window._terrainImg){const _im=window._terrainImg,_sw=_im.width/6,_sh=_im.height/6;
   for(let i=0;i<300;i++){const x=Math.floor(srnd()*MAP_N),y=Math.floor(srnd()*MAP_N);
@@ -1072,7 +1153,7 @@ function renderColony(){drawColonyMap();
  setHTML($("blds"),buildingList().filter(b=>b.built||b.building).map(b=>{
   const prog=b.building?`<span class="prog"><i style="width:${Math.round(S.construction.progress/S.construction.total*100)}%"></i></span>`:"";
   const state=b.building?"🚧":b.hp<65?"💨":b.upgradeable?"⬆️":"";
-  return`<button data-bid="${b.id}" class="bld ${b.hp<65?"damaged":""} ${b.upgradeable?"upgradeable":""}" style="left:${b.x/MAP_N*100}%;top:${b.y/MAP_N*100}%;z-index:${100+Math.round(b.y*10)}" onclick="openBuildingInterior('${b.id}')"><span class="bi">${buildingSpr(b)}</span><small>${state}${b.building?"":b.name}</small>${prog}</button>`}).join(""));
+  return`<button data-bid="${b.id}" data-lp="building:${b.id}" class="bld lp ${b.hp<65?"damaged":""} ${b.upgradeable?"upgradeable":""}" style="left:${b.x/MAP_N*100}%;top:${b.y/MAP_N*100}%;z-index:${100+Math.round(b.y*10)}" onclick="openBuildingInterior('${b.id}')"><span class="bi">${buildingSpr(b)}</span><small>${state}${b.building?"":b.name}</small>${prog}</button>`}).join(""));
  const th=S.threat,war=th.state==="warn"||th.state==="battle";
  const rail=$("colonyMiracleRail");rail.classList.toggle("on",war);
  if(war)setHTML(rail,`<div class="skillGrid">${miracleButtonsHTML()}</div>`);
@@ -1092,8 +1173,8 @@ function renderColony(){drawColonyMap();
  const inner=p=>{const st=status(p);return`${bubbleIds.has(p.id)?`<span class="bub">${esc(p.bubble)}</span>`:""}
   <span class="face" style="background:${PERS[p.per].color}">${personSpr(p)}${st?`<span class="statusDot" style="background:${st[0]}" title="${st[1]}"></span>`:""}${p.carry?`<span class="carry">${p.carry}</span>`:""}</span><span class="pname">${PERS[p.per].person} · ${p.dead?"安息":p.label}</span>`};
  const nodes=[...pel.children];
- if(nodes.length!==vis.length||vis.some((p,i)=>+nodes[i].dataset.pid!==p.id)){pel.dataset.sig=sig;pel.innerHTML=vis.map(p=>`<button class="per ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}" data-pid="${p.id}" style="left:${px(p)}%;top:${py(p)}%;z-index:${100+Math.round(p.y*10)}" onclick="selPerson=${p.id};openColonyPanel('detail');render()">${inner(p)}</button>`).join("")}
- else{const changed=pel.dataset.sig!==sig;pel.dataset.sig=sig;vis.forEach((p,i)=>{const n=nodes[i];if(changed){n.innerHTML=inner(p);n.className=`per ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}`}n.style.left=px(p)+"%";n.style.top=py(p)+"%";n.style.zIndex=100+Math.round(p.y*10)})}
+ if(nodes.length!==vis.length||vis.some((p,i)=>+nodes[i].dataset.pid!==p.id)){pel.dataset.sig=sig;pel.innerHTML=vis.map(p=>`<button data-lp="person:${p.id}" class="per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}" data-pid="${p.id}" style="left:${px(p)}%;top:${py(p)}%;z-index:${100+Math.round(p.y*10)}" onclick="selPerson=${p.id};openColonyPanel('detail');render()">${inner(p)}</button>`).join("")}
+ else{const changed=pel.dataset.sig!==sig;pel.dataset.sig=sig;vis.forEach((p,i)=>{const n=nodes[i];if(changed){n.innerHTML=inner(p);n.className=`per lp ${selPerson===p.id?"selected":""} ${p.hero?"hero":""} ${p.dead?"dead":""} ${p.fanatic?"fanatic":""}`}n.style.left=px(p)+"%";n.style.top=py(p)+"%";n.style.zIndex=100+Math.round(p.y*10)})}
  const h=S.time%1440/60;$("night").style.opacity=(h>=19||h<5)?.9:(h>=17||h<7)?.35:0;
  const _cnow=Date.now(),_csig=selPerson+"|"+colonyPanelKind+"|"+vis.map(p=>Math.round(p.hp)+Math.round(p.faith)+(p.dead?1:0)).join(",");
  if(_csig!==renderColony._sig||_cnow-(renderColony._t||0)>=2500||!$("colonyPeople").innerHTML){
@@ -1254,6 +1335,34 @@ function costText(c){return Object.entries(c).map(([k,v])=>({food:"食物",wood:
 function canAfford(c){return Object.entries(c).every(([k,v])=>S.res[k]>=v)}
 function oracleCostToday(){return S.oracleFreeDay===Math.floor(S.time/1440)+1?5:0}
 function statusSym(x){const d=[];if(x.hunger>70)d.push("🍞⚠️");if(x.hp<50)d.push("❤️⚠️");if(x.mood<40)d.push("😟");return d.join(" ")}
+function wallPlan(){const scale=settlementScale().name;
+ return {"營地":{name:"木柵",days:2,total:720,steps:["神父量地，定下界樁","儲備木石","打樁編柵","設門巡守"]},
+ "村落":{name:"夯土木牆",days:3,total:1440,steps:["神父量地，定下牆線","儲備木石","築基夯土","立門加固"]},
+ "小鎮":{name:"青石城牆",days:4,total:2160,steps:["神父量地，定下牆線","儲備木石","打樁築基","砌牆設門","築哨塔巡道"]},
+ "城市":{name:"重城城垣",days:5,total:2880,steps:["神父量地，定下牆線","儲備木石","打樁築基","砌牆合龍","設門築塔","掛旗巡守"]}}[scale]}
+function oracleSteps(o){if(!o)return[];
+ if(o.intent==="build"&&o.build==="wall")return wallPlan().steps;
+ if(o.intent==="build"||o.intent==="buildAny")return["神父傳諭，眾人領命","儲備木石","打樁築基","施工成形","完工回報"];
+ if(o.intent==="explore")return["神父傳諭，眾人領命","備糧整裝","出發探索","帶回所見與物產"];
+ if(o.intent==="stock")return["神父傳諭，眾人領命","下田耕作","收割入倉","糧倉漸實"];
+ if(o.intent==="rest")return["神父傳諭，眾人領命","傷者安歇","神父照料","眾人復原"];
+ if(o.intent==="defend")return["神父傳諭，眾人領命","整備守具","登牆警戒","威脅退去"];
+ if(o.intent==="gather")return["神父傳諭，眾人領命","前往採集","搬運回村","木石入庫"];
+ return["神父傳諭","眾人執行","回報成果"]}
+function oracleStepIndex(o){if(!o)return 0;const steps=oracleSteps(o);
+ if(!o.transmitted)return 0;
+ if(o.intent==="build"||o.intent==="buildAny"){
+  if(o.build&&S.built[o.build])return steps.length;
+  if(S.construction&&(!o.build||S.construction.id===o.build)){
+   const k=clamp(S.construction.progress/Math.max(1,S.construction.total),0,1);
+   return clamp(2+Math.floor(k*(steps.length-2)),2,steps.length-1)}
+  return o.build&&canAfford(BUILDS[o.build].cost)?2:1}
+ if(o.intent==="explore")return S.teams.length?2:1;
+ return S.time-o.start>360?Math.min(2,steps.length-1):1}
+function oracleStepsHTML(o){const steps=oracleSteps(o),cur=oracleStepIndex(o);
+ return `<ol class="oracleSteps">${steps.map((t,i)=>`<li class="${i<cur?"done":i===cur?"now":""}"><i>${i<cur?"✓":i+1}</i><span>${t}</span></li>`).join("")}</ol>`}
+function oracleDeadlineText(o){const left=o.deadline-S.time;
+ return left>2880?"期限寬裕，子民按部就班":left>1440?"尚有數日，工程仍在推進":left>360?"期限將近，神父催促眾人":"期限迫近，須看瓶頸所在"}
 function renderChurch(){
  const doctrineSet=S.doctrines.filter(Boolean).length;
  setHTML($("doctrineStoneBtn"),`<span class="stoneTop"><span class="stoneFlag">${S.flagImage?`<img src="${S.flagImage}" alt="旗幟圖示">`:icon("flag")}</span><span class="stoneText">教義聖文 · 已定 ${doctrineSet}/${settlementScale().doctrines} 條（${settlementScale().name}解鎖）<br><small>按下進入</small></span><span class="stoneGo">›</span></span>`);
@@ -1269,9 +1378,9 @@ function renderChurch(){
    :`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"👑":""}</div><span class="buff">${x.mood>=70?"✨":""}</span><span class="debuff">${statusSym(x)}</span><b>${x.dead?"🕯️":icon("p_"+x.per)} ${PERS[x.per].person}</b><div class="prof">${profIcon(x)} ${x.prof} · 🙏${Math.round(x.faith)} ${faithName(x.faith)}</div></button>`).join("")}</div>`);
  const projCount=(S.construction?1:0)+1;
  $("projCount").textContent=projCount;$("expCount").textContent=S.teams.length;const bc=$("buildingCount");if(bc)bc.textContent=buildingList().filter(b=>b.built).length;
- setHTML($("oracleNow"),S.oracle?`📜 <b>神諭進行中</b>：「<b style="color:#8a6420">${esc(S.oracle.text)}</b>」· 期限第 ${Math.floor(S.oracle.deadline/1440)+1} 日 · 完成獎勵 🔆+3 🙏+3 😊+4`:"📜 <b>神諭進行中</b>：現時無神諭進行中");
- $("oracleBtn").disabled=S.pts<oracleCostToday();$("oracleSendBtn").disabled=S.pts<oracleCostToday();$("oracleBtn").textContent="📜 頒布神諭";
- $("oracleCost").textContent=oracleCostToday()===0?"今日首道神諭免費（🔆0）· 無法理解不扣點（🔆0）":"其後每道神諭 🔆5 · 無法理解不扣點（🔆0）";
+ setHTML($("oracleNow"),S.oracle?`<b>神諭進行中</b>：「<b style="color:#8a6420">${esc(S.oracle.text)}</b>」<br><span class="mut">${oracleDeadlineText(S.oracle)} · 成事之後，神恩微光、信仰漸深、民心漸安。</span>${oracleStepsHTML(S.oracle)}`:"<b>神諭進行中</b>：現時無神諭進行中");
+ $("oracleBtn").disabled=S.pts<oracleCostToday();$("oracleSendBtn").disabled=S.pts<oracleCostToday();$("oracleBtn").textContent="頒布神諭";
+ $("oracleCost").textContent=oracleCostToday()===0?"今日首道神諭免費 · 無法理解不扣點":"其後每道神諭需耗神力 · 無法理解不扣點";
  accrueDailyPoints();const _scale=settlementScale(),_bank=Math.floor(S.ptsClaim.bank||0);
  $("ptsClaimText").innerHTML=`🔆 <b>每日點數</b>：可領 <b>${_bank}</b> 點<br>每日 00:00 重置 · 可累積 2 日 · ${_scale.name}上限 ${_scale.cap}／日（保底 ${Math.ceil(_scale.cap*0.4)}）`;
  $("ptsClaimBtn").disabled=_bank<=0;$("ptsClaimBtn").textContent=_bank>0?`🔆 領取 ${_bank} 點`:"今日已領取"}
@@ -1289,14 +1398,15 @@ function toggleProj(kind){const panel=$("projPanel");
  $("projPanelTitle").textContent=kind==="proj"?"🏗️ 工程資訊":kind==="buildings"?"🏘️ 建築一覽":"🧭 探索資訊";
  $("projPanelBody").innerHTML=rows.map(t=>`<div class="mut" style="padding:6px 0;border-top:1px solid rgba(120,135,150,.45)">${t}</div>`).join("");
  panel.classList.add("on");placeProjPanel()}
-function missionRewardText(r){return Object.entries(r||{}).map(([k,v])=>k==="pts"?`神明點數 +${v}`:k==="faith"?`信仰 +${v}`:`${k} +${v}`).join("、")||"—"}
+function missionRewardText(r){const names={pts:"神恩微光",faith:"信仰漸深",mood:"民心漸安"};
+ return Object.keys(r||{}).map(k=>names[k]||"家園得益").join("、")||"—"}
 function openMissionInfo(){const q=QUESTS[S.questStep],doneGuide=S.questStep>=QUESTS.length;
  const guidePct=doneGuide?100:Math.round(S.questStep/QUESTS.length*100);
  $("missionInfoBody").innerHTML=`<div class="card"><h3>📜 引導使命 ${Math.min(S.questStep+1,5)}/5</h3>
   <div class="missionProgress"><i style="width:${guidePct}%"></i></div>
   <div class="mut">${doneGuide?"引導使命已全部完成。":`<b>標題：</b>${esc(q.text)}<br><b>進度：</b>第 ${S.questStep+1} 項，共 5 項<br><b>獎勵：</b>${missionRewardText(q.reward)}<br><b>狀態：</b>進行中`}</div></div>
  <div class="card"><h3>🌅 每日使命</h3><div class="mut"><b>標題：</b>${esc(DAILY[S.daily.idx])}<br>
-  <b>進度：</b>${S.daily.done?"1/1":"0/1"}<br><b>獎勵：</b>神明點數 +3<br><b>狀態：</b>${S.daily.done?"已完成 ✓":"進行中"}<br>每日遊戲日重置。</div></div>`;
+  <b>進度：</b>${S.daily.done?"1/1":"0/1"}<br><b>獎勵：</b>神恩微光<br><b>狀態：</b>${S.daily.done?"已完成 ✓":"進行中"}<br>每日遊戲日重置。</div></div>`;
  $("missionInfo").classList.add("on")}
 function closeMissionInfo(){$("missionInfo").classList.remove("on")}
 function toggleSettings(){$("settingsPanel").classList.toggle("on")}
@@ -1332,6 +1442,13 @@ function lpDetail(kind){if(kind.startsWith("miracle:")){const k=kind.slice(8),mi
   return`📜 <b>神聖使命</b><br>${q?"引導使命："+q.text+"（"+(S.questStep+1)+"/5）":"引導使命 ✓"}<br>每日使命：${DAILY[S.daily.idx]}${S.daily.done?" ✓":""}`}
  if(kind.startsWith("person:")){const x=S.people[+kind.slice(7)];if(!x)return"";
   return`${icon("p_"+x.per)} <b>${PERS[x.per].person}</b>（${PERS[x.per].name}）${x.hero?" 👑":""}<br>${moodIcon(x.mood)} 心情 ${Math.round(x.mood)} · ❤️ ${Math.round(x.hp)} · 🍞 飢餓 ${Math.round(x.hunger)}<br>${actIcon(x)} ${x.label}${x.team?" · 🧭 探索中":""}`}
+ if(kind.startsWith("building:")){const b=buildingList().find(x=>x.id===kind.slice(9));if(!b)return"";
+  return`<b>${b.name}</b><br>${b.building?"施工中，子民正在築起它。":b.built?(b.hp<65?"受損，待子民修繕。":"完好，守護著家園。"):"尚未興建。"}${b.desc?`<br>${b.desc}`:""}<br>點擊查看內部`}
+ if(kind.startsWith("site:")){const id=kind.slice(5);
+  if(id==="colony")return`<b>${esc(S.colonyName)}</b><br>${settlementScale().name} · 子民在此生活、敬拜與勞作。<br>點擊進入殖民地`;
+  const site=worldSite(id);return site?`<b>${site.name}</b><br>${siteInfo(site)}`:""}
+ if(kind.startsWith("team:")){const label=kind.slice(5);
+  return`<b>${esc(label)}</b><br>${label==="入侵者"||label==="野獸群"?"牠們正逼近家園，子民會按信仰與性格迎戰。":"隊伍沿陸路前行，避開海洋與高山。"}<br>長按查看，點擊地圖可縮放跟隨`}
  const resMap={rFood:["🍞 食物",Math.floor(S.res.food),"農田每日 +"+(S.built.farmUp?CFG.farmYield2:CFG.farmYield)+"，約可支撐 "+(S.people.length?Math.floor(S.res.food/S.people.length):0)+" 日"],
   rWood:["🪵 木材",Math.floor(S.res.wood),"建設材料，探索森林取得"],rStone:["🪨 石材",Math.floor(S.res.stone),"建設材料，探索高山取得"],
   rMed:["💊 藥品",Math.floor(S.res.med),"治療傷者"],rFaith:["🙏 信仰",Math.round(S.faith),"民眾對神明的信任"],
@@ -1353,7 +1470,8 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-lp]
   const c=$("lpCard");c.innerHTML=lpDetail(el.dataset.lp);c.classList.add("on")},LP_MS)},{passive:true});
 ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,e=>{
  if(lpPointerId!==null&&e.pointerId===lpPointerId)lpCancel();
- if(lpShownPointerId!==null&&e.pointerId===lpShownPointerId){$("lpCard").classList.remove("on");lpShownPointerId=null}},{passive:true}));
+ if(lpShownPointerId!==null&&e.pointerId===lpShownPointerId){lpShownPointerId=null;
+  clearTimeout(window._lpHide);window._lpHide=setTimeout(()=>$("lpCard").classList.remove("on"),6000)}},{passive:true}));
 document.addEventListener("pointermove",e=>{if(lpPointerId!==null&&e.pointerId===lpPointerId&&
  Math.hypot(e.clientX-lpX,e.clientY-lpY)>LP_MOVE_PX)lpCancel()},{passive:true});
 document.addEventListener("scroll",()=>{if(lpPointerId!==null)lpCancel()},{passive:true,capture:true});
@@ -1534,8 +1652,8 @@ window.addEventListener("orientationchange",()=>{oracleBaseH=0;setTimeout(syncOr
 $("oracleInput").addEventListener("focus",()=>{syncOracleViewport();setTimeout(syncOracleViewport,120);setTimeout(syncOracleViewport,350);clearInterval(oracleSyncTimer);oracleSyncTimer=setInterval(syncOracleViewport,400)});
 $("oracleInput").addEventListener("blur",()=>setTimeout(syncOracleViewport,120));
 function openOracle(){oracleBaseH=Math.max(window.innerHeight,window.visualViewport?visualViewport.height:0);
- document.body.classList.add("oracleOpen");$("oracleScreen").classList.add("on");syncOracleViewport();$("priestFig").innerHTML=icon("priest");
- $("priestStat").textContent=`🧎 ${S.priest.name} · ${S.priest.rank} · ${S.priest.faith<25?"信心動搖":S.priest.faith<40?"傳諭遲緩":"信心堅定"}`;
+ document.body.classList.add("oracleOpen");$("oracleScreen").classList.add("on");syncOracleViewport();$("priestFig").innerHTML=sprRect("church",52,158,62,82);
+ $("priestStat").textContent=`${S.priest.name} · ${S.priest.rank} · ${S.priest.faith<25?"信心動搖":S.priest.faith<40?"傳諭遲緩":"信心堅定"}`;
  $("oracleChips").innerHTML=CHIPS.map(c=>`<button class="chip" onclick="document.getElementById('oracleInput').value='${c}';oraclePreview()">${c}</button>`).join("");
  $("oracleInput").value="";oraclePreview();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{lockOracleScroll();$("oracleInput").focus();syncOracleViewport()}));
@@ -1548,11 +1666,11 @@ function closeOracle(){const scr=$("oracleScreen");oracleBaseH=0;clearInterval(o
  unlockOracleScroll();syncBottomInset();setTimeout(syncBottomInset,350);render()}
 function oraclePreview(){const t=$("oracleInput").value.trim(),cost=oracleCostToday();$("oracleSendBtn").disabled=S.pts<cost;
  if(!t){$("mono").textContent=priestSituation();
-  $("oracleHint").textContent=cost===0?"🔆0":"🔆5";return}
+  $("oracleHint").textContent=cost===0?"今日首道免費":"需耗神力";return}
  const r=parseOracle(t);
  $("mono").textContent=r?`主是說「${r.label}」嗎……我明白了，會這樣傳給民眾。`
   :"主啊……這句話我未能領會。試試「建城牆」「探索森林」「先儲糧」「全員休息治療」「加強防守」。";
- $("oracleHint").textContent=r?`✅${r.label} · 🔆${cost} · 📅1 · 🔆+3 🙏+3`:"❓ 🔆0"}
+ $("oracleHint").textContent=r?`神父領會：${r.label} · 成事後神恩微光、信仰漸深`:"神父尚未領會 · 不扣點"}
 function issueTextOracle(){const text=$("oracleInput").value.trim().slice(0,60);
  const r=parseOracle(text);
  if(!r){toast("神父未能領會，不扣點");oraclePreview();return}
@@ -1561,13 +1679,16 @@ function issueTextOracle(){const text=$("oracleInput").value.trim().slice(0,60);
  if(S.pts<cost){toast("點數不足，未頒布");return}
  S.pts-=cost;if(cost===0)S.oracleFreeDay=Math.floor(S.time/1440)+1;
  const transmitDelay=S.priest.faith<25?720:S.priest.faith<40?240:60;
- S.oracle={intent:r.intent,build:r.build||null,loc:r.loc||null,label:r.label,text,start:S.time,transmitAt:S.time+transmitDelay,transmitted:false,deadline:S.time+1440+transmitDelay,
+ const oracleDays=r.intent==="build"&&r.build==="wall"?wallPlan().days:r.intent==="build"||r.intent==="buildAny"?2:1;
+ S.oracle={intent:r.intent,build:r.build||null,loc:r.loc||null,label:r.label,text,start:S.time,transmitAt:S.time+transmitDelay,transmitted:false,deadline:S.time+oracleDays*1440+transmitDelay,
   base:{built:Object.values(S.built).filter(Boolean).length,mat:S.res.wood+S.res.stone,food:S.res.food,explored:S.flags.explored||0,repelled:!!S.flags.threatRepelled}};
  S.flags.oracleIssued=true;
- log(`神諭下達：「${text}」。${S.priest.name}覆述「${r.label}」，${transmitDelay>60?"心中動搖，傳諭較慢":"逐人傳播"}，子民按信仰與性格回應。${cost?`（點數 −${cost}）`:"（今日首道免費）"}`);
+ log(`神諭下達：「${text}」。${S.priest.name}覆述「${r.label}」，${transmitDelay>60?"心中動搖，傳諭較慢":"逐人傳播"}，子民按信仰與性格回應。`);
  alivePeople().forEach(p=>{if(!p.team&&p.faith>35){p.until=0;say(p,S.threat.state!=="none"?"fear":"happy")}});
  if(navigator.vibrate)navigator.vibrate(18);
- closeOracle();toast(`神諭已頒布：${r.label}`);checkQuests();save();render()}
+ const scr=$("oracleScreen");scr.classList.add("transmitting");$("oracleSendBtn").disabled=true;
+ $("mono").textContent="主啊，我已領受。這就去傳給子民。";
+ setTimeout(()=>{scr.classList.remove("transmitting");closeOracle();toast(`神諭已頒布：${r.label}`);checkQuests();save();render()},900)}
 function executeOracleIntent(){const o=S.oracle;if(!o||o.transmitted)return;o.transmitted=true;
  log(`神父已把「${o.label}」傳遍家園，信徒先動起來，其餘子民陸續跟隨。`);
  if(o.intent==="explore"){const n=S.teams.length;dispatchTeam(o.loc,"auto","神諭方向");
@@ -1588,7 +1709,7 @@ function settleOracle(ok){const name=S.oracle.label;S.oracle=null;
  if(ok){S.pts+=CFG.oracleReward.pts;S.faith=clamp(S.faith+CFG.oracleReward.faith,0,100);moodAll(CFG.oracleReward.mood);
   S.priest.mood=clamp(S.priest.mood+3,0,100);
   S.flags.oracleDone=(S.flags.oracleDone||0)+1;S.flags.dailyOracleDay=Math.floor(S.time/1440)+1;
-  log(`神諭「${name}」已成。神父回報，民眾感受到引導，幸福上升。`);toast("神諭成功：點數 +3、信仰 +3");
+  log(`神諭「${name}」已成。神父回報，民眾感受到引導，幸福上升。`);toast("神諭成事：神恩微光，信仰漸深");
   showDialog("free","神明的方向沒錯。我們做到了。")}
  else{log(`神諭「${name}」未在期限內完成。神父回報瓶頸所在，先看清再下新的方向。`);toast("神諭未完成，可改下另一道");
   showDialog("cautious","差了一點……不是我們不努力，是時間不夠。")}
@@ -1597,8 +1718,8 @@ function startBuild(id){const b=BUILDS[id];if(S.built[id]||S.construction||!canA
  Object.entries(b.cost).forEach(([k,v])=>S.res[k]-=v);
  const workers=alivePeople().filter(p=>!p.team&&!p.build).sort((a,b2)=>PERS[b2.per].work-PERS[a.per].work).slice(0,2);
  workers.forEach(p=>{p.build=id;p.label="施工";p.tx=b.x+rnd(-1.7,1.7);p.ty=b.y+rnd(1,2.4)});
- S.construction={id,progress:0,total:b.min,workers:workers.map(p=>p.id)};
- log(`神諭方向：興建${b.name}。${workers.map(p=>PERS[p.per].person).join("、")}開始施工。`);toast("開始興建"+b.name);save();render()}
+ S.construction={id,progress:0,total:id==="wall"?wallPlan().total:b.min,workers:workers.map(p=>p.id)};
+ log(`神諭方向：興建${id==="wall"?wallPlan().name:b.name}。${workers.map(p=>PERS[p.per].person).join("、")}開始施工。`);toast("開始興建"+(id==="wall"?wallPlan().name:b.name));save();render()}
 function finishBuild(){const id=S.construction.id,b=BUILDS[id];S.built[id]=true;
  S.construction.workers.forEach(i=>{S.people[i].build=null});S.construction=null;
  log(`${b.name}建成。家園又穩固了一分。`);toast(b.name+"建成");checkQuests();save()}
@@ -1946,7 +2067,9 @@ function tick(){window._lastTick=Date.now();const dt=S.speed==="demo"?CFG.demoMi
   c.progress+=dt*rate;if(c.progress>=c.total)finishBuild()}
  for(let i=S.teams.length-1;i>=0;i--)if(S.time>=S.teams[i].returnAt){finishTeam(S.teams[i]);S.teams.splice(i,1)}
  threatTick(dt);
- if(S.oracle){if(!S.oracle.transmitted&&S.time>=(S.oracle.transmitAt||0))executeOracleIntent();if(oracleDone())settleOracle(true);else if(S.time>=S.oracle.deadline)settleOracle(false)}
+ if(S.oracle){if(S.oracle.deadline-S.oracle.start>5*1440+720)S.oracle.deadline=S.oracle.start+(S.oracle.build==="wall"?wallPlan().days:2)*1440;
+  if(!S.oracle.transmitted&&S.time>=(S.oracle.transmitAt||0))executeOracleIntent();
+  if(S.oracle.transmitted&&S.oracle.intent==="build"&&S.oracle.build&&!S.built[S.oracle.build]&&!S.construction&&canAfford(BUILDS[S.oracle.build].cost))startBuild(S.oracle.build);if(oracleDone())settleOracle(true);else if(S.time>=S.oracle.deadline)settleOracle(false)}
  const period=Math.floor(S.time/360),day=Math.floor(S.time/1440);
  if(day>S.lastDay){S.lastDay=day;dailySettle(false)}
  else if(period>S.lastPeriod){S.lastPeriod=period;if(Math.random()<.25)autoEvent()}
@@ -1982,11 +2105,24 @@ function drawWorldTerrain(){const c=$("worldTerrain");if(!c||c.dataset.drawn)ret
 function fixSitesOnLand(){ensureWorld();S.world.sites.forEach(site=>{let x=site.x/100,y=site.y/100,tries=0;
  while((worldHeight(x,y)<.48||worldHeight(x,y)>.8)&&tries<80){x=.52+Math.cos(tries*2.4)*(.12+tries*.004);y=.52+Math.sin(tries*2.4)*(.12+tries*.004);tries++}
  site.x=Math.round(x*100);site.y=Math.round(y*100)})}
+function dewhiteSheet(name){try{const raw=getComputedStyle(document.documentElement).getPropertyValue("--sh-"+name).trim();
+ const m=raw.match(/url\(["']?(.*?)["']?\)/);if(!m)return;const im=new Image();
+ im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,c.width,c.height),px=d.data;
+  for(let i=0;i<px.length;i+=4){const r=px[i],g=px[i+1],b=px[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+   if(mx>226&&mx-mn<24)px[i+3]=Math.round(px[i+3]*clamp((246-mx)/20,0,1))}
+  x.putImageData(d,0,0);document.documentElement.style.setProperty("--sh-"+name,`url(${c.toDataURL("image/webp",.92)})`)}catch(e){}};
+ im.src=m[1]}catch(e){}}
 function initArt(){const set=(id,h)=>{const e=$(id);if(e)e.innerHTML=h};
  const resRect=i=>sprRect("miracle",24+i*120.5,506,110,110);
  set("resFoodIco",resRect(0));set("resWoodIco",resRect(1));set("resStoneIco",resRect(2));
  set("resMedIco",resRect(3));set("resFaithIco",resRect(5));set("resPtsIco",resRect(6));
- set("altarArt",spr("church",7,6,1,0));set("candleArt",spr("church",7,6,5,0));
+ set("altarArt",sprRect("church",158,52,118,88));set("candleArt",sprRect("church",720,48,58,96));
+ set("oracleAltar",sprRect("church",158,52,118,88));
+ set("oracleCandles",sprRect("church",720,48,58,96)+sprRect("church",790,48,58,96));
+ set("priestFig",sprRect("church",52,158,62,82));
+ dewhiteSheet("enemy");dewhiteSheet("neutral");
  drawWorldTerrain();fixSitesOnLand()}
 let tickN=0;load();initArt();go("colony");showOfflineReport();setInterval(tick,1000);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});addEventListener("beforeunload",save);
 </script></body></html>
