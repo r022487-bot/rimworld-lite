@@ -650,6 +650,65 @@ header .tr{min-height:34px}header h1{white-space:nowrap;overflow:hidden;text-ove
 #colonyWorld.lod-mid .prop.sm{display:none}
 #colonyWorld.lod-mid .prop .spr{filter:none}
 @media (prefers-reduced-motion:reduce){#people .per{transition:none}.prop.fire .spr{animation:none}}
+
+/* ===== 修正批7：沙盒色塊／棄等角／背景重畫／接地／鍵盤只神父／去黃框／拖奇蹟鎖頁 ===== */
+/* 世界：WorldBox 式低解像色塊，像素邊清晰；近景才看繪本紋理 */
+#worldSandbox{image-rendering:pixelated;image-rendering:crisp-edges}
+#worldMap{background:#2f7fc4}
+#worldMap.world-far #worldTerrain{opacity:0!important}
+#worldMap.world-mid #worldSandbox{opacity:.62}#worldMap.world-mid #worldTerrain{opacity:.55}
+#worldMap.world-near #worldSandbox{opacity:.12}#worldMap.world-near #worldTerrain{opacity:1}
+/* 殖民地：棄等角菱形底，物件裁走地磚底盤，只留樹冠／井身／火堆並接地影 */
+.prop:after{content:"";position:absolute;left:50%;bottom:-3px;width:72%;height:12px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(46,35,28,.42),rgba(46,35,28,.12) 58%,transparent 74%);z-index:-1}
+.prop .spr{clip-path:inset(0 3% 25% 3% round 48% 48% 16% 16%)}
+.prop.well .spr{clip-path:inset(0 5% 18% 5% round 42% 42% 14% 14%)}
+.prop.fire .spr{clip-path:inset(0 8% 16% 8% round 50% 50% 18% 18%)}
+.prop.rock .spr{clip-path:inset(8% 4% 22% 4% round 48% 48% 18% 18%)}
+/* 黃框取消：選中／瞄準改柔光與深暖棕細邊 */
+.worldSite.dropHot,.threatPin.dropHot{outline:none!important;box-shadow:0 0 0 3px rgba(255,248,220,.9),0 0 0 6px rgba(92,73,56,.55),0 10px 24px rgba(46,35,28,.4)!important}
+#colonyWorld.lod-far .per.selected .face,.per.selected .face{outline:none!important;box-shadow:0 0 0 3px rgba(255,248,220,.95),0 4px 10px rgba(46,35,28,.4)!important}
+button:focus-visible{outline:2px solid rgba(92,73,56,.75);outline-offset:2px}
+/* 另外畫的聖殿背景：石拱牆、彩窗光、石磚地台；祭壇燭台神父同一地平線接地 */
+#oracleScreen{background:radial-gradient(ellipse at 50% -12%,rgba(255,232,170,.72),transparent 46%),linear-gradient(180deg,#241a10 0,#3a2b1c 46%,#2e2419 68%,#1c1712 100%)!important}
+.priestScene{isolation:isolate;border-radius:22px;background:
+ radial-gradient(ellipse at 50% 8%,rgba(255,236,180,.5),transparent 42%),
+ repeating-linear-gradient(0deg,transparent 0 34px,rgba(20,14,8,.28) 34px 36px),
+ repeating-linear-gradient(90deg,transparent 0 58px,rgba(20,14,8,.2) 58px 60px),
+ linear-gradient(180deg,#4a3826 0 58%,#6b543a 58.2%,#54402c 72%,#3b2d20 100%)!important;
+ box-shadow:inset 0 0 0 1px rgba(232,196,118,.28),inset 0 -42px 54px rgba(0,0,0,.42),0 16px 36px rgba(0,0,0,.3)}
+.priestScene:before{content:"";position:absolute;left:50%;top:4%;width:min(340px,82%);height:62%;transform:translateX(-50%);border-radius:999px 999px 18px 18px;background:linear-gradient(180deg,rgba(255,240,196,.34),rgba(255,214,130,.1) 62%,transparent);box-shadow:inset 0 0 0 2px rgba(232,196,118,.34),inset 0 0 54px rgba(255,226,150,.28);z-index:0;pointer-events:none}
+.priestScene:after{content:"";position:absolute;left:4%;right:4%;bottom:9%;height:34%;background:repeating-linear-gradient(90deg,transparent 0 54px,rgba(24,16,10,.32) 54px 56px),repeating-linear-gradient(0deg,transparent 0 22px,rgba(24,16,10,.3) 22px 24px),linear-gradient(180deg,rgba(214,188,146,.2),rgba(70,52,34,.28));transform:perspective(420px) rotateX(46deg);transform-origin:bottom;border-radius:50% 50% 12px 12px;z-index:0;pointer-events:none}
+.oracleAltar,.oracleCandles,.priestFig,.mono{position:relative;z-index:2}
+.oracleAltar{position:absolute!important}
+.oracleAltar:after{content:"";position:absolute;left:50%;bottom:-9px;width:88%;height:24px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(20,12,6,.58),rgba(20,12,6,.18) 58%,transparent 74%);z-index:-1}
+.oracleCandles{position:absolute!important;top:118px!important;left:0;right:0;align-items:flex-end}
+.oracleCandles .spr{position:relative}
+.oracleCandles:before,.oracleCandles:after{content:"";position:absolute;bottom:-7px;width:58px;height:16px;border-radius:50%;background:radial-gradient(ellipse,rgba(20,12,6,.55),transparent 72%)}
+.oracleCandles:before{left:5%}.oracleCandles:after{right:5%}
+.priestFig:after{content:"";position:absolute;left:50%;bottom:1px;width:76px;height:18px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(20,12,6,.58),rgba(20,12,6,.16) 60%,transparent 75%);z-index:-1}
+.priestFig{position:relative}
+/* 教堂祭壇同樣接地，不浮空 */
+.altar{background:radial-gradient(ellipse at 50% 0,rgba(255,238,190,.72),transparent 52%),repeating-linear-gradient(0deg,transparent 0 32px,rgba(92,73,56,.12) 32px 34px),linear-gradient(180deg,#f3e7cf 0 62%,#cbb58d 62.3%,#a98d64 100%)!important;border:1.5px solid rgba(138,100,32,.55);border-radius:20px;box-shadow:inset 0 -30px 38px rgba(92,73,56,.22)}
+.altarIcon,.candles{position:relative}
+.altarIcon:after{content:"";position:absolute;left:50%;bottom:0;width:min(260px,72%);height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(62,49,39,.45),rgba(62,49,39,.12) 60%,transparent 75%)}
+.candles:after{content:"";position:absolute;left:50%;bottom:-3px;width:86px;height:16px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(62,49,39,.42),transparent 72%)}
+/* 鍵盤彈起：只顯示神父（連獨白、祭壇、燭台一併收起），留建議與輸入 */
+#oracleScreen.kb .oracleAltar,#oracleScreen.kb .oracleCandles,#oracleScreen.kb .mono{display:none!important}
+#oracleScreen.kb .priestScene{padding:2px 2px 0!important;justify-content:center;min-height:86px!important;height:86px!important}
+#oracleScreen.kb .priestFig{margin:0 auto;height:82px;width:70px}
+#oracleScreen.kb .priestFig .spr{width:62px}
+/* 人口總覽：中文解釋，無 emoji */
+.popExplain{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:4px 0 9px}
+.popStat{background:rgba(255,251,238,.72);border:1px solid rgba(169,124,36,.45);border-radius:12px;padding:7px 9px;color:#33291a}
+.popStat b{display:block;font-size:15px}.popStat span{display:block;font-size:11.5px;line-height:1.45;color:#5c4938;margin-top:2px}
+.popWarn{grid-column:1/-1;background:rgba(255,240,220,.9);border:1px solid rgba(176,96,64,.5);border-radius:12px;padding:7px 9px;color:#6b3a24;font-size:12.5px;line-height:1.55}
+#s-church .popcard .prof{font-size:12.5px;line-height:1.5}
+.popState{font-size:11.5px;color:#7a4b32;font-weight:700}
+/* 拖奇蹟鎖頁：欄、按鈕、幽靈全程不傳捲動 */
+#worldMiracleRail,#colonyMiracleRail,.skillWrap,.skillBtn{touch-action:none!important;overscroll-behavior:none!important;-webkit-user-select:none;user-select:none}
+#worldMiracleRail .skillGrid,#colonyMiracleRail .skillGrid{overflow:visible!important;touch-action:none!important}
+body.miracleDragging{overflow:hidden!important;overscroll-behavior:none!important}
+body.miracleDragging #app{pointer-events:none}
 </style></head><body>
 <div id="app">
 <header>
@@ -711,7 +770,7 @@ header .tr{min-height:34px}header h1{white-space:nowrap;overflow:hidden;text-ove
    <button onclick="toggleProj('proj')">🏗️ 工程 <span id="projCount">0</span></button>
    <button onclick="toggleProj('exp')">🧭 探索 <span id="expCount">0</span></button>
    <button onclick="toggleProj('buildings')">🏘️ 建築一覽 <span id="buildingCount">0</span></button></div>
-  <h3 style="margin-top:14px">👥 人口總覽</h3><div id="popOverview"></div>
+  <h3 style="margin-top:14px">人口總覽</h3><div id="popOverview"></div>
  </details>
 </section>
 </div>
@@ -1337,14 +1396,19 @@ function drawColonyMap(){const c=$("grid");if(!c||c.dataset.drawn)return;c.datas
  const sun=ctx.createRadialGradient(34*cell,30*cell,2*cell,40*cell,40*cell,34*cell);
  sun.addColorStop(0,"rgba(255,244,190,.20)");sun.addColorStop(.55,"rgba(255,240,180,.07)");sun.addColorStop(1,"rgba(255,240,180,0)");
  ctx.fillStyle=sun;ctx.fillRect(0,0,c.width,c.height);
- ctx.strokeStyle="rgba(232,196,118,.20)";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(ix,iy,iw,iw,cell*1.2);ctx.stroke();
- if(window._terrainImg){const _im=window._terrainImg,_sw=_im.width/6,_sh=_im.height/6;
-  for(let i=0;i<300;i++){const x=Math.floor(srnd()*MAP_N),y=Math.floor(srnd()*MAP_N);
-   if(x>=MAP_IN0-1&&x<MAP_IN1+1&&y>=MAP_IN0-1&&y<MAP_IN1+1)continue;
-   if(isRiver(x,y))continue;
-   const _c=Math.floor(srnd()*3),_r=srnd()<.65?1:2,inset=3;
-   ctx.drawImage(_im,_sw*_c+inset,_sh*_r+inset,_sw-2*inset,_sh-2*inset,(x-.5)*cell,(y-.5)*cell,cell*2,cell*1.65)}}}
-(()=>{const im=new Image();im.onload=()=>{window._terrainImg=im;const c=$("grid");if(c){delete c.dataset.drawn;drawColonyMap()}};im.src=getComputedStyle(document.documentElement).getPropertyValue("--sh-terrain").slice(4,-1)})();
+ // 外圍荒野手繪樹叢與岩石：無等角菱形底盤，與建築人物同一視角
+ for(let i=0;i<340;i++){const gx=srnd()*MAP_N,gy=srnd()*MAP_N;
+  if(gx>=MAP_IN0-1&&gx<MAP_IN1+1&&gy>=MAP_IN0-1&&gy<MAP_IN1+1)continue;
+  if(isRiver(gx,gy))continue;
+  const x=gx*cell,y=gy*cell;
+  if(srnd()<.78){ctx.fillStyle="rgba(62,49,39,.28)";ctx.beginPath();ctx.ellipse(x,y+cell*.42,cell*.72,cell*.2,0,0,7);ctx.fill();
+   ctx.fillStyle="#6b4a2c";ctx.fillRect(x-cell*.07,y,cell*.14,cell*.46);
+   for(let j=0;j<5;j++){const a=j/5*6.283;ctx.fillStyle=j%2?"rgba(62,112,58,.92)":"rgba(86,140,70,.94)";
+    ctx.beginPath();ctx.arc(x+Math.cos(a)*cell*.34,y-cell*.28+Math.sin(a)*cell*.2,cell*(.34+srnd()*.14),0,7);ctx.fill()}
+   ctx.fillStyle="rgba(150,196,110,.75)";ctx.beginPath();ctx.arc(x-cell*.18,y-cell*.48,cell*.28,0,7);ctx.fill()}
+  else{ctx.fillStyle="rgba(62,49,39,.24)";ctx.beginPath();ctx.ellipse(x,y+cell*.24,cell*.55,cell*.15,0,0,7);ctx.fill();
+   ctx.fillStyle="rgba(128,122,108,.95)";ctx.beginPath();ctx.ellipse(x,y,cell*.5,cell*.34,-.25,0,7);ctx.fill();
+   ctx.fillStyle="rgba(226,222,204,.65)";ctx.beginPath();ctx.ellipse(x-cell*.15,y-cell*.12,cell*.24,cell*.12,-.4,0,7);ctx.fill()}}}
 function buildingList(){const hp=id=>clamp((S.buildingHp&&S.buildingHp[id])??100,0,100);
  const list=[{id:"church",name:"教堂",icon:"b_church",x:40,y:40,built:true,click:"go('church')",hp:hp("church")},
  {id:"camp",name:"營地",icon:"b_camp",x:33.5,y:35.7,built:true,hp:hp("camp"),upgradeable:!S.built.campUp},
@@ -1399,7 +1463,7 @@ function renderColony(){drawColonyMap();
   setHTML($("detail"),`<h3>${personSpr(p)} ${PERS[p.per].person}${p.hero?" · 英雄":""}</h3>
   <div class="mut">${p.prof} · ${PERS[p.per].name} · ${Math.floor(p.age)}歲 · ${p.dead?"安息":p.label}${p.inside?"（室內）":""}${p.fanatic?" · 狂信徒":""}<br>信仰 ${Math.round(p.faith)}（${faithName(p.faith)}）</div>
   <div class="bars">${bar("心情",p.mood,"#e8c476")}${bar("生命",p.hp,"#7fc97f")}${bar("飢餓",p.hunger,"#e07a6a")}${bar("信仰",p.faith,"#c9a7ff")}</div>
-  <div class="chips">${S.people.filter(x=>!x.buried).map(x=>`<button class="chip ${x.id===p.id?"on":""}" onclick="selPerson=${x.id};render()">${personSpr(x)} ${PERS[x.per].person}</button>`).join("")}</div>`)}
+`)}
  setHTML($("colonyPeople"),S.people.filter(x=>!x.buried).map(x=>`<button class="colonyPerson ${x.id===(S.people[selPerson]||S.people[0]).id?"on":""}" onclick="selPerson=${x.id};openColonyPanel('detail');render()"><span>${personSpr(x)} <b>${PERS[x.per].person}</b><br><small>${x.prof} · 信仰${Math.round(x.faith)} ${faithName(x.faith)}${x.inside?" · 室內":""}</small></span>${statLine(x)}</button>`).join(""));
  setHTML($("log"),S.log.slice(0,12).map(t=>`<div>${esc(t)}</div>`).join("")||`<div>—</div>`)}
  syncColonyPanel();if(selectedBuilding)renderBuildingInterior()}
@@ -1474,7 +1538,7 @@ function makePanelDrag(panelId,headId,closeId,resizeId,wrapEl,key,place){
    maxH:Math.max(120,wrap.clientHeight-panel.offsetTop-76)};
   nx=drag.ox;ny=drag.oy;nw=drag.ow;nh=drag.oh;
   (handle||head).setPointerCapture(e.pointerId);e.preventDefault()});
- document.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;
+ document.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();
   const panel=$(panelId),wrap=wrapEl();
   if(drag.mode==="move"){
    nx=clamp(e.clientX-drag.dx,4,Math.max(4,wrap.clientWidth-panel.offsetWidth-4));
@@ -1554,7 +1618,7 @@ makePanelDrag("projPanel","projPanelHead","projPanelClose","projPanelResize",vie
 function costText(c){return Object.entries(c).map(([k,v])=>({food:"食物",wood:"木材",stone:"石材",med:"藥品"}[k])+v).join("、")}
 function canAfford(c){return Object.entries(c).every(([k,v])=>S.res[k]>=v)}
 function oracleCostToday(){return S.oracleFreeDay===Math.floor(S.time/1440)+1?5:0}
-function statusSym(x){const d=[];if(x.hunger>70)d.push("🍞⚠️");if(x.hp<50)d.push("❤️⚠️");if(x.mood<40)d.push("😟");return d.join(" ")}
+function statusSym(x){const d=[];if(x.dead)d.push("安息");if(x.hunger>70)d.push("飢餓");if(x.hp<50&&!x.dead)d.push("受傷");if(x.mood<40&&!x.dead)d.push("心情低落");return d.join("、")}
 function wallPlan(){const scale=settlementScale().name;
  return {"營地":{name:"木柵",days:2,total:720,steps:["神父量地，定下界樁","儲備木石","打樁編柵","設門巡守"]},
  "村落":{name:"夯土木牆",days:3,total:1440,steps:["神父量地，定下牆線","儲備木石","築基夯土","立門加固"]},
@@ -1591,11 +1655,16 @@ function renderChurch(){
  const altarText=$("altarText");if(altarText)altarText.textContent=!S.flagImage?"立教之始：先定旗幟，讓子民有可望之標記。":!S.doctrines.some(Boolean)?"立教之始：寫下第一條教義，讓聖文有第一句話。":!S.flags.oracleIssued?"立教之始：頒下首道神諭，讓子民知道方向。":`${S.priest.name}守在祭壇前，子民的禱聲如燭火未熄。`;
  const hungry=alive.filter(x=>x.hunger>70).length,hurt=alive.filter(x=>x.hp<50).length,low=alive.filter(x=>x.mood<40).length;
  const many=alive.length>12;
- setHTML($("popOverview"),`<div class="mut">👥<b style="color:#1d2833">${alive.length}</b> 🏘️${inCity} 🧭${alive.length-inCity} · ${moodIcon(avgM)}${avgM} · 🛏️${beds()}
-  ${hungry?`· <span class="warn">🍞⚠️${hungry}</span>`:""}${hurt?`· <span class="warn">❤️⚠️${hurt}</span>`:""}${low?`· <span class="warn">😟${low}</span>`:""}</div>
+ setHTML($("popOverview"),`<div class="popExplain">
+   <div class="popStat"><b>人口 ${alive.length} 人</b><span>現住子民，影響勞動力與神恩產點。</span></div>
+   <div class="popStat"><b>城內 ${inCity} 人 · 遠行 ${alive.length-inCity} 人</b><span>城內負責耕作建設；遠行者探索或採集。</span></div>
+   <div class="popStat"><b>平均心情 ${avgM}</b><span>民心總體狀態，太低會停工、動搖甚至離開。</span></div>
+   <div class="popStat"><b>床位 ${beds()} 張</b><span>可容納人口；床位不足，難民難以留下。</span></div>
+   ${(hungry||hurt||low)?`<div class="popWarn">須留意：${[hungry?`飢餓 ${hungry} 人`:"",hurt?`受傷 ${hurt} 人`:"",low?`心情低落 ${low} 人`:""].filter(Boolean).join("、")}。糧食、治療與安慰，能使他們復原。</div>`:""}
+  </div>
   <div class="popgrid popscroll">${S.people.filter(x=>!x.buried).map(x=>many
-   ?`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"👑":""}</div><b>${x.dead?"🕯️":icon("p_"+x.per)} ${PERS[x.per].person}</b><div>${profIcon(x)} 🙏${Math.round(x.faith)}</div>${statusSym(x)?`<div>${statusSym(x)}</div>`:""}</button>`
-   :`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"👑":""}</div><span class="buff">${x.mood>=70?"✨":""}</span><span class="debuff">${statusSym(x)}</span><b>${x.dead?"🕯️":icon("p_"+x.per)} ${PERS[x.per].person}</b><div class="prof">${profIcon(x)} ${x.prof} · 🙏${Math.round(x.faith)} ${faithName(x.faith)}</div></button>`).join("")}</div>`);
+   ?`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"英雄":""}</div><b>${personSpr(x)} ${PERS[x.per].person}</b><div class="prof">${x.prof} · 信仰 ${Math.round(x.faith)}（${faithName(x.faith)}）</div>${statusSym(x)?`<div class="popState">${statusSym(x)}</div>`:""}</button>`
+   :`<button class="popcard lp" data-lp="person:${x.id}" onclick="selPerson=${x.id};go('colony')"><div class="heroMark">${x.hero?"英雄":""}</div><b>${personSpr(x)} ${PERS[x.per].person}</b><div class="prof">${x.prof} · 信仰 ${Math.round(x.faith)}（${faithName(x.faith)}）<br>心情 ${Math.round(x.mood)} · 生命 ${Math.round(x.hp)} · 飢餓 ${Math.round(x.hunger)}</div>${statusSym(x)?`<div class="popState">${statusSym(x)}</div>`:""}</button>`).join("")}</div>`);
  const projCount=(S.construction?1:0)+1;
  $("projCount").textContent=projCount;$("expCount").textContent=S.teams.length;const bc=$("buildingCount");if(bc)bc.textContent=buildingList().filter(b=>b.built).length;
  setHTML($("oracleNow"),S.oracle?`<b>神諭進行中</b>：「<b style="color:#8a6420">${esc(S.oracle.text)}</b>」<br><span class="mut">${oracleDeadlineText(S.oracle)} · 成事之後，神恩微光、信仰漸深、民心漸安。</span>${oracleStepsHTML(S.oracle)}`:"<b>神諭進行中</b>：現時無神諭進行中");
@@ -2034,15 +2103,19 @@ function castMiracle(k,target){const mi=MIRACLES[k],m=strength();if(S.pts<mi.cos
   return{hot,inMap:!!inMap&&!inPanel}}
  document.addEventListener("pointerdown",e=>{const btn=e.target.closest(".skillBtn[data-miracle]");
   if(!btn||e.isPrimary===false||(e.pointerType==="mouse"&&e.button!==0))return;
+  e.preventDefault();e.stopPropagation();
   drag={id:e.pointerId,k:btn.dataset.miracle,sx:e.clientX,sy:e.clientY,moved:false,t0:Date.now()};
-  try{btn.setPointerCapture(e.pointerId)}catch(err){}});
+  document.body.classList.add("miracleDragging");
+  try{btn.setPointerCapture(e.pointerId)}catch(err){}},{passive:false});
+ document.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:false,capture:true});
+ document.addEventListener("touchstart",e=>{if(e.target.closest&&e.target.closest(".skillBtn[data-miracle]"))e.preventDefault()},{passive:false,capture:true});
  document.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;
   if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>10){drag.moved=true;
    const g=ghost();g.textContent=icon(MIRACLES[drag.k].icon).replace(/<[^>]*>/g,"")||"⚡";g.classList.add("on")}
   if(drag.moved){const g=ghost();g.style.left=e.clientX+"px";g.style.top=e.clientY+"px";
    clearHot();const t=targetAt(e.clientX,e.clientY);g.classList.add("on");
    if(t.hot)t.hot.classList.add("dropHot");e.preventDefault()}});
- const end=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+ const end=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;document.body.classList.remove("miracleDragging");
   ghost().classList.remove("on");clearHot();
   if(!d.moved){if(Date.now()-d.t0<1500)toast("拖拉奇蹟圖示至目標施放 · 長按看資訊");return}
   const t=targetAt(e.clientX,e.clientY);
@@ -2056,7 +2129,7 @@ function castMiracle(k,target){const mi=MIRACLES[k],m=strength();if(S.pts<mi.cos
   if((S.miraclePrefs.confirm||friendlyRisk)&&!confirm(`向「${targetName}」施放${mi.name}？🔆−${mi.cost}${friendlyRisk?"\n⚠️ 近處有子民，可能誤傷。":""}`))return;
   castMiracle(d.k,{id:targetId,name:targetName})};
  document.addEventListener("pointerup",end);
- document.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.id){drag=null;ghost().classList.remove("on");clearHot()}});
+ document.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.id){drag=null;document.body.classList.remove("miracleDragging");ghost().classList.remove("on");clearHot()}});
  document.addEventListener("click",e=>{if(e.target.closest(".skillBtn[data-miracle]")){e.preventDefault();e.stopPropagation()}},true);
 })();
 /* ===== 事件：子民自行商量 ===== */
@@ -2309,10 +2382,19 @@ function worldHeight(x,y){const n=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*4375
  let h=noise(x*4,y*4)*.55+noise(x*9,y*9)*.3+noise(x*20,y*20)*.15;
  const dx=x-.52,dy=y-.52;h+=.28-Math.sqrt(dx*dx+dy*dy)*.55;return h}
 function drawWorldSandbox(){const c=$("worldSandbox");if(!c||c.dataset.drawn)return;c.dataset.drawn="1";
- const x=c.getContext("2d"),W=c.width,H=c.height,cell=10;
- for(let j=0;j<H;j+=cell)for(let i=0;i<W;i+=cell){const h=worldHeight((i+cell/2)/W,(j+cell/2)/H);
-  x.fillStyle=h<.38?"#2f7fc4":h<.43?"#69b7d8":h<.47?"#e8d28a":h<.58?"#79b657":h<.68?"#4e8f4a":h<.78?"#7d9a58":h<.86?"#9a8f7a":"#f2f0e6";
-  x.fillRect(i,j,cell,cell)}}
+ const x=c.getContext("2d"),W=c.width,H=c.height,cols=150,rows=184,cw=W/cols,ch=H/rows,hs=[];
+ for(let j=0;j<rows;j++){hs[j]=[];for(let i=0;i<cols;i++)hs[j][i]=worldHeight((i+.5)/cols,(j+.5)/rows)}
+ const col=h=>h<.36?"#2b74b8":h<.415?"#57a8d2":h<.455?"#a8d3d8":h<.485?"#ecd28c":h<.575?"#86bd5c":h<.665?"#5da352":h<.74?"#3f7f4a":h<.82?"#8d9271":h<.885?"#9a8f7a":"#f4f1e4";
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const h=hs[j][i];x.fillStyle=col(h);x.fillRect(i*cw,j*ch,cw+1,ch+1);
+  const sea=h<.455,nearSea=(hs[j][i-1]<.455||hs[j][i+1]<.455||(hs[j-1]&&hs[j-1][i]<.455)||(hs[j+1]&&hs[j+1][i]<.455));
+  if(!sea&&nearSea){x.fillStyle="rgba(255,252,230,.85)";x.fillRect(i*cw,j*ch,cw+1,2)}
+  if(h>=.665&&h<.74&&((i*31+j*17)%5===0)){x.fillStyle="rgba(24,74,38,.55)";x.beginPath();x.arc((i+.5)*cw,(j+.5)*ch,cw*.42,0,7);x.fill()}
+  if(h>=.82&&h<.885&&((i*13+j*29)%4===0)){x.fillStyle="rgba(70,62,52,.4)";x.beginPath();x.moveTo(i*cw,(j+1)*ch);x.lineTo((i+.5)*cw,j*ch);x.lineTo((i+1)*cw,(j+1)*ch);x.fill()}}
+ // 緩慢雲影感：靜態柔影，遠景有活地圖氣息
+ for(let k=0;k<9;k++){const cx=((k*173)%100)/100*W,cy=((k*257)%100)/100*H;
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,120+(k%3)*45);
+  g.addColorStop(0,"rgba(255,255,255,.13)");g.addColorStop(.65,"rgba(40,70,90,.07)");g.addColorStop(1,"rgba(40,70,90,0)");
+  x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,150+(k%3)*45,58+(k%4)*14,-.25,0,7);x.fill()}}
 function drawWorldTerrain(){drawWorldSandbox();const c=$("worldTerrain");if(!c||c.dataset.drawn)return;c.dataset.drawn="1";const x=c.getContext("2d"),W=c.width,H=c.height,img=x.createImageData(W,H);
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const u=i/W,v=j/H,h=worldHeight(u,v),o=(j*W+i)*4;let r,g,b;
   if(h<.38){r=62;g=116;b=145}else if(h<.43){r=126;g=175;b=190}else if(h<.47){r=222;g=205;b=160}
@@ -2322,12 +2404,16 @@ function drawWorldTerrain(){drawWorldSandbox();const c=$("worldTerrain");if(!c||
  // rivers downhill-ish curves
  x.strokeStyle="rgba(86,160,196,.9)";x.lineCap="round";
  [[.68,.18,.58,.38,.52,.55,.46,.82],[.25,.25,.36,.42,.44,.58,.38,.9]].forEach(p=>{x.lineWidth=7;x.beginPath();x.moveTo(p[0]*W,p[1]*H);x.bezierCurveTo(p[2]*W,p[3]*H,p[4]*W,p[5]*H,p[6]*W,p[7]*H);x.stroke()});
- // forest clusters + mountain ridges from terrain sheet
- const sheet=new Image();sheet.onload=()=>{const sw=sheet.width/6,sh=sheet.height/6;
-  for(let k=0;k<260;k++){const u=((k*37)%100)/100,v=((k*61)%100)/100,h=worldHeight(u,v);
-   if(h>.58&&h<.72)x.drawImage(sheet,sw*(k%3)+3,sh*1+3,sw-6,sh-6,u*W-18,v*H-15,36,30);
-   if(h>=.78&&k%2===0)x.drawImage(sheet,sw*(k%3)+3,sh*2+3,sw-6,sh-6,u*W-22,v*H-18,44,36)}
-  c.dataset.art="1"};sheet.src=getComputedStyle(document.documentElement).getPropertyValue("--sh-terrain").slice(4,-1)}
+ // 近景手繪樹冠與山脊：無等角地磚底盤
+ for(let k=0;k<520;k++){const u=((k*37)%1000)/1000,v=((k*61)%1000)/1000,h=worldHeight(u,v),px=u*W,py=v*H;
+  if(h>.56&&h<.74){x.fillStyle="rgba(62,49,39,.22)";x.beginPath();x.ellipse(px,py+7,13,4,0,0,7);x.fill();
+   x.fillStyle=k%2?"rgba(52,102,54,.9)":"rgba(76,132,66,.9)";
+   x.beginPath();x.arc(px,py,10+(k%4)*2,0,7);x.arc(px-8,py+4,8,0,7);x.arc(px+8,py+4,8,0,7);x.fill();
+   x.fillStyle="rgba(168,208,128,.7)";x.beginPath();x.arc(px-4,py-5,5,0,7);x.fill()}
+  if(h>=.78&&k%2===0){x.fillStyle="rgba(62,49,39,.2)";x.beginPath();x.ellipse(px,py+12,20,5,0,0,7);x.fill();
+   x.fillStyle="rgba(132,124,108,.96)";x.beginPath();x.moveTo(px-20,py+12);x.lineTo(px,py-18);x.lineTo(px+20,py+12);x.closePath();x.fill();
+   x.fillStyle="rgba(246,243,230,.95)";x.beginPath();x.moveTo(px-7,py-6);x.lineTo(px,py-18);x.lineTo(px+7,py-6);x.lineTo(px+2,py-3);x.lineTo(px-2,py-6);x.closePath();x.fill()}}
+ c.dataset.art="1"}
 function fixSitesOnLand(){ensureWorld();S.world.sites.forEach(site=>{let x=site.x/100,y=site.y/100,tries=0;
  while((worldHeight(x,y)<.48||worldHeight(x,y)>.8)&&tries<80){x=.52+Math.cos(tries*2.4)*(.12+tries*.004);y=.52+Math.sin(tries*2.4)*(.12+tries*.004);tries++}
  site.x=Math.round(x*100);site.y=Math.round(y*100)})}
