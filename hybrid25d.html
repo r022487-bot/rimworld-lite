@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>混合2.5D試驗 v9 動作移動修正 80格測試</title>
+<title>混合2.5D試驗 v10 移動戰鬥顯示修正 80格測試</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#f3e8cf;font-family:"PingFang HK","Microsoft JhengHei",sans-serif;color:#f3e6cf}
@@ -16,23 +16,23 @@ button.on{background:#d9a94e;color:#fffaf0;font-weight:700}
 #stat{position:absolute;left:8px;top:8px;background:rgba(30,22,14,.72);padding:5px 10px;border-radius:8px;font-size:13px;pointer-events:none}
 .hp{position:absolute;transform:translate(-50%,-100%);pointer-events:none;text-align:center}
 .hp .lab{font-size:10px;background:rgba(30,22,14,.72);border-radius:4px;padding:1px 5px;display:inline-block}
-.hp .bar{width:24px;height:4px;background:#5a4632;border:1px solid rgba(30,22,14,.85);margin:2px auto 0}
+.hp .bar{width:30px;height:5px;background:#5a4632;border:1px solid rgba(30,22,14,.85);margin:2px auto 0}
 .hp .bar i{display:block;height:100%;background:#8fce6a}
 footer{padding:7px 10px;background:#efe0bd;font-size:12.5px;color:#7a6238;line-height:1.45}
 #gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(43,33,24,.85);font-size:16px;z-index:5;text-align:center;padding:20px}
 </style></head><body><div id="app">
-<header><b>混合2.5D v9 · 動作移動</b>
+<header><b>混合2.5D v10 · 移動戰鬥</b>
 <button data-scale="0" class="sc on">營</button><button data-scale="1" class="sc">村</button><button data-scale="2" class="sc">鎮</button><button data-scale="3" class="sc">城</button>
 <button data-dir="agri" class="dir on">農</button><button data-dir="trade" class="dir">貿</button><button data-dir="faith" class="dir">信</button><button data-dir="war" class="dir">戰</button>
 <button id="expand">開拓</button><button id="battle">戰鬥模擬</button><button id="reset">重置</button><button id="timeBtn">早</button><span id="fps">-- FPS</span></header>
-<div id="stage"><div id="stat">v9 動作移動 · 載入圖集……</div><div id="gate">載入中……</div></div>
-<footer>v9 試驗（假數據，未接入主遊戲）：人物放大、行路腳步郁、沿路讓路、門口進出、回屋睡覺、戰鬥蓄勢斬擊收招。保留十字路、四象限、四規模四方向、開拓、早午晚凌晨漸變光、粒子上限100。拖動平移、雙指縮放、輕點人物選取。Three.js CDN，離線不可用。</footer>
+<div id="stage"><div id="stat">v10 移動戰鬥 · 載入圖集……</div><div id="gate">載入中……</div></div>
+<footer>v10 試驗（假數據，未接入主遊戲）：面向跟實際位移、腳步按距離、側移讓路唔倒後、入屋附件全隱藏、英雄接近才出招。保留十字路、四象限、四規模四方向、開拓、早午晚凌晨漸變光、粒子上限100。拖動平移、雙指縮放、輕點人物選取。Three.js CDN，離線不可用。</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="hybrid-v9-assets.js?v=9"></script>
+<script src="hybrid-v10-assets.js?v=10"></script>
 <script>
 "use strict";
-const ASSETS=window.HYBRID_V9_ASSETS||{};
+const ASSETS=window.HYBRID_V10_ASSETS||{};
 const PROF_GENDER=['m','f','m','f','m','f','f','m','m'];
 const PROF_COLOR=[0x7fae56,0x5d8a4a,0x9a8a76,0xb07a4a,0x6a9ab0,0x7a8ab0,0x8ab07a,0xd98a4b,0xe3c36a];
 const PROF=["農夫","伐木工","石匠","工匠","探索者","守衛","藥師","商販","神父"];
@@ -45,7 +45,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---------- renderer / camera ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;
-renderer.setPixelRatio(Math.min(1.75,window.devicePixelRatio||1));
+renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1)); /* iPhone 60fps cap */
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xdcebc2);
@@ -273,6 +273,13 @@ function drawGround(){
     g.fillStyle=rnd()<.5?'rgba(126,168,92,.10)':'rgba(196,220,152,.10)';
     g.beginPath();g.ellipse(px,py,r,r*(.45+rnd()*.4),rnd()*3,0,7);g.fill();
   }
+  if(PAT.grass){ /* dual-layer offset grass blend: kills square boundaries */
+    for(const[sc,rot,al,ox,oy]of[[1.9,.35,.16,0,0],[1.13,-.62,.13,173,97]]){
+      g.save();g.globalAlpha=al;g.translate(cx+ox,cy+oy);g.rotate(rot);g.scale(sc,sc);
+      g.fillStyle=g.createPattern(PAT.grass,'repeat');
+      g.fillRect(-GC,-GC,GC*2,GC*2);g.restore();
+    }
+  }
   for(let i=0;i<1500;i++){g.fillStyle=rnd()<.5?'rgba(110,148,84,.16)':'rgba(190,214,150,.16)';
     g.fillRect(rnd()*GC,rnd()*GC,2+rnd()*5,2+rnd()*4)}
   for(let i=0;i<130;i++){g.fillStyle=['rgba(246,240,220,.5)','rgba(242,208,106,.45)','rgba(232,154,176,.4)'][i%3];
@@ -301,8 +308,12 @@ function drawGround(){
   function roadRect(x,z,w,d,alpha){
     g.save();g.globalAlpha=alpha;
     /* feathered grime edge: widening translucent dirt strokes */
-    g.shadowColor='rgba(150,120,80,.55)';g.shadowBlur=14;
-    g.fillStyle='rgba(190,160,110,.35)';
+    for(let k=3;k>=1;k--){ /* feathered edge bands, no hard seam */
+      g.fillStyle='rgba(190,160,110,'+(.10+.08*(3-k))+')';
+      g.fillRect(X(x-w/2)-k*5,Y(z-d/2)-k*5,w*GS+k*10,d*GS+k*10);
+    }
+    g.shadowColor='rgba(150,120,80,.45)';g.shadowBlur=18;
+    g.fillStyle='rgba(190,160,110,.28)';
     g.fillRect(X(x-w/2),Y(z-d/2),w*GS,d*GS);g.shadowBlur=0;
     g.fillStyle=roadPat;g.fillRect(X(x-w/2),Y(z-d/2),w*GS,d*GS);
     g.fillStyle=scaleLevel>=2?'rgba(244,236,214,.34)':'rgba(236,210,170,.30)';
@@ -991,7 +1002,7 @@ function makeUnit(o){
     ring=new THREE.Mesh(new THREE.CircleGeometry(.52,24),
       new THREE.MeshBasicMaterial({color:o.profColor,transparent:true,opacity:.5,depthWrite:false}));
     ring.rotation.x=-Math.PI/2;ring.position.set(start[0],.025,start[1]);
-    ring.scale.set(1,.62,1);ring.renderOrder=2;scene.add(ring);
+    ring.scale.set(1,.62,1);ring.renderOrder=2;ring.visible=false;scene.add(ring); /* v10: no permanent profession ring */
   }
   const el=document.createElement('div');el.className='hp';
   el.innerHTML='<span class="lab">'+o.name+'</span><div class="bar"><i style="width:'+o.hp+'%"></i></div>';
@@ -1001,7 +1012,7 @@ function makeUnit(o){
     gender:o.gender||'m',flash:0,battle:null,citizen:!!o.citizen,spawned:false,
     path:null,pathI:0,wait:rnd()*1.5,stuckT:0,lastX:start[0],lastZ:start[1],
     idle:'stand',task:'walk',action:'stand',tint:o.tint||0xffffff,prio:o.prio||2,fxKind:o.fxKind,
-    vx:0,vz:0,heading:0,walkPhase:rnd()*4,flipX:1,state:'wait',stateT:rnd()*1.5,queue:[],act:'stand',actDur:2,enterCol:null,homeCol:null,inside:false,slot:o.slot||0};
+    vx:0,vz:0,heading:0,walkPhase:rnd()*4,flipX:1,faceX:1,faceZ:0,lastMoveX:0,lastMoveZ:0,occluded:false,baseOpacity:1,state:'wait',stateT:rnd()*1.5,queue:[],act:'stand',actDur:2,enterCol:null,homeCol:null,inside:false,slot:o.slot||0};
   units.push(u);return u;
 }
 function setFrame(u,action){
@@ -1011,11 +1022,18 @@ function setFrame(u,action){
   }
   u.sp.scale.set(u.h*f.aspect*(u.flipX||1),u.h,1);
 }
+const STRIDE_CYCLE=.58; /* one full 4-frame cycle per .58 cell travelled */
+function advanceStride(u,moved){ /* distance-driven feet: no sliding */
+  if(moved>.0005)u.walkPhase+=moved/STRIDE_CYCLE*4;
+}
 function walkFrame(u,dx,dz,carrying){
-  const i=Math.floor(u.walkPhase)%4;
-  if(carrying)return'carry'+i;
-  if(Math.abs(dx)>Math.abs(dz)*.72){u.flipX=dx<0?-1:1;return'walk'+i}
-  u.flipX=1;return(dz<0?'back':'front')+(i%2);
+  /* facing ONLY from actual net displacement, with deadzone + hysteresis */
+  const d=Math.hypot(dx,dz);
+  if(d>.012){u.faceX=dx/d;u.faceZ=dz/d}
+  const i=((Math.floor(u.walkPhase)%4)+4)%4;
+  if(carrying){if(Math.abs(u.faceX)>.25)u.flipX=u.faceX<0?-1:1;return'carry'+i}
+  if(Math.abs(u.faceX)>Math.abs(u.faceZ)*.72){u.flipX=u.faceX<0?-1:1;return'walk'+i}
+  u.flipX=1;return(u.faceZ<0?'back':'front')+(i%2);
 }
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();
   im.onload=()=>res(im);im.onerror=rej;im.src=src})}
@@ -1044,7 +1062,7 @@ function placeProps(){
     const hh=h*1.45;sp.center.set(.5,0);sp.scale.set(hh*f.aspect,hh,1);sp.position.set(x,0,z);
     propsGroup.add(sp);propsGroup.add(blob(hh*.36,x,z,.26));
     placed.push([x,z]);if(placed.length>=maxProps)break;
-    if(rad>0)colliders.push({x,z,r:rad,type:'prop'});
+    colliders.push({x,z,r:Math.max(.24,rad),type:'prop'}); /* lamp posts etc. always collide */
   }
   if(typeof _gridCache!=='undefined')_gridCache=null;
 }
@@ -1066,10 +1084,15 @@ function makeFogAndSelection(){
     sp.scale.set(17,5.2,1);sp.position.set(p[0],2.2,p[1]);sp.renderOrder=7;
     fogGroup.add(sp);fogSprites.push({sp,x:p[0],z:p[1],phase:i*1.7});
   });
-  if(atlas.fog){
-    const ringF=gridTex(atlas.fog,5,2,4,0,2);
-    selectionRing=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.9),
-      new THREE.MeshBasicMaterial({map:ringF.tex,transparent:true,opacity:.95,
+  { /* v10 selection: thin pale-gold ground ellipse at feet, selected only */
+    const c=document.createElement('canvas');c.width=128;c.height=80;
+    const g=c.getContext('2d');g.strokeStyle='rgba(232,196,106,.95)';g.lineWidth=5;
+    g.beginPath();g.ellipse(64,40,56,32,0,0,7);g.stroke();
+    g.strokeStyle='rgba(255,240,190,.55)';g.lineWidth=2;
+    g.beginPath();g.ellipse(64,40,49,26,0,0,7);g.stroke();
+    const tex=new THREE.CanvasTexture(c);
+    selectionRing=new THREE.Mesh(new THREE.PlaneGeometry(1.55,.97),
+      new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.9,
         depthWrite:false,depthTest:false}));
     selectionRing.rotation.x=-Math.PI/2;selectionRing.renderOrder=8;
     selectionRing.visible=false;scene.add(selectionRing);
@@ -1082,6 +1105,7 @@ function selectUnit(u){
 function selectAt(cx,cy){
   let best=null,bd=56;
   for(const u of units){
+    if(u.inside||!u.sp.visible)continue; /* indoor: no hit area */
     projV.set(u.x,u.h*.55,u.z).project(camera);
     const sx=(projV.x*.5+.5)*stage.clientWidth,sy=(-projV.y*.5+.5)*stage.clientHeight;
     const d=Math.hypot(sx-cx,sy-cy);
@@ -1121,12 +1145,12 @@ function updateTime(dt){
     f.sp.material.opacity=fogOp*.75;
     f.sp.position.x=f.x+Math.sin(performance.now()*.00008+f.phase)*2.2;
   }
-  if(selectionRing&&selectedUnit){
+  if(selectionRing&&selectedUnit&&!selectedUnit.inside&&selectedUnit.sp.visible){
     selectionRing.visible=true;
     const pulse=1+Math.sin(performance.now()*.005)*.07;
     selectionRing.scale.set(pulse,pulse,1);
     selectionRing.position.set(selectedUnit.x,.05,selectedUnit.z);
-  }
+  }else if(selectionRing)selectionRing.visible=false;
   document.getElementById('timeBtn').textContent=PERIODS[i];
 }
 document.getElementById('timeBtn').onclick=()=>{
@@ -1141,7 +1165,7 @@ Promise.all(['male','female','enemies','props','effects','fog','terrain','walk',
   const STARTS=[[0,10],[0,-10],[10,0],[-10,0],[14,7],[-14,-7],[7,14],[-7,-14],[0,17]];
   PROF.forEach((name,i)=>{
     const u=makeUnit({name,frames:citizenFrames(PROF_GENDER[i]),gender:PROF_GENDER[i],
-      h:2.5,route:[STARTS[i]],slot:i,speed:1.55+rnd()*.55,hp:62+Math.floor(rnd()*38),
+      h:2.5,route:[STARTS[i]],slot:i,speed:name==='守衛'?1.8:1.45+rnd()*.15,hp:62+Math.floor(rnd()*38),
       citizen:name!=='守衛',profColor:PROF_COLOR[i],
       prio:name==='神父'?3:name==='守衛'?4:2});
     u.state='wait';u.stateT=.3+i*.35;
@@ -1156,8 +1180,8 @@ Promise.all(['male','female','enemies','props','effects','fog','terrain','walk',
   makeFogAndSelection();
   buildSettlement();refreshClutter(false);assignHomes();
   gate.style.display='none';
-  stat.textContent='子民 9/9 · 營地 · v9 動作移動試驗';
-}).catch(()=>{gate.textContent='v9 圖集載入失敗，請檢查網絡後重開。'});
+  stat.textContent='子民 9/9 · 營地 · v10 移動戰鬥試驗';
+}).catch(()=>{gate.textContent='v10 圖集載入失敗，請檢查網絡後重開。'});
 
 /* ---------- combat demo: professionals FGO-style (original), citizens simple ---------- */
 let battleActive=false;const battleFx=[],battleSpawned=[];
@@ -1369,10 +1393,14 @@ function tryMove(u,dx,dz){
 function moveBattle(u,tx,tz,sp,dt){
   const dx=tx-u.x,dz=tz-u.z,d=Math.hypot(dx,dz);
   if(d<.18)return true;
-  const step=Math.min(d,sp*dt);
-  u.flipX=dx<-.1?-1:dx>.1?1:u.flipX;
-  u.walkPhase+=step*2.4;
+  const step=Math.min(d,sp*dt),bx=u.x,bz=u.z;
   tryMove(u,dx/d*step,dz/d*step);
+  if((u.x-bx)*dx/d+(u.z-bz)*dz/d<0){u.x=bx;u.z=bz} /* never backward */
+  const mx=u.x-bx,mz=u.z-bz,moved=Math.hypot(mx,mz);
+  advanceStride(u,moved);
+  if(moved>.012){u.faceX=mx/moved;u.faceZ=mz/moved;
+    if(Math.abs(u.faceX)>.25)u.flipX=u.faceX<0?-1:1}
+  u.lastMoveX=mx;u.lastMoveZ=mz;
   return Math.hypot(tx-u.x,tz-u.z)<.22;
 }
 function applyHit(attacker,t,skill){
@@ -1427,47 +1455,62 @@ function stepBattleUnit(u,dt){
     syncUnitSprite(u,dt,battleFrame(u));return;
   }
   if(b.phase==='idle'){
-    moveBattle(u,b.home[0],b.home[1],3.2,dt);
+    moveBattle(u,b.home[0],b.home[1],2.2,dt);
     if(b.t<=0&&foes.length){
       b.target=foes[Math.floor(rnd()*foes.length)];b.atk++;b.skill=b.atk%3===0;
       b.phase='approach';b.t=4.5;
     }
-  }else if(b.phase==='approach'){
+  }else if(b.phase==='approach'){ /* APPROACH: never pose out of range */
     const t=b.target;
-    if(!t||t.hp<=0)b.phase='reposition';
+    if(!t||t.hp<=0){b.phase='reposition';b.t=2}
     else{
-      const range=b.ranged?4.4:1.65;
+      const range=b.ranged?4.4:1.2;
       const ang=(b.slot*1.15)+(b.side>0?Math.PI:0);
       const tx=t.x+Math.cos(ang)*range,tz=t.z+Math.sin(ang)*range;
       const d=Math.hypot(t.x-u.x,t.z-u.z);
-      const dash=b.skill&&d>5&&(u.fxKind==='special'||u.fxKind==='final');
+      const hero=u.fxKind==='special'||u.fxKind==='final';
+      const dash=hero&&d>range+.6;
       if(dash){b.ghostT-=dt;if(b.ghostT<=0){spawnGhost(u);b.ghostT=.05}}
       u.vx=tx-u.x;u.vz=tz-u.z;
-      if(moveBattle(u,tx,tz,dash?8.5:4.6,dt)||Math.abs(d-range)<.28||b.t<=0){b.phase='windup';b.t=.3;b.hitDone=false}
+      moveBattle(u,tx,tz,dash?5.0:2.6,dt);
+      const d2=Math.hypot(t.x-u.x,t.z-u.z);
+      if(Math.abs(d2-range)<.3||(!b.ranged&&d2<=1.35)){
+        b.phase='windup';b.t=hero?.32:.24;b.hitDone=false;
+      }else if(b.t<=0){b.phase='reposition';b.t=2} /* unreachable: cancel, no pose */
     }
-  }else if(b.phase==='windup'){
+  }else if(b.phase==='windup'){ /* WINDUP only inside range */
     const t=b.target;
-    if(t)u.flipX=t.x<u.x?-1:1;
-    if(b.t<=0){b.phase='strike';b.t=.2;
-      if(t&&t.hp>0){
+    if(!t||t.hp<=0){b.phase='reposition';b.t=2}
+    else{
+      u.flipX=t.x<u.x?-1:1;u.faceX=u.flipX;u.faceZ=0;
+      if(b.t<=0){b.phase='strike';b.t=.16;
         if(b.ranged)spawnProjectile(u,t,b.skill);
-        else if(Math.hypot(t.x-u.x,t.z-u.z)<2.15)applyHit(u,t,b.skill);
+        else{ /* STRIKE lunge forward step, hit only on strike frame */
+          const dx=t.x-u.x,dz=t.z-u.z,d=Math.hypot(dx,dz)||1;
+          if(d<2.0)tryMove(u,dx/d*.32,dz/d*.32);
+          if(Math.hypot(t.x-u.x,t.z-u.z)<1.75){applyHit(u,t,b.skill);b.hitDone=true}
+        }
         if(b.skill)hitstop=.05;
       }
     }
   }else if(b.phase==='strike'){
-    if(b.t<=0){b.phase='recover';b.t=.38}
+    if(b.t<=0){b.phase='recover';b.t=.28}
   }else if(b.phase==='recover'){
     if(b.t<=0){b.phase='reposition';b.t=4}
   }else{ /* reposition to home / surround spacing, no stacking */
     u.vx=b.home[0]-u.x;u.vz=b.home[1]-u.z;
-    if(moveBattle(u,b.home[0],b.home[1],4.2,dt)||b.t<=0){b.phase='idle';b.t=.5+rnd()*.9}
+    if(moveBattle(u,b.home[0],b.home[1],2.4,dt)||b.t<=0){b.phase='idle';b.t=.5+rnd()*.9}
   }
-  /* separation from other combatants */
+  /* separation: lateral only, capped, never pushes backward */
   for(const v of battleUnits()){
     if(v===u||v.hp<=0)continue;
     const sx=u.x-v.x,sz=u.z-v.z,sd=Math.hypot(sx,sz);
-    if(sd>.001&&sd<1.05)tryMove(u,sx/sd*(1.05-sd)*.5,sz/sd*(1.05-sd)*.5);
+    if(sd>.001&&sd<1.05){
+      let fx=u.faceX,fz=u.faceZ;const fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;
+      const px=-fz,pz=fx; /* perpendicular */
+      const lat=(sx*px+sz*pz)/sd,amt=Math.min(.06,Math.abs(lat)*(1.05-sd)*.5);
+      tryMove(u,px*Math.sign(lat||1)*amt,pz*Math.sign(lat||1)*amt);
+    }
   }
   syncUnitSprite(u,dt,battleFrame(u));
 }
@@ -1496,7 +1539,7 @@ function stepCitizenBattle(u,dt){
     if(score>best){best=score;fleeX=r[0];fleeZ=r[1]}}
   const dx=fleeX-u.x,dz=fleeZ-u.z;
   moveBattle(u,fleeX,fleeZ,nd<4?4.4:2.8,dt);
-  syncUnitSprite(u,dt,walkFrame(u,dx,dz,false));
+  syncUnitSprite(u,dt,walkFrame(u,u.lastMoveX||dx,u.lastMoveZ||dz,false));
 }
 
 /* ---------- movement: A* preferring roads, separation, yield ---------- */
@@ -1682,33 +1725,42 @@ function stepCitizen(u,dt){
       const dx=tx-u.x,dz=tz-u.z,d=Math.hypot(dx,dz);
       if(d<.38){u.pathI++}
       else{
-        /* desired velocity with separation + right-side yield */
-        let desX=dx/d*u.speed,desZ=dz/d*u.speed,speedMul=1;
+        /* desired velocity: separation ONLY lateral (perpendicular),
+           capped at 40% speed, so nobody is pushed backward */
+        const fwdX=dx/d,fwdZ=dz/d,perpX=-fwdZ,perpZ=fwdX;
+        let lat=0,speedMul=1;
         for(const v of units){
           if(v===u||v.inside||v.battle)continue;
           const sx=u.x-v.x,sz=u.z-v.z,sd=Math.hypot(sx,sz);
           if(sd<.001||sd>1.6)continue;
-          desX+=sx/sd*(1.6-sd)*1.5;desZ+=sz/sd*(1.6-sd)*1.5;
-          const ahead=(-sx*dx/d-sz*dz/d)/sd;
+          lat+=(sx*perpX+sz*perpZ)/sd*(1.6-sd)*1.1; /* side-step away */
+          const ahead=(-sx*fwdX-sz*fwdZ)/sd;
           if(ahead>.55&&sd<1.5){
-            desX+=-dz/d*(1.5-sd)*1.6;desZ+=dx/d*(1.5-sd)*1.6; /* step right */
-            if((u.prio||2)<(v.prio||2))speedMul=.4;
-            else if((u.prio||2)===(v.prio||2)&&u.phase>v.phase)speedMul=.6;
+            lat+=(1.5-sd)*1.2; /* step right */
+            if((u.prio||2)<(v.prio||2))speedMul=.35;
+            else if((u.prio||2)===(v.prio||2)&&u.phase>v.phase)speedMul=.55;
           }
         }
-        desX*=speedMul;desZ*=speedMul;
-        /* smooth acceleration / turning */
+        lat=clamp(lat,-u.speed*.4,u.speed*.4);
+        let desX=(fwdX*u.speed+perpX*lat)*speedMul;
+        let desZ=(fwdZ*u.speed+perpZ*lat)*speedMul;
+        /* smooth acceleration / turning, forward component never negative */
         const accel=5.5*dt;
         u.vx+=clamp(desX-u.vx,-accel,accel);u.vz+=clamp(desZ-u.vz,-accel,accel);
-        for(const v of units){if(v===u||v.inside||v.battle)continue;
-          const sx=u.x-v.x,sz=u.z-v.z,sd=Math.hypot(sx,sz);
-          if(sd>.001&&sd<.8)tryMove(u,sx/sd*(.8-sd)*.6,sz/sd*(.8-sd)*.6)}
+        const fwdComp=u.vx*fwdX+u.vz*fwdZ;
+        if(fwdComp<0){u.vx-=fwdX*fwdComp;u.vz-=fwdZ*fwdComp} /* no backward drift */
         const beforeX=u.x,beforeZ=u.z;
         tryMove(u,u.vx*dt,u.vz*dt);
-        const moved=Math.hypot(u.x-beforeX,u.z-beforeZ);
-        u.walkPhase+=moved*2.6; /* feet tied to actual speed */
-        u.heading=Math.atan2(u.vx,u.vz);
-        setFrame(u,walkFrame(u,u.vx,u.vz,u.carrying));
+        if((u.x-beforeX)*fwdX+(u.z-beforeZ)*fwdZ<0){
+          u.x=beforeX;u.z=beforeZ; /* axis-clamp artefact: never step backward */
+          tryMove(u,perpX*lat*dt,perpZ*lat*dt);
+          if((u.x-beforeX)*fwdX+(u.z-beforeZ)*fwdZ<0){u.x=beforeX;u.z=beforeZ}
+        }
+        const mx=u.x-beforeX,mz=u.z-beforeZ,moved=Math.hypot(mx,mz);
+        advanceStride(u,moved); /* feet by distance travelled */
+        u.lastMoveX=mx;u.lastMoveZ=mz;
+        u.heading=Math.atan2(mx,mz);
+        setFrame(u,moved>.004?walkFrame(u,mx,mz,u.carrying):'stand');
         /* stuck: repath, never teleport through a building */
         u.stuckT+=dt;
         if(u.stuckT>1.1){
@@ -1721,25 +1773,31 @@ function stepCitizen(u,dt){
         }
       }
     }
-  }else if(u.state==='enter'){
+  }else if(u.state==='enter'){ /* door node only, fade in */
     const th=doorThreshold(u.enterCol);
     const dx=th[0]-u.x,dz=th[1]-u.z,d=Math.hypot(dx,dz);
-    u.walkPhase+=dt*5;
+    const step=Math.min(d,1.5*dt);advanceStride(u,step);
     setFrame(u,walkFrame(u,dx,dz,false));
+    u.sp.material.transparent=true;
+    u.sp.material.opacity=clamp(d/1.1,.15,1);
     if(d<.16){u.state='inside';u.stateT=u.actDur;u.inside=true;
-      u.sp.visible=false;u.sh.visible=false;if(u.ring)u.ring.visible=false;u.el.style.display='none'}
-    else{u.x+=dx/d*Math.min(d,1.5*dt);u.z+=dz/d*Math.min(d,1.5*dt)}
+      u.sp.visible=false;u.sh.visible=false;if(u.ring)u.ring.visible=false;
+      u.el.style.display='none'; /* sprite+label+HP+ring+shadow all hidden */
+      if(selectedUnit===u&&selectionRing)selectionRing.visible=false}
+    else{u.x+=dx/d*step;u.z+=dz/d*step}
   }else if(u.state==='inside'){
     u.stateT-=dt;
     if(u.stateT<=0){u.state='exit';u.inside=false;u.sp.visible=true;u.sh.visible=true;
-      if(u.ring)u.ring.visible=true}
+      u.sp.material.transparent=true;u.sp.material.opacity=.2}
   }else if(u.state==='exit'){
     const door=u.enterCol?u.enterCol.door:[u.x,u.z+1];
     const dx=door[0]-u.x,dz=door[1]-u.z,d=Math.hypot(dx,dz);
-    u.walkPhase+=dt*5;
+    const step=Math.min(d,1.5*dt);advanceStride(u,step);
     setFrame(u,walkFrame(u,dx,dz,false));
-    if(d<.16){u.enterCol=null;startNextStep(u)}
-    else{u.x+=dx/d*Math.min(d,1.5*dt);u.z+=dz/d*Math.min(d,1.5*dt)}
+    u.sp.material.opacity=clamp(1-d/1.1,.2,1);
+    if(d<.16){u.sp.material.opacity=1;u.sp.material.transparent=false;
+      u.enterCol=null;startNextStep(u)}
+    else{u.x+=dx/d*step;u.z+=dz/d*step}
   }else if(u.state==='act'){
     u.stateT-=dt;u.vx*=.8;u.vz*=.8;
     if(u.act==='work')setFrame(u,'work'+(Math.floor(performance.now()*.0022+u.phase)%4));
@@ -1763,8 +1821,10 @@ function stepUnits(dt){
       let t=u.route[u.wp%u.route.length];
       const dx=t[0]-u.x,dz=t[1]-u.z,d=Math.hypot(dx,dz);
       if(d<.35){u.wp=(u.wp+1)%u.route.length}
-      else{const step=Math.min(d,u.speed*dt);u.walkPhase+=step*2.4;
-        u.flipX=dx<0?-1:1;tryMove(u,dx/d*step,dz/d*step)}
+      else{const step=Math.min(d,u.speed*dt),bx=u.x,bz=u.z;
+        tryMove(u,dx/d*step,dz/d*step);
+        const mx=u.x-bx,mz=u.z-bz;advanceStride(u,Math.hypot(mx,mz));
+        if(Math.abs(mx)>.01)u.flipX=mx<0?-1:1}
       setFrame(u,u.frames.act0?'act0':'stand');
       u.sp.position.set(u.x,0,u.z);u.sh.position.set(u.x,.02,u.z);
       continue;
@@ -1773,6 +1833,28 @@ function stepUnits(dt){
   }
 }
 const projV=new THREE.Vector3();
+function updateOcclusion(){
+  /* person behind a building: full figure semi-transparent, never legs-only.
+     Door-front zone exempt. Foot-Y decides front/behind. */
+  for(const u of units){
+    if(u.inside||!u.sp.visible)continue;
+    let occ=false;
+    for(const c of colliders){
+      if(c.r!==undefined||c.type==='fire')continue;
+      if(c.door&&Math.hypot(u.x-c.door[0],u.z-c.door[1])<1.25)continue;
+      const l=colliderLocal(c,u.x,u.z);
+      if(Math.abs(l[0])<c.hw+.55&&u.z<c.z+c.hd&&u.z>c.z-c.hd-2.6){occ=true;break}
+    }
+    if(occ!==u.occluded){
+      u.occluded=occ;
+      u.sp.material.transparent=occ;
+      u.sp.material.opacity=occ?.42:1;
+      u.sp.material.depthTest=!occ; /* silhouette through building */
+      u.sp.renderOrder=occ?6:0;
+      u.sp.material.needsUpdate=true;
+    }
+  }
+}
 function updateHP(){
   const W=stage.clientWidth,H=stage.clientHeight;
   const items=[];
@@ -1787,19 +1869,25 @@ function updateHP(){
     const prio=(u.battle?10:0)+(u.prio||2)+(u.hp<35?3:0);
     items.push({u,sx,sy,px,prio});
   }
+  /* priority selected>hero>enemy>citizen, max 4 labels */
+  for(const it of items)it.prio=(it.u===selectedUnit?100:0)+
+    (it.u.fxKind==='final'||it.u.fxKind==='special'?60:0)+
+    (it.u.kind==='enemy'||(it.u.battle&&it.u.battle.side<0)?40:0)+
+    (it.u.battle?10:0)+(it.u.prio||2)+(it.u.hp<35?3:0);
   items.sort((a,b)=>b.prio-a.prio);
   const placed=[];let labelsShown=0;
   for(const it of items){
-    const showLabel=it.px>=40&&labelsShown<6;
+    const showLabel=it.px>=40&&labelsShown<4;
     let overlap=false;
     if(showLabel)for(const p of placed){
       if(Math.abs(p.sx-it.sx)<54&&Math.abs(p.sy-it.sy)<24){overlap=true;break}}
     if(showLabel&&!overlap){placed.push(it);labelsShown++}
-    const barW=Math.round(clamp(it.px*.55,14,30));
-    it.u.el.style.display='block';
+    const barW=30; /* fixed screen size 30x5, never zooms */
+    const showBar=it.u.hp<100||!!it.u.battle||it.u===selectedUnit;
+    it.u.el.style.display=(showLabel&&!overlap)||showBar?'block':'none';
     it.u.el.style.left=it.sx+'px';it.u.el.style.top=(it.sy-2)+'px';
     it.u.el.querySelector('.lab').style.display=(showLabel&&!overlap)?'inline-block':'none';
-    it.u.el.querySelector('.bar').style.width=barW+'px';
+    const barEl=it.u.el.querySelector('.bar');barEl.style.width=barW+'px';barEl.style.display=showBar?'block':'none';
   }
 }
 
@@ -1840,7 +1928,7 @@ function setScale(lv){
   scaleLevel=lv;clearRadius=SCALE_CLEAR[lv];viewSize=SCALE_VIEW[lv];placeCamera();
   document.querySelectorAll('.sc').forEach((b,i)=>b.classList.toggle('on',i===lv));
   buildSettlement();refreshClutter(true);assignHomes();
-  stat.textContent='子民 9/9 · '+SCALE_NAME[lv]+' · v9'+(lv===3?' · '+DIR_NAME[cityDir]+'方向':'')+' · 中心不變，外圍開拓';
+  stat.textContent='子民 9/9 · '+SCALE_NAME[lv]+' · v10'+(lv===3?' · '+DIR_NAME[cityDir]+'方向':'')+' · 中心不變，外圍開拓';
 }
 document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>setScale(+b.dataset.scale));
 document.querySelectorAll('.dir').forEach(b=>b.onclick=()=>{
@@ -1875,6 +1963,7 @@ function loop(now){
     if(a.kind==='windmill')a.obj.rotation.z+=dt*.9;
     else if(a.kind==='flag')a.obj.rotation.y=Math.sin(now*.004+(a.phase||0))*.28;
   }
+  updateOcclusion();
   renderer.render(scene,camera);
   updateHP();
   fpsN++;fpsT+=dt;if(fpsT>=.5){document.getElementById('fps').textContent=Math.round(fpsN/fpsT)+' FPS';fpsN=0;fpsT=0}
