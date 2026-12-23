@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>混合2.5D試驗 v8 美術接入 80格測試</title>
+<title>混合2.5D試驗 v9 動作移動修正 80格測試</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#f3e8cf;font-family:"PingFang HK","Microsoft JhengHei",sans-serif;color:#f3e6cf}
@@ -16,23 +16,23 @@ button.on{background:#d9a94e;color:#fffaf0;font-weight:700}
 #stat{position:absolute;left:8px;top:8px;background:rgba(30,22,14,.72);padding:5px 10px;border-radius:8px;font-size:13px;pointer-events:none}
 .hp{position:absolute;transform:translate(-50%,-100%);pointer-events:none;text-align:center}
 .hp .lab{font-size:10px;background:rgba(30,22,14,.72);border-radius:4px;padding:1px 5px;display:inline-block}
-.hp .bar{width:36px;height:5px;background:#5a4632;border:1px solid rgba(30,22,14,.85);margin:2px auto 0}
+.hp .bar{width:24px;height:4px;background:#5a4632;border:1px solid rgba(30,22,14,.85);margin:2px auto 0}
 .hp .bar i{display:block;height:100%;background:#8fce6a}
 footer{padding:7px 10px;background:#efe0bd;font-size:12.5px;color:#7a6238;line-height:1.45}
 #gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(43,33,24,.85);font-size:16px;z-index:5;text-align:center;padding:20px}
 </style></head><body><div id="app">
-<header><b>混合2.5D v8 · 美術接入</b>
+<header><b>混合2.5D v9 · 動作移動</b>
 <button data-scale="0" class="sc on">營</button><button data-scale="1" class="sc">村</button><button data-scale="2" class="sc">鎮</button><button data-scale="3" class="sc">城</button>
 <button data-dir="agri" class="dir on">農</button><button data-dir="trade" class="dir">貿</button><button data-dir="faith" class="dir">信</button><button data-dir="war" class="dir">戰</button>
 <button id="expand">開拓</button><button id="battle">戰鬥模擬</button><button id="reset">重置</button><button id="timeBtn">早</button><span id="fps">-- FPS</span></header>
-<div id="stage"><div id="stat">v8 美術接入 · 載入圖集……</div><div id="gate">載入中……</div></div>
-<footer>v8 美術接入試驗（假數據，未接入主遊戲）：男女固定身份動作圖、五勢力敵方圖、道具樹石、地形貼圖、戰鬥特效圖集、迷霧與選取圈、早午晚凌晨漸變光（約10分鐘一遊戲日，點「早」可預覽下一時段）。保留十字路、四象限、尋路讓路、四規模四方向、開拓、粒子上限100。拖動平移、雙指縮放、輕點人物選取。Three.js CDN，離線不可用。</footer>
+<div id="stage"><div id="stat">v9 動作移動 · 載入圖集……</div><div id="gate">載入中……</div></div>
+<footer>v9 試驗（假數據，未接入主遊戲）：人物放大、行路腳步郁、沿路讓路、門口進出、回屋睡覺、戰鬥蓄勢斬擊收招。保留十字路、四象限、四規模四方向、開拓、早午晚凌晨漸變光、粒子上限100。拖動平移、雙指縮放、輕點人物選取。Three.js CDN，離線不可用。</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="hybrid-v8-assets.js?v=8"></script>
+<script src="hybrid-v9-assets.js?v=9"></script>
 <script>
 "use strict";
-const ASSETS=window.HYBRID_V8_ASSETS||{};
+const ASSETS=window.HYBRID_V9_ASSETS||{};
 const PROF_GENDER=['m','f','m','f','m','f','f','m','m'];
 const PROF_COLOR=[0x7fae56,0x5d8a4a,0x9a8a76,0xb07a4a,0x6a9ab0,0x7a8ab0,0x8ab07a,0xd98a4b,0xe3c36a];
 const PROF=["農夫","伐木工","石匠","工匠","探索者","守衛","藥師","商販","神父"];
@@ -50,7 +50,7 @@ stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xdcebc2);
 scene.fog=new THREE.Fog(0xe6efca,100,195);
-let viewSize=30; /* ortho frustum height in world units */
+let viewSize=36; /* ortho frustum height in world units */
 const camera=new THREE.OrthographicCamera(-1,1,1,-1,0.1,200);
 const camTarget=new THREE.Vector3(0,0,1);
 function placeCamera(){
@@ -259,16 +259,15 @@ function drawGround(){
      tile randomly rotated/mirrored at low alpha, then a second overlay of
      noise patches at a different scale so no grid repeat reads. */
   g.fillStyle='#a9c686';g.fillRect(0,0,GC,GC);
-  const block=8*GS;
-  for(let by=0;by<GC;by+=block)for(let bx=0;bx<GC;bx+=block){
-    g.save();g.globalAlpha=.5;
-    g.translate(bx+block/2,by+block/2);
-    g.rotate(Math.floor(rnd()*4)*Math.PI/2);
-    if(rnd()<.5)g.scale(-1,1);
-    g.drawImage(PAT.grass,-block/2,-block/2,block,block);
-    g.restore();
+  /* painterly seamless grass: overlapping radial washes, no tiled squares */
+  for(let i=0;i<240;i++){
+    const px=rnd()*GC,py=rnd()*GC,r=70+rnd()*190;
+    const gr=g.createRadialGradient(px,py,0,px,py,r);
+    const col=rnd()<.5?'126,168,92':'196,220,152';
+    gr.addColorStop(0,'rgba('+col+','+(.05+rnd()*.08)+')');
+    gr.addColorStop(1,'rgba('+col+',0)');
+    g.fillStyle=gr;g.beginPath();g.ellipse(px,py,r,r*(.45+rnd()*.35),rnd()*3,0,7);g.fill();
   }
-  g.globalAlpha=1;
   for(let i=0;i<260;i++){ /* overlay patches, incommensurate scale */
     const px=rnd()*GC,py=rnd()*GC,r=14+rnd()*52;
     g.fillStyle=rnd()<.5?'rgba(126,168,92,.10)':'rgba(196,220,152,.10)';
@@ -295,14 +294,18 @@ function drawGround(){
   g.save();g.beginPath();g.rect(0,0,GC,GC);boundaryPath(0);
   g.fillStyle='rgba(96,132,74,.34)';g.fill('evenodd');g.restore();
   /* roads inside boundary (+ main arms to gates) */
-  const roadPat=g.createPattern(scaleLevel>=2?PAT.road:PAT.dirt,'repeat');
+  const roadSrc=scaleLevel>=2?PAT.road:PAT.dirt;
+  const roadSmall=document.createElement('canvas');roadSmall.width=roadSmall.height=72;
+  roadSmall.getContext('2d').drawImage(roadSrc,0,0,72,72);
+  const roadPat=g.createPattern(roadSmall,'repeat');
   function roadRect(x,z,w,d,alpha){
     g.save();g.globalAlpha=alpha;
     /* feathered grime edge: widening translucent dirt strokes */
-    for(let k=3;k>=1;k--){g.fillStyle='rgba(168,138,92,'+(.10+.07*(3-k))+')';
-      g.fillRect(X(x-w/2)-k*3,Y(z-d/2)-k*3,w*GS+k*6,d*GS+k*6)}
+    g.shadowColor='rgba(150,120,80,.55)';g.shadowBlur=14;
+    g.fillStyle='rgba(190,160,110,.35)';
+    g.fillRect(X(x-w/2),Y(z-d/2),w*GS,d*GS);g.shadowBlur=0;
     g.fillStyle=roadPat;g.fillRect(X(x-w/2),Y(z-d/2),w*GS,d*GS);
-    g.fillStyle=scaleLevel>=2?'rgba(244,236,214,.16)':'rgba(236,210,170,.20)';
+    g.fillStyle=scaleLevel>=2?'rgba(244,236,214,.34)':'rgba(236,210,170,.30)';
     g.fillRect(X(x-w/2),Y(z-d/2),w*GS,d*GS);
     g.restore();
   }
@@ -478,7 +481,7 @@ function decalMat(i){
   }
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
   const m=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,
-    polygonOffset:true,polygonOffsetFactor:-2});
+    polygonOffset:true,polygonOffsetFactor:-2,opacity:.5});
   _decalMats[i]=m;return m;
 }
 function hashSeed(n){let h=(n*2654435761)>>>0;h^=h>>13;h=(h*1274126177)>>>0;return h}
@@ -487,20 +490,20 @@ function addDecals(g,w,h,d,roofH){
   const seq=_buildingSeq++;
   const rndD=(()=>{let sd=hashSeed(seq+17);
     return()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff}})();
-  const wallKinds=[0,1,2,3,5,7];
-  const n=1+(rndD()<.55?1:0);
+  const wallKinds=[1,5,7];
+  const n=rndD()<.65?1:0;
   for(let k=0;k<n;k++){
     const kind=wallKinds[Math.floor(rndD()*wallKinds.length)];
-    const size=.75+rndD()*.55;
+    const size=.5+rndD()*.3;
     const p=new THREE.Mesh(new THREE.PlaneGeometry(size,size),decalMat(kind));
     const side=rndD()<.72?1:-1; /* mostly front */
     p.position.set((rndD()-.5)*w*.62,.55+rndD()*Math.max(.3,h-.7),side*(d/2+.055));
     if(side<0)p.rotation.y=Math.PI;
     p.rotation.z=(rndD()-.5)*.14;p.renderOrder=3;g.add(p);
   }
-  if(roofH&&rndD()<.6){ /* roof moss / missing tile / stain */
+  if(roofH&&rndD()<.25){ /* roof moss / missing tile / stain */
     const kind=[4,6,5][Math.floor(rndD()*3)];
-    const size=.9+rndD()*.7;
+    const size=.6+rndD()*.4;
     const p=new THREE.Mesh(new THREE.PlaneGeometry(size,size),decalMat(kind));
     const hd=(d+.55)/2;
     p.position.set((rndD()-.5)*w*.55,.28+h+roofH*.52,hd*.48+.04);
@@ -788,7 +791,7 @@ function disposeGroup(g){
   if(!g)return;scene.remove(g);
   g.traverse(o=>{if(o.geometry)o.geometry.dispose()});
 }
-const SCALE_FACTOR=[0.72,0.88,1.02,1.12]; /* core shapes scale with settlement size */
+const SCALE_FACTOR=[0.62,0.76,0.86,0.94]; /* core shapes scale with settlement size */
 const POS_SCALE=[0.82,0.9,0.96,1]; /* blocks pull in at camp, full spacing at city */
 /* 3D clutter at protruding corners / wall base: stones, barrels, flower boxes.
    Each carries a circle collider so people route around, never through walls. */
@@ -796,14 +799,13 @@ let _clutterKind=0;
 function addWallClutter(parent,px,pz,rot,f,hw,hd,skipFront){
   /* corners/back/sides only, smaller: masks wall base without narrowing
      the door front or the gaps between buildings */
-  const spots=[[-hw,-hd],[hw,-hd],[-hw,hd*.55],[hw,hd*.55],[0,-hd]];
+  const spots=[[-hw,-hd],[hw,-hd],[0,-hd]];
   for(const [lx,lz] of spots){
     const ox=lx+(lx?Math.sign(lx)*.26:0),oz=lz+(lz?Math.sign(lz)*.26:0);
     const kind=(_clutterKind++)%3;let m;
     if(kind===0){m=box(.55,.44,.48,tileMat(TILE.eStone,1,1),ox,.22,oz);m.rotation.y=lx*1.7+lz}
     else if(kind===1)m=cyl(.27,.3,.6,9,tileMat(TILE.barrel,2,1),ox,.3,oz);
-    else{m=box(.7,.3,.38,tileMat(TILE.flower,2,1),ox,.26,oz);
-      parent.add(box(.76,.14,.44,tileMat(TILE.darkwood),ox,.1,oz));}
+    else{m=cyl(.3,.34,.66,9,tileMat(TILE.barrel,2,1),ox,.33,oz);}
     parent.add(m);
     const co=Math.cos(rot),si=Math.sin(rot),wx=ox*f,wz=oz*f;
     colliders.push({x:px+wx*co+wz*si,z:pz-wx*si+wz*co,r:.34*f,type:'clutter'});
@@ -820,8 +822,8 @@ function placePlot(plot,parent){
   const d=FACE_DIR[plot.face||'S'];
   const along=((plot.face==='E'||plot.face==='W')?half[0]:half[1])*f;
   const enterable=['home','warehouse','workshop','market','barracks','granary','tower','windmill','farm','training'].includes(plot.type);
-  colliders.push({x:px,z:pz,hw:half[0]*f*.92,hd:half[1]*f*.92,rot:b.rotation.y,
-    door:enterable?[px+d[0]*(along+1),pz+d[1]*(along+1)]:null,type:plot.type});
+  colliders.push({x:px,z:pz,hw:half[0]*f,hd:half[1]*f,rot:b.rotation.y,
+    door:enterable?[px+d[0]*(along+.95),pz+d[1]*(along+.95)]:null,type:plot.type,px,pz,face:plot.face||'S'});
   if(!['farm','training','statue','decor','lanterns','flags','well','market'].includes(plot.type))
     addWallClutter(b,px,pz,b.rotation.y,f,half[0],half[1],false);
   return b;
@@ -830,8 +832,8 @@ function buildSettlement(){
   disposeGroup(centreGroup);plotGroups.forEach(disposeGroup);plotGroups=[];
   disposeGroup(fenceGroup);disposeGroup(dirGroup);dirGroup=null;
   colliders.length=0;animated.length=0;_buildingSeq=0;_clutterKind=0;if(typeof _gridCache!=='undefined')_gridCache=null;
-  centreGroup=makeCentre(scaleLevel);centreGroup.scale.setScalar([0.95,1.08,1.18,1.3][scaleLevel]);scene.add(centreGroup); /* centre larger */
-  const _cs=[0.95,1.08,1.18,1.3][scaleLevel];colliders.push({x:0,z:.4,hw:3.05*_cs,hd:3.55*_cs,rot:0,door:CENTRE_PLOT.door,type:'centre'});
+  centreGroup=makeCentre(scaleLevel);centreGroup.scale.setScalar([0.8,0.9,0.98,1.05][scaleLevel]);scene.add(centreGroup); /* centre larger */
+  const _cs=[0.8,0.9,0.98,1.05][scaleLevel];colliders.push({x:0,z:.4,hw:3.05*_cs,hd:3.55*_cs,rot:0,door:[0,3.95*_cs+.95],type:'centre',px:0,pz:.4,face:'S'});
   addWallClutter(centreGroup,0,0,0,_cs,3.05,3.55,true);
   const fireZ=7.4;if(typeof fire!=='undefined')fire.position.z=fireZ;colliders.push({x:0,z:fireZ,r:.95,type:'fire'});
   PLOTS.forEach(plot=>{
@@ -928,7 +930,7 @@ function refreshClutter(animate){
 }
 
 
-/* ---------- people / enemies / props: supplied v8 atlases ---------- */
+/* ---------- people / enemies / props: supplied v9 atlases ---------- */
 const atlas={};
 const ACTION={stand:0,walkL:1,walkR:2,back:3,carry:4,carry2:5,work:6,work2:7,
   attack:8,bow:9,hurt:10,fall:11,pray:12,eat:13,sleep:14,talk:15};
@@ -950,6 +952,24 @@ function gridTex(img,cols,rows,col,row,inset){
 function citizenFrames(gender){
   const img=gender==='f'?atlas.female:atlas.male,frames={};
   for(const name in ACTION){const i=ACTION[name];frames[name]=gridTex(img,4,4,i%4,Math.floor(i/4),2)}
+  const g=gender==='f'?1:0;
+  for(let i=0;i<4;i++){
+    frames['walk'+i]=gridTex(atlas.walk,4,4,i,g,2);
+    frames['sword'+i]=gridTex(atlas.combat,4,4,i,g,2);
+    frames['bow'+i]=gridTex(atlas.combat,4,4,i,g+2,2);
+    frames['carry'+i]=gridTex(atlas.work,4,4,i,g,2);
+    frames['work'+i]=gridTex(atlas.work,4,4,i,g+2,2);
+  }
+  frames.front0=gridTex(atlas.walk,4,4,0,g+2,2);frames.front1=gridTex(atlas.walk,4,4,1,g+2,2);
+  frames.back0=gridTex(atlas.walk,4,4,2,g+2,2);frames.back1=gridTex(atlas.walk,4,4,3,g+2,2);
+  ['pray','eat','sleep','talk'].forEach((n,i)=>frames[n]=gridTex(atlas.life,4,4,i,g,2));
+  ['hurt','fall','getup','run'].forEach((n,i)=>frames[n]=gridTex(atlas.life,4,4,i,g+2,2));
+  return frames;
+}
+function actionFrames(img,row){
+  const frames={stand:gridTex(img,4,4,0,row,2)};
+  for(let i=0;i<4;i++)frames['act'+i]=gridTex(img,4,4,i,row,2);
+  frames.hurt=frames.act3;frames.fall=frames.act3;
   return frames;
 }
 function enemyFrame(faction,general){
@@ -980,7 +1000,8 @@ function makeUnit(o){
     x:start[0],z:start[1],wp:1,dist:0,flip:false,phase:rnd()*10,kind:o.kind||'citizen',
     gender:o.gender||'m',flash:0,battle:null,citizen:!!o.citizen,spawned:false,
     path:null,pathI:0,wait:rnd()*1.5,stuckT:0,lastX:start[0],lastZ:start[1],
-    idle:'stand',task:'walk',action:'stand',tint:o.tint||0xffffff,prio:o.prio||2,fxKind:o.fxKind};
+    idle:'stand',task:'walk',action:'stand',tint:o.tint||0xffffff,prio:o.prio||2,fxKind:o.fxKind,
+    vx:0,vz:0,heading:0,walkPhase:rnd()*4,flipX:1,state:'wait',stateT:rnd()*1.5,queue:[],act:'stand',actDur:2,enterCol:null,homeCol:null,inside:false,slot:o.slot||0};
   units.push(u);return u;
 }
 function setFrame(u,action){
@@ -988,26 +1009,13 @@ function setFrame(u,action){
   if(u.action!==action||u.sp.material.map!==f.tex){
     u.action=action;u.sp.material.map=f.tex;u.sp.material.needsUpdate=true;
   }
-  u.sp.scale.set(u.h*f.aspect,u.h,1);
+  u.sp.scale.set(u.h*f.aspect*(u.flipX||1),u.h,1);
 }
-function moveAction(u,dx,dz){
-  if(u.task==='carry'&&Math.floor(performance.now()/420+u.phase)%2===0)return'carry';
-  if(dz<-.55&&Math.abs(dz)>Math.abs(dx))return'back';
-  if(dx<-.12)return'walkL';
-  if(dx>.12)return'walkR';
-  return u.flip?'walkL':'walkR';
-}
-function idleAction(u){
-  const period=Math.floor(dayPhase*4)%4;
-  if(u.name==='神父')return period===3?'sleep':(rnd()<.6?'pray':'talk');
-  if(period===3)return rnd()<.75?'sleep':'stand';
-  if(period===1&&rnd()<.35)return'eat';
-  if(period===0&&rnd()<.25)return'pray';
-  const r=rnd();
-  if(r<.34)return u.gender==='f'&&rnd()<.5?'work2':'work';
-  if(r<.5)return'talk';
-  if(r<.6)return'eat';
-  return'stand';
+function walkFrame(u,dx,dz,carrying){
+  const i=Math.floor(u.walkPhase)%4;
+  if(carrying)return'carry'+i;
+  if(Math.abs(dx)>Math.abs(dz)*.72){u.flipX=dx<0?-1:1;return'walk'+i}
+  u.flipX=1;return(dz<0?'back':'front')+(i%2);
 }
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();
   im.onload=()=>res(im);im.onerror=rej;im.src=src})}
@@ -1023,7 +1031,7 @@ const PROP_CANDIDATES=[
 function placeProps(){
   if(!atlas.props)return;
   disposeGroup(propsGroup);propsGroup=new THREE.Group();scene.add(propsGroup);
-  const bh=boundaryHalf(),placed=[],maxProps=[11,15,18,20][scaleLevel];
+  const bh=boundaryHalf(),placed=[],maxProps=[8,11,13,15][scaleLevel];
   for(const[idx,x,z,h,rad]of PROP_CANDIDATES){
     if(Math.abs(x)>bh[0]-1.2||Math.abs(z)>bh[1]-1.2)continue;
     if(Math.abs(x)<2.7||Math.abs(z)<2.7)continue;
@@ -1033,30 +1041,39 @@ function placeProps(){
     if(placed.some(p=>Math.hypot(p[0]-x,p[1]-z)<1.5))continue;
     const f=gridTex(atlas.props,5,3,idx%5,Math.floor(idx/5),2);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:f.tex,alphaTest:.32,depthWrite:true}));
-    sp.center.set(.5,0);sp.scale.set(h*f.aspect,h,1);sp.position.set(x,0,z);
-    propsGroup.add(sp);propsGroup.add(blob(h*.36,x,z,.26));
+    const hh=h*1.45;sp.center.set(.5,0);sp.scale.set(hh*f.aspect,hh,1);sp.position.set(x,0,z);
+    propsGroup.add(sp);propsGroup.add(blob(hh*.36,x,z,.26));
     placed.push([x,z]);if(placed.length>=maxProps)break;
     if(rad>0)colliders.push({x,z,r:rad,type:'prop'});
   }
   if(typeof _gridCache!=='undefined')_gridCache=null;
 }
 function makeFogAndSelection(){
-  if(!atlas.fog)return;
   disposeGroup(fogGroup);fogGroup=new THREE.Group();scene.add(fogGroup);fogSprites.length=0;
-  const spots=[[-19,-17],[19,-15],[-21,13],[21,17],[0,-23],[0,25]];
+  const c=document.createElement('canvas');c.width=256;c.height=128;
+  const g=c.getContext('2d');
+  for(let i=0;i<26;i++){
+    const x=30+((i*67)%196),y=38+((i*41)%52),r=26+((i*29)%44);
+    const gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,'rgba(245,248,240,.20)');gr.addColorStop(1,'rgba(245,248,240,0)');
+    g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r*1.7,r*.55,0,0,7);g.fill();
+  }
+  const fogTex=new THREE.CanvasTexture(c);
+  const spots=[[-20,-18],[20,-16],[-22,14],[22,18],[0,-24],[0,26]];
   spots.forEach((p,i)=>{
-    const f=gridTex(atlas.fog,5,2,i%3,0,2);
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:f.tex,transparent:true,
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:fogTex,transparent:true,
       opacity:.16,depthWrite:false}));
-    sp.scale.set(13,4.6,1);sp.position.set(p[0],2.4,p[1]);sp.renderOrder=7;
+    sp.scale.set(17,5.2,1);sp.position.set(p[0],2.2,p[1]);sp.renderOrder=7;
     fogGroup.add(sp);fogSprites.push({sp,x:p[0],z:p[1],phase:i*1.7});
   });
-  const ringF=gridTex(atlas.fog,5,2,4,0,2);
-  selectionRing=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.9),
-    new THREE.MeshBasicMaterial({map:ringF.tex,transparent:true,opacity:.95,
-      depthWrite:false,depthTest:false}));
-  selectionRing.rotation.x=-Math.PI/2;selectionRing.renderOrder=8;
-  selectionRing.visible=false;scene.add(selectionRing);
+  if(atlas.fog){
+    const ringF=gridTex(atlas.fog,5,2,4,0,2);
+    selectionRing=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.9),
+      new THREE.MeshBasicMaterial({map:ringF.tex,transparent:true,opacity:.95,
+        depthWrite:false,depthTest:false}));
+    selectionRing.rotation.x=-Math.PI/2;selectionRing.renderOrder=8;
+    selectionRing.visible=false;scene.add(selectionRing);
+  }
 }
 function selectUnit(u){
   selectedUnit=u;
@@ -1101,7 +1118,7 @@ function updateTime(dt){
   sun.position.x=-18+36*dayPhase;
   const fogOp=a.fog+(b.fog-a.fog)*smooth;
   for(const f of fogSprites){
-    f.sp.material.opacity=fogOp;
+    f.sp.material.opacity=fogOp*.75;
     f.sp.position.x=f.x+Math.sin(performance.now()*.00008+f.phase)*2.2;
   }
   if(selectionRing&&selectedUnit){
@@ -1117,30 +1134,30 @@ document.getElementById('timeBtn').onclick=()=>{
   stat.textContent='試驗預覽下一時段，光線慢慢轉變';
 };
 
-Promise.all(['male','female','enemies','props','effects','fog','terrain']
+Promise.all(['male','female','enemies','props','effects','fog','terrain','walk','combat','work','life','enemy_act','hero_act']
   .map(k=>loadImg(ASSETS[k]).then(im=>[k,im]))).then(entries=>{
   for(const[k,im]of entries)atlas[k]=im;
   terrainImg=atlas.terrain;refreshGroundPatterns();
   const STARTS=[[0,10],[0,-10],[10,0],[-10,0],[14,7],[-14,-7],[7,14],[-7,-14],[0,17]];
   PROF.forEach((name,i)=>{
     const u=makeUnit({name,frames:citizenFrames(PROF_GENDER[i]),gender:PROF_GENDER[i],
-      h:1.98,route:[STARTS[i]],speed:1.55+rnd()*.55,hp:62+Math.floor(rnd()*38),
+      h:2.5,route:[STARTS[i]],slot:i,speed:1.55+rnd()*.55,hp:62+Math.floor(rnd()*38),
       citizen:name!=='守衛',profColor:PROF_COLOR[i],
       prio:name==='神父'?3:name==='守衛'?4:2});
-    u.idle=idleAction(u);
+    u.state='wait';u.stateT=.3+i*.35;
     if(name==='神父')selectedUnit=u;
   });
   FACTION.forEach((name,i)=>{
     const x=-9.5+i*4.75;
-    makeUnit({name,frames:{stand:enemyFrame(i,false)},kind:'enemy',
-      h:i===0?2.15:2.25,route:[[x-1.4,21.5],[x+1.4,21.5]],
+    makeUnit({name,frames:actionFrames(i===4?atlas.hero_act:atlas.enemy_act,i===4?0:i),kind:'enemy',
+      h:i===0?2.7:2.8,route:[[x-1.4,21.5],[x+1.4,21.5]],
       speed:.8+rnd()*.3,hp:55+i*9,prio:1,fxKind:['beast','bandit','yokai','mech','alien'][i]});
   });
   makeFogAndSelection();
-  buildSettlement();refreshClutter(false);
+  buildSettlement();refreshClutter(false);assignHomes();
   gate.style.display='none';
-  stat.textContent='子民 9/9 · 營地 · v8 美術接入試驗';
-}).catch(()=>{gate.textContent='v8 圖集載入失敗，請檢查網絡後重開。'});
+  stat.textContent='子民 9/9 · 營地 · v9 動作移動試驗';
+}).catch(()=>{gate.textContent='v9 圖集載入失敗，請檢查網絡後重開。'});
 
 /* ---------- combat demo: professionals FGO-style (original), citizens simple ---------- */
 let battleActive=false;const battleFx=[],battleSpawned=[];
@@ -1305,21 +1322,21 @@ function startBattle(){
   const pros=[],foes=[];
   const guard=units.find(u=>u.name==='守衛');
   if(guard){guard.fxKind='bandit';pros.push(guard)}
-  [['騎士',0xffe2a8,'special','m'],['英雄',0xcfe4ff,'final','f']].forEach(([name,tint,kind,gender])=>{
-    const u=makeUnit({name,frames:citizenFrames(gender),gender,h:2.25,route:[[0,10.5]],
-      speed:2,hp:100,prio:5,fxKind:kind,tint,profColor:kind==='final'?0xfff0b8:0xffd76a});
+  [['騎士',0xffe2a8,'special',1],['英雄',0xcfe4ff,'final',3]].forEach(([name,tint,kind,row])=>{
+    const u=makeUnit({name,frames:actionFrames(atlas.hero_act,row),gender:row===1?'m':'f',h:2.85,route:[[0,10.5]],
+      speed:2.4,hp:100,prio:5,fxKind:kind,tint,profColor:kind==='final'?0xfff0b8:0xffd76a});
     u.spawned=true;battleSpawned.push(u);pros.push(u);});
   [['魔獸將',0,'beast'],['強盜將',1,'bandit'],['妖將',2,'yokai'],
    ['機械將',3,'mech'],['外星將',4,'alien']].forEach(([name,faction,kind])=>{
-    const u=makeUnit({name,frames:{stand:enemyFrame(faction,true)},kind:'enemy',
-      h:faction===0?2.6:2.45,route:[[0,15.5]],speed:2,hp:100,prio:5,fxKind:kind});
+    const u=makeUnit({name,frames:actionFrames(faction===4?atlas.hero_act:atlas.enemy_act,faction===4?0:faction),kind:'enemy',
+      h:faction===0?3.05:2.9,route:[[0,15.5]],speed:2.2,hp:100,prio:5,fxKind:kind});
     u.spawned=true;battleSpawned.push(u);foes.push(u);});
-  pros.forEach((u,i)=>{u.battle={side:1,home:[[-2.6,9.4],[0,11.4],[2.6,9.4]][i],phase:'idle',t:i*.45,atk:0,target:null,ghostT:0};
+  pros.forEach((u,i)=>{u.battle={side:1,home:[[-2.6,9.4],[0,11.4],[2.6,9.4]][i],phase:'idle',t:i*.45,atk:0,target:null,ghostT:0,slot:i,hitDone:false,ranged:false};u.inside=false;u.sp.visible=true;
     u.x=u.battle.home[0];u.z=u.battle.home[1];u.hp=100;setHP(u)});
-  foes.forEach((u,i)=>{u.battle={side:-1,home:[[-5.2,15.8],[-2.6,17],[0,15.8],[2.6,17],[5.2,15.8]][i],phase:'idle',t:.7+i*.4,atk:0,target:null,ghostT:0};
+  foes.forEach((u,i)=>{u.battle={side:-1,home:[[-5.2,15.8],[-2.6,17],[0,15.8],[2.6,17],[5.2,15.8]][i],phase:'idle',t:.7+i*.4,atk:0,target:null,ghostT:0,slot:i,hitDone:false,ranged:['yokai','mech','alien'].includes(u.fxKind)};
     u.x=u.battle.home[0];u.z=u.battle.home[1];u.hp=100;setHP(u)});
-  camTarget.set(0,0,12);viewSize=29;placeCamera();
-  stat.textContent='戰鬥模擬：五勢力專屬特效，專業衝刺頓幀，市民退避';
+  camTarget.set(0,0,12);viewSize=34;placeCamera();
+  stat.textContent='戰鬥模擬：停距離、蓄勢斬擊收招，市民退避';
   document.getElementById('battle').textContent='停止戰鬥';
   document.getElementById('battle').classList.add('on');
 }
@@ -1328,94 +1345,163 @@ function stopBattle(){
   for(const u of battleSpawned){scene.remove(u.sp);scene.remove(u.sh);if(u.ring)scene.remove(u.ring);u.el.remove();
     const i=units.indexOf(u);if(i>=0)units.splice(i,1)}
   battleSpawned.length=0;
-  for(const u of units){u.battle=null;u.flash=0;u.sp.material.rotation=0;
+  for(const u of units){u.battle=null;u.flash=0;u.sp.material.rotation=0;u.sp.visible=true;u.inside=false;u.state='wait';u.stateT=rnd();u.queue=[];
     u.sp.material.color.set(u.tint||0xffffff);u.sp.position.y=0;setFrame(u,'stand');
     if(u.hp<=0)u.hp=70;setHP(u)}
   for(const f of battleFx){scene.remove(f.obj)}battleFx.length=0;
   clearParticles();hitstop=0;
+  for(const pr of projectiles)scene.remove(pr.sp);projectiles.length=0;
   for(const u of units){u.path=null;u.wait=rnd()}
   stat.textContent='戰鬥模擬結束，回復日常';
   document.getElementById('battle').textContent='戰鬥模擬';
   document.getElementById('battle').classList.remove('on');
 }
+const projectiles=[];
+function tryMove(u,dx,dz){
+  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.07));
+  for(let k=0;k<steps;k++){
+    const nx=u.x+dx/steps;
+    if(!blockedAt(nx,u.z,PERSON_R*.92))u.x=nx;
+    const nz=u.z+dz/steps;
+    if(!blockedAt(u.x,nz,PERSON_R*.92))u.z=nz;
+  }
+}
 function moveBattle(u,tx,tz,sp,dt){
   const dx=tx-u.x,dz=tz-u.z,d=Math.hypot(dx,dz);
   if(d<.18)return true;
-  const step=Math.min(d,sp*dt);u.x+=dx/d*step;u.z+=dz/d*step;
-  u.flip=dx<-.1?true:dx>.1?false:u.flip;resolveColliders(u);return d-step<.18;
+  const step=Math.min(d,sp*dt);
+  u.flipX=dx<-.1?-1:dx>.1?1:u.flipX;
+  u.walkPhase+=step*2.4;
+  tryMove(u,dx/d*step,dz/d*step);
+  return Math.hypot(tx-u.x,tz-u.z)<.22;
+}
+function applyHit(attacker,t,skill){
+  if(!t||t.hp<=0)return;
+  const tier=attacker.fxKind==='final'?1.5:attacker.fxKind==='special'?1.25:1;
+  t.flash=.22;t.hp-=(skill?24:12)*tier;setHP(t);
+  const dx=t.x-attacker.x,dz=t.z-attacker.z,d=Math.hypot(dx,dz)||1;
+  tryMove(t,dx/d*.45,dz/d*.45); /* knockback, never through walls */
+  spawnSlash(t.x,t.z,skill,attacker.flipX||1,attacker.fxKind||'bandit');
+  if(skill&&attacker.battle&&attacker.battle.side>0){
+    const ally=battleUnits().filter(v=>v.battle.side>0&&v.hp>0).sort((a2,b2)=>a2.hp-b2.hp)[0];
+    if(ally&&ally.hp<82){ally.hp=Math.min(100,ally.hp+9);setHP(ally);spawnHeal(ally)}
+  }
+  if(t.hp<=0&&t.battle)t.battle.t=1.6;
+}
+function spawnProjectile(u,t,skill){
+  const cfg=FX[u.fxKind]||FX.bandit;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:SHAPE_TEX[cfg.shape]||SHAPE_TEX.dot,
+    color:cfg.color,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}));
+  sp.scale.set(.85,.85,1);sp.position.set(u.x,1.45,u.z);sp.renderOrder=10;scene.add(sp);
+  projectiles.push({sp,x:u.x,z:u.z,y:1.45,target:t,attacker:u,skill,speed:11});
+}
+function stepProjectiles(dt){
+  for(let i=projectiles.length-1;i>=0;i--){
+    const pr=projectiles[i],t=pr.target;
+    if(!t||t.hp<=0){scene.remove(pr.sp);projectiles.splice(i,1);continue}
+    const dx=t.x-pr.x,dz=t.z-pr.z,d=Math.hypot(dx,dz),step=pr.speed*dt;
+    if(d<Math.max(.35,step)){applyHit(pr.attacker,t,pr.skill);scene.remove(pr.sp);projectiles.splice(i,1);continue}
+    pr.x+=dx/d*step;pr.z+=dz/d*step;
+    pr.sp.position.set(pr.x,pr.y,pr.z);pr.sp.material.rotation+=dt*9;
+  }
+}
+function battleFrame(u){
+  const b=u.battle;
+  if(u.hp<=0)return u.frames.fall?'fall':'act3';
+  if(u.flash>0)return u.frames.hurt?'hurt':'act3';
+  const pro=u.frames.act0!==undefined;
+  if(b.phase==='approach')return pro?'act0':walkFrame(u,u.vx||u.flipX,u.vz||0,false);
+  if(b.phase==='windup')return pro?'act1':(b.ranged?'bow1':'sword0');
+  if(b.phase==='strike')return pro?'act2':(b.ranged?'bow3':'sword2');
+  if(b.phase==='recover')return pro?'act3':(b.ranged?'bow3':'sword3');
+  if(b.phase==='reposition')return pro?'act0':walkFrame(u,u.vx||u.flipX,u.vz||0,false);
+  return pro?'act3':'stand';
 }
 function stepBattleUnit(u,dt){
   const b=u.battle;b.t-=dt;
   if(u.flash>0){u.flash-=dt;u.sp.material.color.set(u.flash>0?0xff6a55:(u.tint||0xffffff))}
   const foes=battleUnits().filter(v=>v.battle.side!==b.side&&v.hp>0);
-  if(u.hp<=0){ /* supplied fall frame, then revive at home so demo keeps flowing */
-    u.sp.material.rotation=0;u.sp.position.y=0;
+  u.sp.material.rotation=0;u.sp.position.y=0;
+  if(u.hp<=0){
     if(b.t<=0){u.hp=100;setHP(u);u.x=b.home[0];u.z=b.home[1];b.phase='idle';b.t=.8}
-    syncUnitSprite(u,dt,'fall');return;
+    syncUnitSprite(u,dt,battleFrame(u));return;
   }
-  if(b.phase==='idle'){ /* FGO-style idle bob */
-    u.sp.position.y=Math.abs(Math.sin(performance.now()*.006+u.phase))*.14;
-    u.sp.material.rotation=Math.sin(performance.now()*.005+u.phase)*.05;
-    moveBattle(u,b.home[0],b.home[1],4.5,dt);
-    if(b.t<=0&&foes.length){b.target=foes[Math.floor(rnd()*foes.length)];
-      b.phase='dash';b.atk++}
-  }else if(b.phase==='dash'){
+  if(b.phase==='idle'){
+    moveBattle(u,b.home[0],b.home[1],3.2,dt);
+    if(b.t<=0&&foes.length){
+      b.target=foes[Math.floor(rnd()*foes.length)];b.atk++;b.skill=b.atk%3===0;
+      b.phase='approach';b.t=4.5;
+    }
+  }else if(b.phase==='approach'){
     const t=b.target;
-    if(!t||t.hp<=0){b.phase='retreat'}
+    if(!t||t.hp<=0)b.phase='reposition';
     else{
-      b.ghostT-=dt;if(b.ghostT<=0){spawnGhost(u);b.ghostT=.045} /* afterimage trail */
-      u.sp.position.y=.22;
-      const stopZ=t.z+(b.side>0?-1.25:1.25);
-      if(moveBattle(u,t.x,stopZ,13.5,dt)){b.phase='slash';b.t=.38;
-        const skill=b.atk%3===0;b.skill=skill;
-        spawnSlash(t.x,t.z,skill,b.side,u.fxKind||'bandit');
-        if(skill)hitstop=.06; /* hitstop freeze-frame */
-        const tier=u.fxKind==='final'?1.5:u.fxKind==='special'?1.25:1;
-        t.flash=.22;t.hp-=(skill?26:13)*tier;setHP(t);
-        if(skill&&b.side>0){const ally=battleUnits().filter(v=>v.battle.side>0&&v.hp>0)
-          .sort((a2,b2)=>a2.hp-b2.hp)[0];
-          if(ally&&ally.hp<82){ally.hp=Math.min(100,ally.hp+9);setHP(ally);spawnHeal(ally)}}
-        t.z+=(b.side>0?.55:-.55); /* knockback */
-        if(t.hp<=0)t.battle.t=1.6;
+      const range=b.ranged?4.4:1.65;
+      const ang=(b.slot*1.15)+(b.side>0?Math.PI:0);
+      const tx=t.x+Math.cos(ang)*range,tz=t.z+Math.sin(ang)*range;
+      const d=Math.hypot(t.x-u.x,t.z-u.z);
+      const dash=b.skill&&d>5&&(u.fxKind==='special'||u.fxKind==='final');
+      if(dash){b.ghostT-=dt;if(b.ghostT<=0){spawnGhost(u);b.ghostT=.05}}
+      u.vx=tx-u.x;u.vz=tz-u.z;
+      if(moveBattle(u,tx,tz,dash?8.5:4.6,dt)||Math.abs(d-range)<.28||b.t<=0){b.phase='windup';b.t=.3;b.hitDone=false}
+    }
+  }else if(b.phase==='windup'){
+    const t=b.target;
+    if(t)u.flipX=t.x<u.x?-1:1;
+    if(b.t<=0){b.phase='strike';b.t=.2;
+      if(t&&t.hp>0){
+        if(b.ranged)spawnProjectile(u,t,b.skill);
+        else if(Math.hypot(t.x-u.x,t.z-u.z)<2.15)applyHit(u,t,b.skill);
+        if(b.skill)hitstop=.05;
       }
     }
-  }else if(b.phase==='slash'){
-    u.sp.material.rotation=Math.sin((.38-b.t)/.38*Math.PI)*(b.side>0?-.55:.55);
-    u.sp.position.y=.3;
-    if(b.t<=0){u.sp.material.rotation=0;b.phase='retreat'}
-  }else{ /* retreat home */
-    u.sp.position.y=Math.abs(Math.sin(performance.now()*.01+u.phase))*.1;
-    if(moveBattle(u,b.home[0],b.home[1],8.5,dt)){b.phase='idle';b.t=.55+rnd()*.8}
+  }else if(b.phase==='strike'){
+    if(b.t<=0){b.phase='recover';b.t=.38}
+  }else if(b.phase==='recover'){
+    if(b.t<=0){b.phase='reposition';b.t=4}
+  }else{ /* reposition to home / surround spacing, no stacking */
+    u.vx=b.home[0]-u.x;u.vz=b.home[1]-u.z;
+    if(moveBattle(u,b.home[0],b.home[1],4.2,dt)||b.t<=0){b.phase='idle';b.t=.5+rnd()*.9}
   }
-  const act=u.flash>0?'hurt':b.phase==='slash'?(b.atk%2?'attack':'bow')
-    :b.phase==='idle'?'stand':(u.flip?'walkL':'walkR');
-  syncUnitSprite(u,dt,act);
+  /* separation from other combatants */
+  for(const v of battleUnits()){
+    if(v===u||v.hp<=0)continue;
+    const sx=u.x-v.x,sz=u.z-v.z,sd=Math.hypot(sx,sz);
+    if(sd>.001&&sd<1.05)tryMove(u,sx/sd*(1.05-sd)*.5,sz/sd*(1.05-sd)*.5);
+  }
+  syncUnitSprite(u,dt,battleFrame(u));
 }
 function syncUnitSprite(u,dt,action){
   setFrame(u,action||'stand');
-  const y=u.sp.position.y;
-  u.sp.position.set(u.x,y,u.z);
+  u.sp.position.set(u.x,u.sp.position.y||0,u.z);
   if(u.ring)u.ring.position.set(u.x,.025,u.z);
   u.sh.position.set(u.x,.02,u.z);
 }
 function stepCitizenBattle(u,dt){
-  /* citizens: flee from nearest foe, simple swing if cornered */
-  const foes=battleUnits().filter(v=>v.battle.side<0);
+  const foes=battleUnits().filter(v=>v.battle.side<0&&v.hp>0);
   let near=null,nd=1e9;
   for(const f of foes){const d=Math.hypot(f.x-u.x,f.z-u.z);if(d<nd){nd=d;near=f}}
+  u.sp.visible=true;u.inside=false;
+  if(near&&nd<2.0){ /* cornered: simple sword cycle, hit on strike frame */
+    u.flipX=near.x<u.x?-1:1;
+    const cyc=(performance.now()*.0016+u.phase)%1;
+    const frame=cyc<.3?'sword0':cyc<.5?'sword2':'sword3';
+    if(frame==='sword2'&&!u._swingHit){u._swingHit=true;applyHit(u,near,false)}
+    if(frame!=='sword2')u._swingHit=false;
+    syncUnitSprite(u,dt,u.flash>0?'hurt':frame);return;
+  }
   const refuges=[[-4.9,-2],[4.9,-2],[-14,7],[14,7],[0,-10],[-14,-7],[14,-7]];
   let fleeX=0,fleeZ=-10,best=-1e9;
   for(const r of refuges){const score=(near?Math.hypot(r[0]-near.x,r[1]-near.z)*2:0)-Math.hypot(r[0]-u.x,r[1]-u.z);
     if(score>best){best=score;fleeX=r[0];fleeZ=r[1]}}
-  moveBattle(u,fleeX,fleeZ,nd<3?4.6:2.6,dt);
-  u.sp.material.rotation=nd<2.2?Math.sin(performance.now()*.02+u.phase)*.3:0;
-  if(nd<2.2&&Math.random()<dt*2)spawnParticles('bandit',u.x,u.z,false); /* simple citizen swing */
-  u.sp.position.y=nd<3?Math.abs(Math.sin(performance.now()*.012+u.phase))*.12:0;
-  syncUnitSprite(u,dt,nd<2.2?'attack':(u.flip?'walkL':'walkR'));
+  const dx=fleeX-u.x,dz=fleeZ-u.z;
+  moveBattle(u,fleeX,fleeZ,nd<4?4.4:2.8,dt);
+  syncUnitSprite(u,dt,walkFrame(u,dx,dz,false));
 }
 
 /* ---------- movement: A* preferring roads, separation, yield ---------- */
 const PERSON_R=.42;
+/* swept movement lives in tryMove(); resolveColliders only nudges shallow overlap */
 function colliderLocal(c,x,z){
   const dx=x-c.x,dz=z-c.z,co=Math.cos(c.rot||0),si=Math.sin(c.rot||0);
   return[dx*co-dz*si,dx*si+dz*co,co,si];
@@ -1518,100 +1604,172 @@ function findPath(sx,sz,tx,tz){
   out.push(pts[pts.length-1]);
   return out;
 }
-function pickTarget(u){
-  const doors=colliders.filter(c=>c.door&&c.type!=='clutter');
-  const spots=[[0,10],[0,-10],[10,0],[-10,0],[14,14],[-14,14],[14,-14],[-14,-14],
-               [0,14],[0,-14],[14,0],[-14,0],[4.9,4.9],[-4.9,-4.9]];
-  for(let tries=0;tries<8;tries++){
-    let t;
-    if(u.name==='神父'&&rnd()<.55)t=[(rnd()-.5)*3,9.5+rnd()*2];
-    else if(doors.length&&rnd()<.68){const c=doors[Math.floor(rnd()*doors.length)];t=c.door}
-    else t=spots[Math.floor(rnd()*spots.length)];
-    if(Math.hypot(t[0]-u.x,t[1]-u.z)<3.5)continue;
-    const path=findPath(u.x,u.z,t[0],t[1]);
-    if(path&&path.length>1){u.task=rnd()<.45?'carry':'walk';return path}
+function doorsOf(type){return colliders.filter(c=>c.door&&(!type||c.type===type))}
+function assignHomes(){
+  const homes=doorsOf('home'),centre=doorsOf('centre')[0];
+  let hi=0;
+  for(const u of units){
+    if(u.kind==='enemy'||u.spawned)continue;
+    u.homeCol=(u.name==='神父'&&centre)?centre:(homes.length?homes[hi++%homes.length]:centre);
+    if(u.inside){u.inside=false;u.sp.visible=true;u.state='wait';u.stateT=rnd();u.queue=[];u.path=null;
+      if(u.homeCol&&u.homeCol.door){u.x=u.homeCol.door[0];u.z=u.homeCol.door[1]}}
   }
-  return findPath(u.x,u.z,0,10);
+}
+const WORK_SPOTS=[[-4.9,-4.9],[4.9,-4.9],[-4.9,4.9],[4.9,4.9],[-11.2,-4.9],[11.2,-4.9],[-11.2,4.9],[11.2,4.9],[0,-11.2]];
+const PLAZA_SPOTS=[[-2.6,8.6],[2.6,8.6],[-2.6,-8.6],[2.6,-8.6],[8.6,2.6],[-8.6,-2.6],[8.6,-2.6],[-8.6,2.6],[0,11.2]];
+function goStep(target,act,dur,enterCol,carrying){
+  return{target,act:act||'stand',dur:dur||2.5,enterCol:enterCol||null,carrying:!!carrying};
+}
+function chooseActivity(u){
+  const period=Math.floor(dayPhase*4)%4;
+  const home=u.homeCol,homeDoor=home?home.door:[0,10];
+  const centre=doorsOf('centre')[0];
+  const workDoor=(doorsOf('workshop')[0]||doorsOf('warehouse')[0]||home);
+  const storeDoor=(doorsOf('warehouse')[0]||doorsOf('market')[0]||home);
+  const plaza=PLAZA_SPOTS[u.slot%PLAZA_SPOTS.length];
+  const workSpot=WORK_SPOTS[u.slot%WORK_SPOTS.length];
+  if(period===3){ /* 凌晨: go home, enter, sleep indoors (never on street) */
+    u.queue=[goStep(homeDoor,'sleep',16+rnd()*14,home)];return;
+  }
+  const r=rnd();
+  if(u.name==='神父'){
+    u.queue=r<.55?[goStep(centre?centre.door:[0,6],'pray',5+rnd()*4)]
+      :[goStep(plaza,'talk',4+rnd()*3)];return;
+  }
+  if(r<.30){ /* work at fixed spot, hammer/gather cycle */
+    u.queue=[goStep(workSpot,'work',6+rnd()*5)];return;
+  }
+  if(r<.48){ /* carry between store and home/market along roads */
+    const dest=(doorsOf('market')[0]||home);
+    u.queue=[goStep(storeDoor?storeDoor.door:homeDoor,'work',2.5),
+             goStep(dest?dest.door:homeDoor,'talk',2.5,null,true)];return;
+  }
+  if(r<.62){u.queue=[goStep(plaza,period===1?'eat':'talk',4+rnd()*3)];return}
+  if(r<.74){u.queue=[goStep(centre?centre.door:[0,6],'pray',4+rnd()*3)];return}
+  if(r<.86&&workDoor){ /* enter workplace, disappear inside, come back out */
+    u.queue=[goStep(workDoor.door,'work',7+rnd()*5,workDoor)];return;
+  }
+  /* go home to eat/rest indoors */
+  u.queue=[goStep(homeDoor,'eat',8+rnd()*6,home)];
+}
+function startNextStep(u){
+  const step=u.queue.shift();
+  if(!step){u.state='wait';u.stateT=.6+rnd()*1.6;return}
+  u.act=step.act;u.actDur=step.dur;u.enterCol=step.enterCol;u.carrying=step.carrying;
+  u.path=findPath(u.x,u.z,step.target[0],step.target[1]);u.pathI=0;
+  u.state=u.path?'go':'wait';u.stateT=u.path?0:1;
+}
+function doorThreshold(col){
+  const dx=col.door[0]-col.px,dz=col.door[1]-col.pz,d=Math.hypot(dx,dz)||1;
+  return[col.px+dx/d*Math.max(.2,d-1.15),col.pz+dz/d*Math.max(.2,d-1.15)];
+}
+function stepCitizen(u,dt){
+  if(u.flash>0)u.flash-=dt;
+  if(u.state==='wait'){
+    u.stateT-=dt;u.vx*= .8;u.vz*=.8;
+    setFrame(u,'stand');
+    if(u.stateT<=0){if(!u.queue.length)chooseActivity(u);startNextStep(u)}
+  }else if(u.state==='go'){
+    if(!u.path||u.pathI>=u.path.length){
+      if(u.enterCol){u.state='enter';u.stateT=0}
+      else{u.state='act';u.stateT=u.actDur}
+    }else{
+      let t=u.path[u.pathI];
+      /* right-hand lane offset on road waypoints */
+      let tx=t[0],tz=t[1];
+      const segDx=tx-u.x,segDz=tz-u.z,segD=Math.hypot(segDx,segDz)||1;
+      if(isRoadCell(tx,tz)&&u.pathI<u.path.length-1){tx+=-segDz/segD*.5;tz+=segDx/segD*.5}
+      const dx=tx-u.x,dz=tz-u.z,d=Math.hypot(dx,dz);
+      if(d<.38){u.pathI++}
+      else{
+        /* desired velocity with separation + right-side yield */
+        let desX=dx/d*u.speed,desZ=dz/d*u.speed,speedMul=1;
+        for(const v of units){
+          if(v===u||v.inside||v.battle)continue;
+          const sx=u.x-v.x,sz=u.z-v.z,sd=Math.hypot(sx,sz);
+          if(sd<.001||sd>1.6)continue;
+          desX+=sx/sd*(1.6-sd)*1.5;desZ+=sz/sd*(1.6-sd)*1.5;
+          const ahead=(-sx*dx/d-sz*dz/d)/sd;
+          if(ahead>.55&&sd<1.5){
+            desX+=-dz/d*(1.5-sd)*1.6;desZ+=dx/d*(1.5-sd)*1.6; /* step right */
+            if((u.prio||2)<(v.prio||2))speedMul=.4;
+            else if((u.prio||2)===(v.prio||2)&&u.phase>v.phase)speedMul=.6;
+          }
+        }
+        desX*=speedMul;desZ*=speedMul;
+        /* smooth acceleration / turning */
+        const accel=5.5*dt;
+        u.vx+=clamp(desX-u.vx,-accel,accel);u.vz+=clamp(desZ-u.vz,-accel,accel);
+        for(const v of units){if(v===u||v.inside||v.battle)continue;
+          const sx=u.x-v.x,sz=u.z-v.z,sd=Math.hypot(sx,sz);
+          if(sd>.001&&sd<.8)tryMove(u,sx/sd*(.8-sd)*.6,sz/sd*(.8-sd)*.6)}
+        const beforeX=u.x,beforeZ=u.z;
+        tryMove(u,u.vx*dt,u.vz*dt);
+        const moved=Math.hypot(u.x-beforeX,u.z-beforeZ);
+        u.walkPhase+=moved*2.6; /* feet tied to actual speed */
+        u.heading=Math.atan2(u.vx,u.vz);
+        setFrame(u,walkFrame(u,u.vx,u.vz,u.carrying));
+        /* stuck: repath, never teleport through a building */
+        u.stuckT+=dt;
+        if(u.stuckT>1.1){
+          if(Math.hypot(u.x-u.lastX,u.z-u.lastZ)<.35){
+            const dest=u.path[u.path.length-1];
+            u.path=findPath(u.x,u.z,dest[0],dest[1]);u.pathI=0;
+            tryMove(u,-u.vz*.25,u.vx*.25);
+          }
+          u.stuckT=0;u.lastX=u.x;u.lastZ=u.z;
+        }
+      }
+    }
+  }else if(u.state==='enter'){
+    const th=doorThreshold(u.enterCol);
+    const dx=th[0]-u.x,dz=th[1]-u.z,d=Math.hypot(dx,dz);
+    u.walkPhase+=dt*5;
+    setFrame(u,walkFrame(u,dx,dz,false));
+    if(d<.16){u.state='inside';u.stateT=u.actDur;u.inside=true;
+      u.sp.visible=false;u.sh.visible=false;if(u.ring)u.ring.visible=false;u.el.style.display='none'}
+    else{u.x+=dx/d*Math.min(d,1.5*dt);u.z+=dz/d*Math.min(d,1.5*dt)}
+  }else if(u.state==='inside'){
+    u.stateT-=dt;
+    if(u.stateT<=0){u.state='exit';u.inside=false;u.sp.visible=true;u.sh.visible=true;
+      if(u.ring)u.ring.visible=true}
+  }else if(u.state==='exit'){
+    const door=u.enterCol?u.enterCol.door:[u.x,u.z+1];
+    const dx=door[0]-u.x,dz=door[1]-u.z,d=Math.hypot(dx,dz);
+    u.walkPhase+=dt*5;
+    setFrame(u,walkFrame(u,dx,dz,false));
+    if(d<.16){u.enterCol=null;startNextStep(u)}
+    else{u.x+=dx/d*Math.min(d,1.5*dt);u.z+=dz/d*Math.min(d,1.5*dt)}
+  }else if(u.state==='act'){
+    u.stateT-=dt;u.vx*=.8;u.vz*=.8;
+    if(u.act==='work')setFrame(u,'work'+(Math.floor(performance.now()*.0022+u.phase)%4));
+    else if(u.act==='sleep')setFrame(u,'stand'); /* sleep pose only indoors */
+    else setFrame(u,u.act);
+    if(u.stateT<=0)startNextStep(u);
+  }
+  if(!u.inside){
+    u.sp.position.set(u.x,0,u.z);
+    if(u.ring)u.ring.position.set(u.x,.025,u.z);
+    u.sh.position.set(u.x,.02,u.z);
+  }
 }
 function stepUnits(dt){
-  if(hitstop>0){hitstop-=dt;dt*=.12} /* FGO-style hitstop on skill hits */
-  stepBattleFx(dt);stepParticles(dt);
+  if(hitstop>0){hitstop-=dt;dt*=.12}
+  stepBattleFx(dt);stepParticles(dt);stepProjectiles(dt);
   for(const u of units){
     if(u.battle){stepBattleUnit(u,dt);continue}
     if(battleActive&&u.citizen){stepCitizenBattle(u,dt);continue}
-    resolveColliders(u);
-    let dx=0,dz=0,moving=false,speedMul=1;
-    if(u.kind==='enemy'){ /* patrol route follower */
+    if(u.kind==='enemy'){ /* patrol, walk frames, no penetration */
       let t=u.route[u.wp%u.route.length];
-      dx=t[0]-u.x;dz=t[1]-u.z;const d=Math.hypot(dx,dz);
-      if(d<.35){u.wp=(u.wp+1)%u.route.length;continue}
-      dx/=d;dz/=d;moving=true;
-    }else{
-      if(u.wait>0){u.wait-=dt}
-      else{
-        if(!u.path||!u.path.length){u.path=pickTarget(u);u.pathI=0;
-          if(!u.path)u.wait=1}
-        if(u.path&&u.path.length){
-          let t=u.path[Math.min(u.pathI,u.path.length-1)];
-          dx=t[0]-u.x;dz=t[1]-u.z;const d=Math.hypot(dx,dz);
-          if(d<.42){u.pathI++;
-            if(u.pathI>=u.path.length){u.path=null;u.wait=.8+rnd()*2.6;u.idle=idleAction(u);u.task='walk'}}
-          else{dx/=d;dz/=d;moving=true}
-        }
-      }
+      const dx=t[0]-u.x,dz=t[1]-u.z,d=Math.hypot(dx,dz);
+      if(d<.35){u.wp=(u.wp+1)%u.route.length}
+      else{const step=Math.min(d,u.speed*dt);u.walkPhase+=step*2.4;
+        u.flipX=dx<0?-1:1;tryMove(u,dx/d*step,dz/d*step)}
+      setFrame(u,u.frames.act0?'act0':'stand');
+      u.sp.position.set(u.x,0,u.z);u.sh.position.set(u.x,.02,u.z);
+      continue;
     }
-    if(moving){
-      /* separation push + right-side yield on head-on approach */
-      let px=0,pz=0;
-      for(const v of units){
-        if(v===u||v.battle)continue;
-        const sx=u.x-v.x,sz=u.z-v.z,sd=Math.hypot(sx,sz);
-        if(sd<.001||sd>1.7)continue;
-        px+=sx/sd*(1.7-sd)*1.35;pz+=sz/sd*(1.7-sd)*1.35;
-        /* head-on: v roughly ahead of u -> step to own right, lower prio slows */
-        const ahead=(-sx*dx-sz*dz)/sd;
-        if(ahead>.55&&sd<1.6){
-          const rx=-dz,rz=dx; /* right of heading (x east, z south) */
-          px+=rx*(1.6-sd)*1.15;pz+=rz*(1.6-sd)*1.15;
-          if((u.prio||2)<(v.prio||2))speedMul=Math.min(speedMul,.35);
-          else if((u.prio||2)===(v.prio||2)&&u.phase>v.phase)speedMul=Math.min(speedMul,.55);
-        }
-      }
-      const pl=Math.hypot(px,pz);
-      if(pl>1){px/=pl;pz/=pl} /* cap push so it cannot cancel heading */
-      dx+=px;dz+=pz;
-      const dl=Math.hypot(dx,dz)||1,sp=u.speed*speedMul*dt;
-      u.flip=dx<-.12?true:dx>.12?false:u.flip;
-      const steps=4;
-      for(let k=0;k<steps;k++){u.x+=dx/dl*sp/steps;u.z+=dz/dl*sp/steps;resolveColliders(u)}
-      u.dist+=sp;
-      /* hard separation: never visually stack on another person */
-      for(const v of units){if(v===u||v.battle)continue;
-        const sx=u.x-v.x,sz=u.z-v.z,sd=Math.hypot(sx,sz);
-        if(sd>.001&&sd<.85){const push=(.85-sd)/2;
-          u.x+=sx/sd*push;u.z+=sz/sd*push;v.x-=sx/sd*push;v.z-=sz/sd*push;
-          resolveColliders(u);resolveColliders(v)}}
-      /* stuck detection: intended to move but barely displaced -> repath via road node */
-      u.stuckT+=dt;
-      if(u.stuckT>.9){
-        const moved=Math.hypot(u.x-u.lastX,u.z-u.lastZ);
-        if(moved<.4&&u.kind!=='enemy'){
-          const nodes=[[0,14],[0,-14],[14,0],[-14,0],[14,14],[-14,-14]];
-          const n=nodes[Math.floor(rnd()*nodes.length)];
-          u.path=findPath(u.x,u.z,n[0]+(rnd()-.5)*2,n[1]+(rnd()-.5)*2);u.pathI=0;
-          /* sidestep right to break the jam */
-          u.x+=-dz*.5;u.z+=dx*.5;resolveColliders(u);
-        }
-        u.stuckT=0;u.lastX=u.x;u.lastZ=u.z;
-      }
-    }else{
-      u.stuckT=0;u.lastX=u.x;u.lastZ=u.z;
-      u.sp.position.y=Math.abs(Math.sin(performance.now()*.003+u.phase))*.05; /* idle breath */
-    }
-    setFrame(u,moving?(u.kind==='enemy'?'stand':moveAction(u,dx,dz)):(u.kind==='enemy'?'stand':u.idle));
-    u.sp.position.set(u.x,moving?0:u.sp.position.y,u.z);
-    if(u.ring)u.ring.position.set(u.x,.025,u.z);
-    u.sh.position.set(u.x,.02,u.z);
+    stepCitizen(u,dt);
   }
 }
 const projV=new THREE.Vector3();
@@ -1619,25 +1777,29 @@ function updateHP(){
   const W=stage.clientWidth,H=stage.clientHeight;
   const items=[];
   for(const u of units){
+    if(u.inside||!u.sp.visible){u.el.style.display='none';continue}
     projV.set(u.x,u.h,u.z).project(camera);
     const sx=(projV.x*.5+.5)*W,sy=(-projV.y*.5+.5)*H;
     projV.set(u.x,0,u.z).project(camera);
     const footY=(-projV.y*.5+.5)*H,px=Math.abs(footY-sy);
-    if(px<15||projV.z>1){u.el.style.display='none';continue}
+    if(px<24&&!u.battle&&u!==selectedUnit){u.el.style.display='none';continue}
+    if(projV.z>1){u.el.style.display='none';continue}
     const prio=(u.battle?10:0)+(u.prio||2)+(u.hp<35?3:0);
     items.push({u,sx,sy,px,prio});
   }
   items.sort((a,b)=>b.prio-a.prio);
   const placed=[];let labelsShown=0;
   for(const it of items){
-    const showLabel=it.px>=32&&labelsShown<6;
+    const showLabel=it.px>=40&&labelsShown<6;
     let overlap=false;
     if(showLabel)for(const p of placed){
       if(Math.abs(p.sx-it.sx)<54&&Math.abs(p.sy-it.sy)<24){overlap=true;break}}
     if(showLabel&&!overlap){placed.push(it);labelsShown++}
+    const barW=Math.round(clamp(it.px*.55,14,30));
     it.u.el.style.display='block';
-    it.u.el.style.left=it.sx+'px';it.u.el.style.top=(it.sy-4)+'px';
+    it.u.el.style.left=it.sx+'px';it.u.el.style.top=(it.sy-2)+'px';
     it.u.el.querySelector('.lab').style.display=(showLabel&&!overlap)?'inline-block':'none';
+    it.u.el.querySelector('.bar').style.width=barW+'px';
   }
 }
 
@@ -1658,7 +1820,7 @@ el.addEventListener('pointermove',e=>{
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size===2){
     const pts=[...pointers.values()],d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-    if(pinchD>0){viewSize=clamp(viewSize*pinchD/d,16,68);placeCamera()}
+    if(pinchD>0){viewSize=clamp(viewSize*pinchD/d,20,72);placeCamera()}
     pinchD=d;
   }
 });
@@ -1670,15 +1832,15 @@ const endP=e=>{
   }
   tapStart=null;pointers.delete(e.pointerId);if(pointers.size<2)pinchD=0};
 el.addEventListener('pointerup',endP);el.addEventListener('pointercancel',endP);
-el.addEventListener('wheel',e=>{e.preventDefault();viewSize=clamp(viewSize*(e.deltaY>0?1.09:.92),16,68);placeCamera()},{passive:false});
+el.addEventListener('wheel',e=>{e.preventDefault();viewSize=clamp(viewSize*(e.deltaY>0?1.09:.92),20,72);placeCamera()},{passive:false});
 
 /* ---------- scale / expansion / reset ---------- */
-const SCALE_NAME=['營地','村落','小鎮','城市'],SCALE_CLEAR=[18,24,30,37],SCALE_VIEW=[32,36,42,48];
+const SCALE_NAME=['營地','村落','小鎮','城市'],SCALE_CLEAR=[18,24,30,37],SCALE_VIEW=[36,40,46,52];
 function setScale(lv){
   scaleLevel=lv;clearRadius=SCALE_CLEAR[lv];viewSize=SCALE_VIEW[lv];placeCamera();
   document.querySelectorAll('.sc').forEach((b,i)=>b.classList.toggle('on',i===lv));
-  buildSettlement();refreshClutter(true);
-  stat.textContent='子民 9/9 · '+SCALE_NAME[lv]+' · v8'+(lv===3?' · '+DIR_NAME[cityDir]+'方向':'')+' · 中心不變，外圍開拓';
+  buildSettlement();refreshClutter(true);assignHomes();
+  stat.textContent='子民 9/9 · '+SCALE_NAME[lv]+' · v9'+(lv===3?' · '+DIR_NAME[cityDir]+'方向':'')+' · 中心不變，外圍開拓';
 }
 document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>setScale(+b.dataset.scale));
 document.querySelectorAll('.dir').forEach(b=>b.onclick=()=>{
@@ -1693,7 +1855,7 @@ document.getElementById('expand').onclick=()=>{
   stat.textContent='開拓中：樹石消除，露出道路草地';
 };
 document.getElementById('reset').onclick=()=>{
-  camTarget.set(0,0,1);viewSize=30;placeCamera();setScale(0);
+  camTarget.set(0,0,1);viewSize=36;placeCamera();setScale(0);
 };
 
 /* ---------- main loop ---------- */
