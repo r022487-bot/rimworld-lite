@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>混合2.5D試驗 v14 圖集透明化＋營地重組 80格測試</title>
+<title>混合2.5D試驗 v15 連通主體提取 80格測試</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#f3e8cf;font-family:"PingFang HK","Microsoft JhengHei",sans-serif;color:#f3e6cf}
@@ -22,18 +22,18 @@ footer{padding:7px 10px;background:#efe0bd;font-size:12.5px;color:#7a6238;line-h
 #debugHud{position:absolute;left:8px;bottom:8px;background:rgba(20,16,10,.78);color:#ffe9b8;padding:6px 9px;border-radius:8px;font:11px/1.5 monospace;pointer-events:none;display:none;white-space:pre;z-index:4}
 #gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(43,33,24,.85);font-size:16px;z-index:5;text-align:center;padding:20px}
 </style></head><body><div id="app">
-<header><b>混合2.5D v14 · 圖集先透明再切</b>
+<header><b>混合2.5D v15 · 連通主體提取</b>
 <button data-scale="0" class="sc on">營</button><button data-scale="1" class="sc">村</button><button data-scale="2" class="sc">鎮</button><button data-scale="3" class="sc">城</button>
 <button data-dir="agri" class="dir on">農</button><button data-dir="trade" class="dir">貿</button><button data-dir="faith" class="dir">信</button><button data-dir="war" class="dir">戰</button>
 <button id="expand">開拓</button><button id="debugBtn">路徑</button><button id="battle">戰鬥模擬</button><button id="reset">重置</button><button id="timeBtn">早</button><span id="fps">-- FPS</span></header>
-<div id="stage"><div id="stat">v14 · 載入圖集……</div><div id="debugHud"></div><div id="gate">載入中……</div></div>
-<footer>v14 試驗（假數據，未接入主遊戲）：全部圖集先成張透明化驗證再切格，人物去圖內暗影、統一中心腳底亮度；營地十二件單件建築重組；市民1.1格/秒、步長1.1格約每秒一循環，面向鎖死移動段。保留四規模四方向、開拓、四時段漸變光、粒子上限100。拖動平移、雙指縮放、輕點人物選取。Three.js CDN，離線不可用。</footer>
+<div id="stage"><div id="stat">v15 · 載入圖集……</div><div id="debugHud"></div><div id="gate">載入中……</div></div>
+<footer>v15 試驗（假數據，未接入主遊戲）：全部圖集放大3倍、軟透明、種子連通主體提取、去白邊碎片；人物去圖內暗影、統一中心腳底亮度；營地十二件單件建築重組；市民1.1格/秒、步長1.1格約每秒一循環，面向鎖死移動段。保留四規模四方向、開拓、四時段漸變光、粒子上限100。拖動平移、雙指縮放、輕點人物選取。Three.js CDN，離線不可用。</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="hybrid-v14-assets.js?v=14"></script>
+<script src="hybrid-v15-assets.js?v=15"></script>
 <script>
 "use strict";
-const ASSETS=window.HYBRID_V14_ASSETS||window.HYBRID_V13_ASSETS||{};
+const ASSETS=window.HYBRID_V15_ASSETS||window.HYBRID_V14_ASSETS||{};
 const PROF_GENDER=['m','f','m','f','m','f','f','m','m'];
 const PROF_COLOR=[0x7fae56,0x5d8a4a,0x9a8a76,0xb07a4a,0x6a9ab0,0x7a8ab0,0x8ab07a,0xd98a4b,0xe3c36a];
 const PROF=["農夫","伐木工","石匠","工匠","探索者","守衛","藥師","商販","神父"];
@@ -50,7 +50,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
    no sliding, no collision cancel: a unit is always exactly on its
    current segment, moving toward its target node or standing still. */
 const SegmentMover=(()=>{
-  const ARRIVE=.12,STEP_LENGTH=1.1; /* v14: 1.1 cells per 4-frame cycle, ~1 cycle/s at citizen speed */
+  const ARRIVE=.12,STEP_LENGTH=1.1; /* v15: 1.1 cells per 4-frame cycle, ~1 cycle/s at citizen speed */
   function createGraph(){return{nodes:[],byKey:new Map()}}
   function addNode(g,x,z,type,key){
     key=key||((type||'road')+':'+x.toFixed(2)+','+z.toFixed(2));
@@ -97,7 +97,7 @@ const SegmentMover=(()=>{
     return null;
   }
   function facingFor(dx,dz,prev){
-    /* v14: art faces screen-right, world +x is screen-right, so flip
+    /* v15: art faces screen-right, world +x is screen-right, so flip
        sign = sign(dx) for side movement; front/back keep last flip.
        Facing derives only from the current segment direction. */
     const d=Math.hypot(dx,dz);
@@ -456,7 +456,7 @@ function drawGround(){
       g.beginPath();g.roundRect(rx,ry,rw,rd,rad);g.stroke();
     }
     g.beginPath();g.roundRect(rx,ry,rw,rd,rad);g.clip();
-    /* v14: plain warm wash, no repeating road tile (read as squares) */
+    /* v15: plain warm wash, no repeating road tile (read as squares) */
     g.fillStyle=scaleLevel>=2?'rgba(226,208,176,.92)':'rgba(216,192,150,.92)';
     g.fillRect(rx-rad,ry-rad,rw+rad*2,rd+rad*2);
     g.restore();
@@ -468,7 +468,7 @@ function drawGround(){
   roadRect(0,0,3,76,1);            /* vertical main, 3 cells */
   roadRect(0,0,76,3,1);            /* horizontal main, 3 cells */
   /* plaza: rounded rect around centre, not a white disc */
-  g.save(); /* v14 plaza: radial wash, no hard square edge */
+  g.save(); /* v15 plaza: radial wash, no hard square edge */
   const pg=g.createRadialGradient(cx,cy+GS*.5,GS*1.5,cx,cy+GS*.5,GS*7.2);
   pg.addColorStop(0,'rgba(222,200,162,.95)');
   pg.addColorStop(.75,'rgba(214,192,150,.55)');
@@ -1079,6 +1079,7 @@ function setClutter(){
     dummy.rotation.set(c.rot,c.rot*2,0);dummy.position.set(c.x,.34*s,c.z);dummy.scale.set(s,s*.75,s);
     dummy.updateMatrix();rockIM.setMatrixAt(i,dummy.matrix)});
   trunkIM.instanceMatrix.needsUpdate=true;canopyIM.instanceMatrix.needsUpdate=true;
+  if(typeof syncTreeSprites==='function')syncTreeSprites();
   canopy2IM.instanceMatrix.needsUpdate=true;rockIM.instanceMatrix.needsUpdate=true;
 }
 function refreshClutter(animate){
@@ -1222,16 +1223,36 @@ function loadImg(src){return new Promise((res,rej)=>{const im=new Image();
    [idx,x,z,height,collisionRadius] sparse, road/building-front spots */
 const PROP_CANDIDATES=[
   [19,3.4,8.6,2.9,.3],[18,-3.6,8.4,.78,.55],[0,-4.9,-4.9,2.6,.3],[0,4.9,4.9,2.6,.3],
-  [1,-11.2,-4.9,1.7,.32],[17,4.9,-8.8,.68,.3],[7,-4.9,11.2,.72,0],[6,11.2,4.9,.9,.38],
+  [1,-11.2,-4.9,1.7,.32],[17,4.9,-8.8,.62,.3],[7,-4.9,11.2,.72,0],[6,11.2,4.9,.9,.38],
   [2,11.2,-11.2,.9,.42],[3,12.6,-10.2,.82,.45],[4,-11.2,11.2,.95,.5],[14,-12.4,8.8,1.85,.5],
   [5,-16.2,-4.9,.85,.45],[13,16.2,4.9,.58,.45],[8,-16.2,11.2,2.0,.35],[15,16.2,11.2,.78,.7],
   [16,11.2,16.2,1.15,.55],[9,16.2,-11.2,1.55,.45],[10,-11.2,-16.2,1.75,.38],[11,-4.9,16.2,.92,.6],
-  [12,11.2,-16.2,1.95,.65],[0,-11.2,16.2,2.6,.3],[1,16.2,16.2,1.7,.32],[7,4.9,11.2,.72,0]
+  [12,11.2,-16.2,1.95,.65],[0,-11.2,16.2,2.6,.3],[1,16.2,16.2,1.7,.32],[7,4.9,11.2,.72,0],
+  [6,-16.2,-11.2,1.15,.45],[6,16.2,16.2,1.15,.45],[2,-16.2,16.2,1.0,.45],[3,11.2,11.2,.95,.5],
+  [0,11.2,4.9,2.6,.3],[0,-11.2,-4.9,2.6,.3],[18,16.2,-4.9,.85,.55],[7,-11.2,-11.2,.8,0]
 ];
+let treeSprites=[];
+function syncTreeSprites(){
+  if(!atlas.props)return;
+  trunkIM.visible=false;canopyIM.visible=false;canopy2IM.visible=false;
+  if(!treeSprites.length){
+    const f=gridTex(atlas.props,5,4,6%5,Math.floor(6/5),2);
+    for(const c of trees){
+      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:f.tex,alphaTest:.45,depthWrite:true}));
+      sp.center.set(.5,0);scene.add(sp);treeSprites.push({sp,c,aspect:f.aspect});
+    }
+  }
+  for(const t of treeSprites){
+    const sc=t.c.s*(t.c.state===2?0:1-t.c.anim),hh=2.9*sc;
+    t.sp.visible=sc>0.02;t.sp.scale.set(hh*t.aspect,hh,1);
+    t.sp.position.set(t.c.x,0,t.c.z);
+  }
+}
 function placeProps(){
   if(!atlas.props)return;
+  syncTreeSprites();
   disposeGroup(propsGroup);propsGroup=new THREE.Group();scene.add(propsGroup);
-  const bh=boundaryHalf(),placed=[],maxProps=[10,14,17,20][scaleLevel];
+  const bh=boundaryHalf(),placed=[],maxProps=[10,16,20,26][scaleLevel];
   for(const[idx,x,z,h,rad]of PROP_CANDIDATES){
     if(Math.abs(x)>bh[0]-1.2||Math.abs(z)>bh[1]-1.2)continue;
     if(Math.abs(x)<2.7||Math.abs(z)<2.7)continue;
@@ -1247,10 +1268,10 @@ function placeProps(){
     colliders.push({x,z,r:Math.max(.24,rad),type:'prop'}); /* lamp posts etc. always collide */
   }
 }
-/* v14 camp single buildings: index order = build script CAMP_FILES
+/* v15 camp single buildings: index order = build script CAMP_FILES
    0 altar tent 1 residence 2 double tent 3 campfire 4 gate 5 fence straight
    6 fence corner 7 storage 8 workshop 9 drying 10 bucket 11 flag altar */
-const CAMP_H=[5.4,3.3,3.5,1.7,3.6,1.35,1.35,3.0,3.0,2.1,1.9,3.1];
+const CAMP_H=[5.4,3.3,3.5,2.4,3.6,1.35,1.35,3.0,3.0,2.1,1.9,3.1];
 let campGroup=null;
 function campSprite(idx,h){
   const f=gridTex(atlas.camp,4,3,idx%4,Math.floor(idx/4),2);
@@ -1265,12 +1286,12 @@ function placeCampExtras(){
   if(scaleLevel!==0||!atlas.camp)return;
   campGroup=new THREE.Group();scene.add(campGroup);
   /* [idx,x,z,doorSouth] sparse, off roads/lanes/doors, grounded shadows */
-  const spots=[[11,3.8,-3.6,0],[3,0,7.4,0],[4,0,20.6,0],[7,-11.2,-7.2,1],
+  const spots=[[11,3.4,-6.4,0],[3,0,7.4,0],[4,0,20.6,0],[7,-11.2,-7.2,1],
     [8,11.2,-7.2,1],[9,-11.2,7.2,0],[10,4.8,11.0,0],[5,-8.2,15.8,0],
     [5,8.2,15.8,0],[6,-15.8,15.8,0],[6,15.8,-15.8,0],[5,-15.8,-8.2,0]];
   for(const[idx,x,z,door]of spots){
     const g=campSprite(idx,CAMP_H[idx]);g.position.set(x,0,z);campGroup.add(g);
-    const rad=[.8,.8,.8,.95,1.1,.7,.7,1.5,1.5,.8,.7,.8][idx];
+    const rad=[.8,.8,.8,1.25,1.1,.7,.7,1.5,1.5,.8,.7,1.35][idx];
     colliders.push({x,z,r:rad,type:'camp',
       door:door?[x,z+rad+1.0]:null,px:x,pz:z,face:'S'});
   }
@@ -1389,8 +1410,8 @@ Promise.all(['male','female','enemies','props','camp','effects','fog','terrain',
   makeFogAndSelection();
   buildSettlement();refreshClutter(false);assignHomes();
   gate.style.display='none';
-  stat.textContent='子民 9/9 · 營地 · v14 試驗';
-}).catch(()=>{gate.textContent='v14 圖集載入失敗，請檢查網絡後重開。'});
+  stat.textContent='子民 9/9 · 營地 · v15 試驗';
+}).catch(()=>{gate.textContent='v15 圖集載入失敗，請檢查網絡後重開。'});
 
 /* ---------- combat demo: professionals FGO-style (original), citizens simple ---------- */
 let battleActive=false;const battleFx=[],battleSpawned=[];
@@ -1718,7 +1739,7 @@ function stepBattleUnit(u,dt){
 }
 function syncUnitSprite(u,action){
   setFrame(u,action||'stand');
-  /* v14: slight bob synced to stride phase (2 bobs per 4-frame cycle),
+  /* v15: slight bob synced to stride phase (2 bobs per 4-frame cycle),
      feet frames held by distance; no bob when standing */
   const m=u.mover;
   const bob=(m&&m.moving)?Math.abs(Math.sin(m.walkDist/1.1*Math.PI*2))*.055:0;
@@ -2131,7 +2152,7 @@ function updateHP(){
     const hero=u.fxKind==='final'||u.fxKind==='special';
     const recentHit=simTime-(u.lastHitT||-99)<3;
     const showBar=u.hp<99&&(u.battle||recentHit||u===selectedUnit||hero); /* full HP: no bar */
-    const labelWorthy=u===selectedUnit||hero||u.kind==='enemy'||u.name==='神父'||(u.battle&&u.battle.side<0);
+    const labelWorthy=u===selectedUnit||hero||u.name==='神父'||!!u.battle;
     const prio=(u===selectedUnit?100:0)+(hero?60:0)+
       (u.kind==='enemy'||(u.battle&&u.battle.side<0)?40:0)+
       (u.name==='神父'?35:0)+(u.battle?10:0)+(u.hp<35?3:0);
@@ -2149,7 +2170,7 @@ function updateHP(){
       if(Math.abs(q.sx-it.sx)<32&&Math.abs(q.sy-it.sy)<14){showBar=false;break}
     if(showBar){placedBars.push(it);barsShown++}
     it.u.el.style.display=(showLabel||showBar)?'block':'none';
-    it.u.el.style.left=it.sx+'px';it.u.el.style.top=(it.sy-Math.max(16,it.px*.14))+'px'; /* v14 label clear of face */
+    it.u.el.style.left=it.sx+'px';it.u.el.style.top=(it.sy-Math.max(16,it.px*.14))+'px'; /* v15 label clear of face */
     it.u.el.querySelector('.lab').style.display=showLabel?'inline-block':'none';
     const barEl=it.u.el.querySelector('.bar');
     barEl.style.width='28px';barEl.style.height='4px'; /* fixed 28x4 */
@@ -2203,7 +2224,7 @@ function setScale(lv){
       if(n)setUnitPos(u,n.x,n.z,n.id);
     }
   }
-  stat.textContent='子民 9/9 · '+SCALE_NAME[lv]+' · v14'+(lv===3?' · '+DIR_NAME[cityDir]+'方向':'')+' · 中心不變，外圍開拓';
+  stat.textContent='子民 9/9 · '+SCALE_NAME[lv]+' · v15'+(lv===3?' · '+DIR_NAME[cityDir]+'方向':'')+' · 中心不變，外圍開拓';
 }
 document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>setScale(+b.dataset.scale));
 document.querySelectorAll('.dir').forEach(b=>b.onclick=()=>{
