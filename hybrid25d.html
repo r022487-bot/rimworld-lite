@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>混合2.5D試驗 v15 連通主體提取 80格測試</title>
+<title>混合2.5D試驗 v16 步速試驗 80格測試</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#f3e8cf;font-family:"PingFang HK","Microsoft JhengHei",sans-serif;color:#f3e6cf}
@@ -22,18 +22,18 @@ footer{padding:7px 10px;background:#efe0bd;font-size:12.5px;color:#7a6238;line-h
 #debugHud{position:absolute;left:8px;bottom:8px;background:rgba(20,16,10,.78);color:#ffe9b8;padding:6px 9px;border-radius:8px;font:11px/1.5 monospace;pointer-events:none;display:none;white-space:pre;z-index:4}
 #gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(43,33,24,.85);font-size:16px;z-index:5;text-align:center;padding:20px}
 </style></head><body><div id="app">
-<header><b>混合2.5D v15 · 連通主體提取</b>
+<header><b>混合2.5D v16 · 步速試驗</b>
 <button data-scale="0" class="sc on">營</button><button data-scale="1" class="sc">村</button><button data-scale="2" class="sc">鎮</button><button data-scale="3" class="sc">城</button>
 <button data-dir="agri" class="dir on">農</button><button data-dir="trade" class="dir">貿</button><button data-dir="faith" class="dir">信</button><button data-dir="war" class="dir">戰</button>
 <button id="expand">開拓</button><button id="debugBtn">路徑</button><button id="battle">戰鬥模擬</button><button id="reset">重置</button><button id="timeBtn">早</button><span id="fps">-- FPS</span></header>
-<div id="stage"><div id="stat">v15 · 載入圖集……</div><div id="debugHud"></div><div id="gate">載入中……</div></div>
-<footer>v15 試驗（假數據，未接入主遊戲）：全部圖集放大3倍、軟透明、種子連通主體提取、去白邊碎片；人物去圖內暗影、統一中心腳底亮度；營地十二件單件建築重組；市民1.1格/秒、步長1.1格約每秒一循環，面向鎖死移動段。保留四規模四方向、開拓、四時段漸變光、粒子上限100。拖動平移、雙指縮放、輕點人物選取。Three.js CDN，離線不可用。</footer>
+<div id="stage"><div id="stat">v16 · 載入圖集……</div><div id="debugHud"></div><div id="gate">載入中……</div></div>
+<footer>v16 試驗（假數據，未接入主遊戲）：圖集連通主體提取；裙腳重建、淡色主體保留、面部亮度、人物比例統一；營地十二件重組；市民0.44格/秒、步長1.1格、完整4幀循環2.5秒（每幀0.625秒、每腳1.25秒）、守衛0.55、敵方0.4，面向鎖死移動段。保留四規模四方向、開拓、四時段漸變光、粒子上限100。拖動平移、雙指縮放、輕點人物選取。Three.js CDN，離線不可用。</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="hybrid-v15-assets.js?v=15"></script>
+<script src="hybrid-v16-assets.js?v=16"></script>
 <script>
 "use strict";
-const ASSETS=window.HYBRID_V15_ASSETS||window.HYBRID_V14_ASSETS||{};
+const ASSETS=window.HYBRID_V16_ASSETS||window.HYBRID_V15_ASSETS||{};
 const PROF_GENDER=['m','f','m','f','m','f','f','m','m'];
 const PROF_COLOR=[0x7fae56,0x5d8a4a,0x9a8a76,0xb07a4a,0x6a9ab0,0x7a8ab0,0x8ab07a,0xd98a4b,0xe3c36a];
 const PROF=["農夫","伐木工","石匠","工匠","探索者","守衛","藥師","商販","神父"];
@@ -50,7 +50,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
    no sliding, no collision cancel: a unit is always exactly on its
    current segment, moving toward its target node or standing still. */
 const SegmentMover=(()=>{
-  const ARRIVE=.12,STEP_LENGTH=1.1; /* v15: 1.1 cells per 4-frame cycle, ~1 cycle/s at citizen speed */
+  const ARRIVE=.12,STEP_LENGTH=1.1; /* v16: stride 1.1 cells/4 frames; citizen 0.44/s = 2.5s cycle, frame .625s, foot 1.25s */
   function createGraph(){return{nodes:[],byKey:new Map()}}
   function addNode(g,x,z,type,key){
     key=key||((type||'road')+':'+x.toFixed(2)+','+z.toFixed(2));
@@ -108,7 +108,7 @@ const SegmentMover=(()=>{
   }
   let _mid=0;
   function createMover(o){
-    return{id:++_mid,x:o.x,z:o.z,speed:o.speed||1.1,prio:o.prio||2,
+    return{id:++_mid,x:o.x,z:o.z,speed:o.speed||0.44,prio:o.prio||2,
       nodeId:o.nodeId===undefined?null:o.nodeId,nodeKey:o.nodeKey||null,
       queue:[],seg:null,waitT:0,walkDist:0,frame:0,moving:false,arrived:true,
       facing:{mode:'front',flip:1,dx:0,dz:1}};
@@ -1395,7 +1395,7 @@ Promise.all(['male','female','enemies','props','camp','effects','fog','terrain',
   const STARTS=[[0,10],[0,-10],[10,0],[-10,0],[14,7],[-14,-7],[7,14],[-7,-14],[0,17]];
   PROF.forEach((name,i)=>{
     const u=makeUnit({name,frames:citizenFrames(PROF_GENDER[i]),gender:PROF_GENDER[i],
-      h:2.5,route:[STARTS[i]],slot:i,speed:name==='守衛'?1.3:1.1,hp:100,
+      h:2.5,route:[STARTS[i]],slot:i,speed:name==='守衛'?0.55:0.44,hp:100,
       citizen:name!=='守衛',profColor:PROF_COLOR[i],
       prio:name==='神父'?3:name==='守衛'?4:2});
     u.state='wait';u.stateT=.3+i*.35;
@@ -1405,13 +1405,13 @@ Promise.all(['male','female','enemies','props','camp','effects','fog','terrain',
     const x=-9.5+i*4.75;
     makeUnit({name,frames:actionFrames(i===4?atlas.hero_act:atlas.enemy_act,i===4?0:i),kind:'enemy',
       h:i===0?2.7:2.8,route:[[x-1.4,21.5],[x+1.4,21.5]],
-      speed:1.0,hp:100,prio:1,fxKind:['beast','bandit','yokai','mech','alien'][i]});
+      speed:0.4,hp:100,prio:1,fxKind:['beast','bandit','yokai','mech','alien'][i]});
   });
   makeFogAndSelection();
   buildSettlement();refreshClutter(false);assignHomes();
   gate.style.display='none';
-  stat.textContent='子民 9/9 · 營地 · v15 試驗';
-}).catch(()=>{gate.textContent='v15 圖集載入失敗，請檢查網絡後重開。'});
+  stat.textContent='子民 9/9 · 營地 · v16 步循環2.5秒';
+}).catch(()=>{gate.textContent='v16 圖集載入失敗，請檢查網絡後重開。'});
 
 /* ---------- combat demo: professionals FGO-style (original), citizens simple ---------- */
 let battleActive=false;const battleFx=[],battleSpawned=[];
@@ -1572,12 +1572,12 @@ function startBattle(){
   if(guard){guard.fxKind='bandit';pros.push(guard)}
   [['騎士',0xffe2a8,'special',1],['英雄',0xcfe4ff,'final',3]].forEach(([name,tint,kind,row])=>{
     const u=makeUnit({name,frames:actionFrames(atlas.hero_act,row),gender:row===1?'m':'f',h:2.85,route:[[0,10.5]],
-      speed:1.8,hp:100,prio:5,fxKind:kind,tint,profColor:kind==='final'?0xfff0b8:0xffd76a});
+      speed:0.55,hp:100,prio:5,fxKind:kind,tint,profColor:kind==='final'?0xfff0b8:0xffd76a});
     u.spawned=true;battleSpawned.push(u);pros.push(u);});
   [['魔獸將',0,'beast'],['強盜將',1,'bandit'],['妖將',2,'yokai'],
    ['機械將',3,'mech'],['外星將',4,'alien']].forEach(([name,faction,kind])=>{
     const u=makeUnit({name,frames:actionFrames(faction===4?atlas.hero_act:atlas.enemy_act,faction===4?0:faction),kind:'enemy',
-      h:faction===0?3.05:2.9,route:[[0,15.5]],speed:1.0,hp:100,prio:5,fxKind:kind});
+      h:faction===0?3.05:2.9,route:[[0,15.5]],speed:0.4,hp:100,prio:5,fxKind:kind});
     u.spawned=true;battleSpawned.push(u);foes.push(u);});
   pros.forEach((u,i)=>{u.battle={side:1,home:[[-2.6,9.4],[0,11.4],[2.6,9.4]][i],phase:'idle',t:i*.45,atk:0,target:null,slot:i,hitDone:false,ranged:false};
     u.inside=false;setUnitVisible(u,true);u.hp=100;setHP(u);setUnitPos(u,u.battle.home[0],u.battle.home[1])});
@@ -1651,9 +1651,9 @@ function battleFrame(u){
   return pro?'act3':'stand';
 }
 function battleSpeed(u){
-  if(u.fxKind==='special'||u.fxKind==='final')return 1.8;
-  if(u.battle&&u.battle.side<0)return 1.0; /* enemy */
-  return 1.3; /* guard */
+  if(u.fxKind==='special'||u.fxKind==='final')return 0.72;
+  if(u.battle&&u.battle.side<0)return 0.4; /* enemy v16 */
+  return 0.55; /* guard v16 */
 }
 function faceTarget(u,t){
   const m=ensureMover(u);
@@ -2005,7 +2005,7 @@ function startNextStep(u){
     if(u.enterCol){
       u.state='enter';
       const th=doorThreshold(u.enterCol);
-      segDirect(u,th[0],th[1],1.0,()=>{
+      segDirect(u,th[0],th[1],0.44,()=>{
         u.state='inside';u.stateT=u.actDur;u.inside=true;
         u.sp.material.opacity=1;u.sp.material.transparent=false;
         setUnitVisible(u,false); /* indoor: sprite+label+HP+ring+shadow+hit all hidden */
@@ -2040,7 +2040,7 @@ function stepCitizen(u,dt){
       u.state='exit';u.inside=false;setUnitVisible(u,true);
       u.sp.material.transparent=true;u.sp.material.opacity=.2;
       const door=u.enterCol?u.enterCol.door:[u.x,u.z+1];
-      segDirect(u,door[0],door[1],1.0,()=>{
+      segDirect(u,door[0],door[1],0.44,()=>{
         u.sp.material.opacity=1;u.sp.material.transparent=false;
         if(u.enterCol&&roadGraph){const m=ensureMover(u);m.nodeId=u.enterCol.nodeId;
           m.nodeKey=roadGraph.nodes[u.enterCol.nodeId].key}
@@ -2075,7 +2075,7 @@ function stepUnits(dt){
         const xs=[-12,-8,-4,0,4,8,12];
         u.patrolI=(u.patrolI+1)%xs.length;
         const node=roadGraph.byKey.get('patrol:'+xs[u.patrolI]);
-        if(node)segGoNode(u,node.id,1.0,null);
+        if(node)segGoNode(u,node.id,0.4,null);
       }
       stepSegment(u,dt);
       setFrame(u,u.frames.act0?'act0':'stand');
@@ -2114,11 +2114,11 @@ function updateDebug(){
     .sort((a,b)=>Math.hypot(a.x-camTarget.x,a.z-camTarget.z)-Math.hypot(b.x-camTarget.x,b.z-camTarget.z))
     .slice(0,7);
   const rows=(selectedUnit&&!selectedUnit.inside?[selectedUnit]:[]).concat(near.filter(u=>u!==selectedUnit));
-  hud.textContent=rows.map(u=>{
+  hud.textContent='步速試驗 循環2.5s 每幀0.625s 每腳1.25s 市民0.44 守衛0.55 敵0.4格/s\n'+rows.map(u=>{
     const m=ensureMover(u);
     const st=u.battle?('battle:'+u.battle.phase):u.state;
     const tgt=m.seg?('->'+m.seg.toX.toFixed(1)+','+m.seg.toZ.toFixed(1)):'';
-    return u.name+' '+st+' '+m.facing.mode+'/'+m.facing.flip+' f'+m.frame+' '+tgt;
+    return u.name+' '+st+' '+m.facing.mode+'/'+m.facing.flip+' f'+m.frame+' v'+m.speed.toFixed(2)+' '+tgt;
   }).join('\n');
   hud.style.display='block';
 }
@@ -2224,7 +2224,7 @@ function setScale(lv){
       if(n)setUnitPos(u,n.x,n.z,n.id);
     }
   }
-  stat.textContent='子民 9/9 · '+SCALE_NAME[lv]+' · v15'+(lv===3?' · '+DIR_NAME[cityDir]+'方向':'')+' · 中心不變，外圍開拓';
+  stat.textContent='子民 9/9 · '+SCALE_NAME[lv]+' · v16'+(lv===3?' · '+DIR_NAME[cityDir]+'方向':'')+' · 中心不變，外圍開拓';
 }
 document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>setScale(+b.dataset.scale));
 document.querySelectorAll('.dir').forEach(b=>b.onclick=()=>{
