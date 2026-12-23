@@ -29,10 +29,10 @@ footer{padding:7px 10px;background:#efe0bd;font-size:12.5px;color:#7a6238;line-h
 <footer>v12 試驗（假數據，未接入主遊戲）：20件單件雜物逐件去背重組、人物建築不透明、同一人物衣服比例統一、地面去方形、血條不浮屋頂。保留十字路、四象限、四規模四方向、開拓、早午晚凌晨漸變光、粒子上限100。拖動平移、雙指縮放、輕點人物選取。Three.js CDN，離線不可用。</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="hybrid-v12-assets.js?v=12"></script>
+<script src="hybrid-v12-assets.js?v=12b"></script>
 <script>
 "use strict";
-const ASSETS=window.HYBRID_V12_ASSETS||{};
+const ASSETS=window.HYBRID_V12_ASSETS||window.HYBRID_V11_ASSETS||{};
 const PROF_GENDER=['m','f','m','f','m','f','f','m','m'];
 const PROF_COLOR=[0x7fae56,0x5d8a4a,0x9a8a76,0xb07a4a,0x6a9ab0,0x7a8ab0,0x8ab07a,0xd98a4b,0xe3c36a];
 const PROF=["農夫","伐木工","石匠","工匠","探索者","守衛","藥師","商販","神父"];
