@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>摺紙立方體人物 v2</title><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<title>摺紙圓頭人物 v3</title><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFang HK",sans-serif;background:#f3ead8;color:#3e3127}
 header{height:56px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background:#fff8ea;border-bottom:2px solid #d8c49c}
 #x{position:fixed;right:10px;top:8px;width:42px;height:42px;border-radius:50%;border:2px solid #7c2d20;background:#c0392b;color:#fff;font-size:24px;font-weight:900;z-index:9}
@@ -7,7 +7,7 @@ header{height:56px;display:flex;align-items:center;justify-content:center;font-w
 footer{position:fixed;bottom:0;left:0;right:0;height:58px;display:flex;gap:7px;align-items:center;justify-content:center;background:#fff8ea;border-top:2px solid #d8c49c;flex-wrap:wrap;padding:4px}
 button{font:inherit;font-weight:700;border:2px solid #3e3127;background:#fff;border-radius:999px;padding:6px 12px}
 #closed{display:none;position:fixed;inset:0;background:#f3ead8;z-index:20;text-align:center;padding-top:40vh;font-size:22px;font-weight:800}</style></head>
-<body><header>摺紙立方體人物・立體包覆裝飾</header><button id="x" aria-label="關閉">✕</button><div id="c"></div>
+<body><header>摺紙圓頭人物・立體包覆裝飾</header><button id="x" aria-label="關閉">✕</button><div id="c"></div>
 <footer><button data-v="0">正面</button><button data-v="1.57">側面</button><button data-v="3.14">背面</button><button data-v="top">頂部</button><button id="rot">自動轉</button><button id="pause">暫停</button></footer>
 <div id="closed">示範已關閉<br><br><button onclick="location.reload()">重新開啟</button></div>
 <script>
@@ -41,14 +41,22 @@ function decorTex(kind){var c=document.createElement('canvas');c.width=c.height=
  var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
 function dmat(kind){return new THREE.MeshLambertMaterial({map:decorTex(kind)})}
 function dbox(parent,w,h,d,kind,x,y,z){var m=outlined(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),dmat(kind)));m.position.set(x,y,z);parent.add(m);return m}
-// Cuboid shell wrapping head top + both sides + back; front face stays visible, only a brow band in front.
-function headShell(head,kind,deep){var sh=new THREE.Group();head.add(sh);var sideH=deep?0.62:0.5,sideY=deep?0.06:0.13;
- dbox(sh,0.84,0.17,0.78,kind,0,0.43,0);              // top
- dbox(sh,0.09,sideH,0.78,kind,-0.405,sideY,0);       // left side
- dbox(sh,0.09,sideH,0.78,kind,0.405,sideY,0);        // right side
- dbox(sh,0.84,sideH,0.09,kind,0,sideY,-0.375);       // back
- dbox(sh,0.84,0.19,0.09,kind,0,0.31,0.375);          // front brow band only
+// Spherical shell wrapping head top+sides+back; front face open (helmet/hood/scarf/hat crown).
+function headShell(head,kind,deep){var sh=new THREE.Group();head.add(sh);
+ var theta=deep?2.05:1.55;
+ var shell=new THREE.Mesh(new THREE.SphereGeometry(0.455,36,20,Math.PI/2+0.72,Math.PI*2-1.44,0,theta),dmat(kind));
+ shell.scale.set(1,1.06,1);shell.material.side=THREE.DoubleSide;sh.add(shell);
+ var band=new THREE.Mesh(new THREE.TorusGeometry(0.43,0.045,10,36,Math.PI*1.25),dmat(kind));
+ band.rotation.x=Math.PI/2;band.rotation.z=Math.PI*0.87;band.position.y=deep?0.02:0.16;sh.add(band);
  return sh}
+function roundHeadTex(d){var c=document.createElement('canvas');c.width=1024;c.height=512;var g=c.getContext('2d');
+ g.fillStyle='#e8c39a';g.fillRect(0,0,1024,512);
+ var parts=[[d.hs,0],[d.hf,256],[d.hs2,512],[d.hb,768]];var loaded=0;
+ var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+ parts.forEach(function(part){var im=new Image();im.onload=function(){g.drawImage(im,part[1],18,256,494);loaded++;
+   if(loaded==4){var top=new Image();top.onload=function(){g.globalAlpha=0.92;g.drawImage(top,0,0,1024,92);g.globalAlpha=1;t.needsUpdate=true};top.src=d.ht}
+   t.needsUpdate=true};im.src=part[0]});
+ return t}
 function torsoShell(g,kind){ // cloak/coat wrapping torso sides+back+shoulders, front open
  dbox(g,0.92,0.14,0.6,kind,0,1.53,0);
  dbox(g,0.1,0.86,0.6,kind,-0.46,1.06,0);
@@ -56,8 +64,10 @@ function torsoShell(g,kind){ // cloak/coat wrapping torso sides+back+shoulders, 
  dbox(g,0.92,0.86,0.1,kind,0,1.06,-0.3)}
 function person(d){
  var g=new THREE.Group();
- var head=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.72,0.72,0.66),
-   [mat(d.hs2),mat(d.hs),mat(d.ht),col('#e0b48c'),mat(d.hf),mat(d.hb)]));
+ var head=new THREE.Group();
+ var skull=new THREE.Mesh(new THREE.SphereGeometry(0.42,40,28),new THREE.MeshLambertMaterial({map:roundHeadTex(d)}));
+ skull.scale.set(0.94,1.06,0.98);head.add(skull);
+ [-0.4,0.4].forEach(function(x){var ear=new THREE.Mesh(new THREE.SphereGeometry(0.09,14,10),col('#e0b48c'));ear.scale.set(0.45,1,0.7);ear.position.set(x,-0.02,0);head.add(ear)});
  head.position.y=1.86;g.add(head);
  var torso=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.8,0.88,0.48),
    [mat(d.bs),mat(d.bs),col(d.sleeve),col(d.pants),mat(d.bf),mat(d.bb)]));
@@ -72,17 +82,14 @@ function person(d){
  var lL=limb(-0.21,0.62,0.27,0.58,legM,'#4a3826',0.07),lR=limb(0.21,0.62,0.27,0.58,legM,'#4a3826',0.07);
  // decorations: cuboid shells wrapping sides/back/top (no flat planes)
  if(d.decor=='hat'){var sh=headShell(head,'straw',false);
-   dbox(sh,1.0,0.06,0.24,'straw',0,0.24,0.48);       // front brim slab
-   dbox(sh,0.24,0.06,0.82,'straw',-0.52,0.24,0);     // side brims
-   dbox(sh,0.24,0.06,0.82,'straw',0.52,0.24,0);
-   dbox(sh,1.0,0.06,0.24,'straw',0,0.24,-0.48)}      // back brim
+   var brim=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.66,0.045,40),dmat('straw'));brim.position.y=0.17;sh.add(brim)}
  if(d.decor=='scarf'){headShell(head,'scarf',true);
    dbox(g,0.86,0.2,0.12,'scarf',0,1.46,0.3);dbox(g,0.86,0.2,0.12,'scarf',0,1.46,-0.3);
    dbox(g,0.12,0.2,0.62,'scarf',-0.44,1.46,0);dbox(g,0.12,0.2,0.62,'scarf',0.44,1.46,0);
    dbox(g,0.22,0.34,0.1,'scarf',0.18,1.24,0.32)}     // scarf tail box
  if(d.decor=='cloak'){headShell(head,'cloak',true);torsoShell(g,'cloak')}
  if(d.decor=='pauldron'){var hm=headShell(head,'metal',true);
-   dbox(hm,0.12,0.34,0.08,'metal',0,0.02,0.4);        // nasal guard
+   dbox(hm,0.11,0.32,0.07,'metal',0,-0.02,0.43);        // nasal guard
    [-0.56,0.56].forEach(function(x){dbox(g,0.34,0.14,0.52,'metal',x,1.52,0);
      dbox(g,0.1,0.34,0.52,'metal',x+(x<0?-0.14:0.14),1.34,0)})} // cuboid pauldrons wrapping shoulders
  if(d.backTex){dbox(g,0.62,0.72,0.26,'pack',0,1.1,-0.4);
