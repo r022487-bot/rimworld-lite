@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#7a4a21">
-<title>殖民神明模擬 v26a 整合試玩</title>
+<title>殖民神明模擬 v26b 整合試玩</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -320,7 +320,7 @@ function tent(x,z,rot,accent){ var g=new THREE.Group();g.position.set(x,0,z);g.r
   box(cart,1.5,.12,.9,MT(T.wood),0,.55,0,true); box(cart,1.5,.4,.08,MT(T.wood),0,.78,.44);box(cart,1.5,.4,.08,MT(T.wood),0,.78,-.44);
   [-1,1].forEach(function(s){var wh=cyl(cart,.42,.42,.09,M(0x6e4c2c),0,.42,.52*s,14,true);
     wh.rotation.x=Math.PI/2;var hub=cyl(cart,.12,.12,.12,M(0xe8c877),0,.42,.53*s,10);hub.rotation.x=Math.PI/2;});
-  sph(cart,.42,M(0xe8c877),-.3,.85,0);sph(cart,.36,M(0xd9b45e),.35,.82,.1); return g;} function wallAndGate(){ var g=new THREE.Group();scene.add(g),R=27,H=1.55;
+  sph(cart,.42,M(0xe8c877),-.3,.85,0);sph(cart,.36,M(0xd9b45e),.35,.82,.1); return g;} function wallAndGate(){ var g=new THREE.Group();scene.add(g);var R=27,H=1.55;
   function seg(x,z,len,rot){ var s=new THREE.Group();s.position.set(x,0,z);s.rotation.y=rot;g.add(s); box(s,len,H,.7,MT(T.stone),0,H/2,0,true);
     box(s,len,.16,.95,M(0x9a8a70),0,H+.08,0); for(var i=-len/2+.5;i<len/2;i+=1.05)box(s,.55,.34,.8,MT(T.stone),i,H+.32,0); return s;}
   seg(0,-R,R*2,0);seg(-R,0,R*2,Math.PI/2);seg(R,0,R*2,Math.PI/2);
@@ -676,7 +676,7 @@ function clampCam(){ dist=Math.max(6,Math.min(62,dist));pol=Math.max(.7,Math.min
   var smokeTex=tex(64,64,function(g){var gr=g.createRadialGradient(32,32,4,32,32,30); gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');
     g.fillStyle=gr;g.fillRect(0,0,64,64);}); smokes=smokes.map(function(base,i){ var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,
       transparent:true,opacity:.3,depthWrite:false})); sp.position.copy(base);scene.add(sp); return {base:base,sprite:sp,ph:(i*.37)%1};}); makePeople(); applyCam();
-} function init(elArg,SArg,apiArg){ if(inited)return;inited=true;el=elArg;S=SArg||{};api=apiArg||{};
+} function init(elArg,SArg,apiArg){ if(inited)return;el=elArg;S=SArg||{};api=apiArg||{};
   el.style.position='relative';el.style.overflow='hidden';el.style.background='#cfe6f2'; if(!document.getElementById('batch-colony-style')){
     var st=document.createElement('style');st.id='batch-colony-style'; st.textContent=
     '.bc-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}'+
@@ -705,7 +705,7 @@ function clampCam(){ dist=Math.max(6,Math.min(62,dist));pol=Math.max(.7,Math.min
       else{var p=nearestPerson(); if(p)goTo(8.5,p.root.position.x,p.root.position.z,p);else goTo(8.5,0,0);} setModeUI();};}); el.querySelector('.bc-compass').onclick=function(){
     az=0;pol=.98;applyCam(); if(api.toast)api.toast('已回正北');}; if(typeof THREE==='undefined'){ statusEl.textContent='Three.js 未載入，殖民地暫時無法顯示。'; if(api.toast)api.toast('Three.js 未載入');
     return;} renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true}); renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap; buildScene(); bindControls(); window.addEventListener('resize',resize); refreshInfo();setModeUI();
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap; buildScene(); bindControls(); window.addEventListener('resize',resize); refreshInfo();setModeUI();inited=true;
 } function refreshInfo(){ if(!infoEl)return; infoEl.textContent='殖民地 · 人口 '+(S&&S.pop!=null?S.pop:9)+
     ' · 士氣 '+(S&&S.morale!=null?S.morale:'—')+
     (S&&S.period?' · '+S.period:'');
