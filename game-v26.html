@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#7a4a21">
+<title>殖民神明模擬 v26a 整合試玩</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{
+  font-family:"PingFang HK","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  background:#2e2013;color:#3a2812;overflow:hidden;
+}
+#app{
+  position:relative;height:100dvh;max-width:560px;margin:0 auto;
+  background:linear-gradient(#bfe3f2 0,#f3e5c3 55%,#e8d3a1 100%);
+  box-shadow:0 0 32px rgba(0,0,0,.45);display:flex;flex-direction:column;
+}
+/* 時段光線：只作淡淡覆蓋，不擋觸控 */
+#app::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;transition:background 2s}
+body[data-period="早"] #app::after{background:rgba(255,214,140,.05)}
+body[data-period="午"] #app::after{background:rgba(255,255,255,0)}
+body[data-period="晚"] #app::after{background:rgba(214,110,40,.13)}
+body[data-period="凌晨"] #app::after{background:rgba(18,24,64,.22)}
+
+/* ---------- 頂欄 ---------- */
+#topbar{
+  position:relative;z-index:10;flex:0 0 auto;
+  padding:calc(6px + env(safe-area-inset-top)) 10px 6px;
+  display:flex;align-items:center;gap:6px;
+  background:linear-gradient(#8a5a2b,#6d421c);
+  border-bottom:3px solid #c9a227;color:#fff7e0;
+  box-shadow:0 2px 8px rgba(58,40,18,.35);
+}
+.stat{
+  flex:1;min-width:0;text-align:center;line-height:1.15;
+  background:rgba(0,0,0,.18);border:1px solid rgba(255,231,160,.35);
+  border-radius:10px;padding:4px 2px;
+}
+.stat .k{display:block;font-size:11px;letter-spacing:.12em;color:#ffe7a0}
+.stat .v{display:block;font-size:17px;font-weight:700;white-space:nowrap}
+#stat-day{flex:1.25}
+#morale-bar{height:4px;margin:3px 8px 1px;border-radius:2px;background:rgba(0,0,0,.35);overflow:hidden}
+#morale-fill{height:100%;width:62%;border-radius:2px;background:#8fd14f;transition:width .6s,background .6s}
+
+/* ---------- 三層＋圖鑑 ---------- */
+#views{position:relative;flex:1;min-height:0;z-index:1}
+.view{position:absolute;inset:0;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+.view.active{display:block}
+#view-world,#view-colony{overflow:hidden}
+.view .empty{
+  margin:18vh 24px 0;text-align:center;color:#6d421c;font-size:15px;line-height:1.8;
+  background:rgba(255,248,225,.75);border:2px dashed #c9a227;border-radius:14px;padding:18px;
+}
+
+/* ---------- 底欄 ---------- */
+#nav{
+  position:relative;z-index:10;flex:0 0 auto;display:flex;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  background:linear-gradient(#6d421c,#54320f);
+  border-top:3px solid #c9a227;gap:6px;
+}
+#nav button{
+  flex:1;min-height:52px;border:1px solid rgba(255,231,160,.35);border-radius:12px;
+  background:rgba(0,0,0,.18);color:#f3e5c3;font:inherit;font-size:16px;font-weight:600;
+  letter-spacing:.2em;text-indent:.2em;cursor:pointer;touch-action:manipulation;
+}
+#nav button:active{transform:scale(.97)}
+#nav button.active{
+  background:linear-gradient(#e8c85a,#c9a227);color:#3a2812;
+  border-color:#ffe7a0;box-shadow:0 0 10px rgba(232,200,90,.55);
+}
+
+/* ---------- Toast ---------- */
+#toast{
+  position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;
+  transform:translate(-50%,12px);max-width:86%;padding:10px 16px;border-radius:999px;
+  background:rgba(46,32,19,.92);color:#fff7e0;font-size:14px;line-height:1.45;text-align:center;
+  border:1px solid #c9a227;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:700px){#app{border-left:2px solid #c9a227;border-right:2px solid #c9a227}}
+@media (max-height:560px){.stat .v{font-size:15px}#nav button{min-height:46px}}
+</style>
+</head>
+<body data-period="早">
+<div id="app">
+  <header id="topbar" aria-label="神之數據">
+    <div class="stat"><span class="k">人口</span><span class="v" id="v-pop">9</span></div>
+    <div class="stat"><span class="k">士氣</span><span class="v" id="v-morale">62</span>
+      <div id="morale-bar"><div id="morale-fill"></div></div></div>
+    <div class="stat"><span class="k">神恩</span><span class="v" id="v-points">40</span></div>
+    <div class="stat" id="stat-day"><span class="k">日子</span><span class="v" id="v-day">第1日 · 早</span></div>
+  </header>
+
+  <main id="views">
+    <section class="view" id="view-world" aria-label="世界"></section>
+    <section class="view" id="view-colony" aria-label="殖民地"></section>
+    <section class="view" id="view-church" aria-label="教堂"></section>
+    <section class="view" id="view-intel" aria-label="圖鑑"></section>
+  </main>
+
+  <nav id="nav" aria-label="主導航">
+    <button type="button" data-layer="world">世界</button>
+    <button type="button" data-layer="colony">殖民地</button>
+    <button type="button" data-layer="church">教堂</button>
+    <button type="button" data-layer="intel">圖鑑</button>
+  </nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+"use strict";
+/* ================= 共用狀態 S（合約形狀） ================= */
+var PERIODS = ["早", "午", "晚", "凌晨"];
+var SAVE_KEY = "colonial-god-sim-v26";
+var DEFAULTS = {pop:9, morale:62, points:40, faith:55, day:1, period:"早",
+                oracle:"", tasks:[], discovered:{}, codex:{}};
+
+function load() {
+  var s = Object.assign({}, DEFAULTS);
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      var p = JSON.parse(raw);
+      if (p && typeof p === "object") Object.assign(s, p);
+    }
+  } catch (e) { /* 壞存檔／私密模式：用預設值開局 */ }
+  ["pop","morale","points","faith","day"].forEach(function(k){
+    if (typeof s[k] !== "number" || !isFinite(s[k])) s[k] = DEFAULTS[k];
+  });
+  s.pop = Math.max(0, Math.round(s.pop));
+  s.day = Math.max(1, Math.round(s.day));
+  s.morale = Math.min(100, Math.max(0, s.morale));
+  s.faith  = Math.min(100, Math.max(0, s.faith));
+  s.points = Math.max(0, s.points);
+  if (PERIODS.indexOf(s.period) < 0) s.period = "早";
+  if (typeof s.oracle !== "string") s.oracle = "";
+  if (!Array.isArray(s.tasks)) s.tasks = [];
+  if (!s.discovered || typeof s.discovered !== "object") s.discovered = {};
+  if (!s.codex || typeof s.codex !== "object") s.codex = {};
+  return s;
+}
+var S = load();
+window.S = S;
+
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }
+  catch (e) { /* 存唔到都唔好令遊戲停低 */ }
+}
+
+/* ================= api（交畀各 batch） ================= */
+var toastTimer = null;
+function toast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = String(msg == null ? "" : msg);
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 2600);
+}
+function refreshTop() {
+  document.getElementById("v-pop").textContent = S.pop;
+  document.getElementById("v-morale").textContent = Math.round(S.morale);
+  document.getElementById("v-points").textContent = Math.floor(S.points);
+  document.getElementById("v-day").textContent = "第" + S.day + "日 · " + S.period;
+  var fill = document.getElementById("morale-fill");
+  fill.style.width = Math.min(100, Math.max(0, S.morale)) + "%";
+  fill.style.background = S.morale >= 60 ? "#8fd14f" : (S.morale >= 35 ? "#e8c85a" : "#d1603d");
+  document.body.dataset.period = S.period;
+}
+var api = {
+  toast: toast,
+  save: save,
+  refreshTop: refreshTop,
+  openIntel: function(id){ switchLayer("intel", id); }
+};
+window.api = api;
+
+/* ================= Batch 登記 =================
+   各 batch 片段定義 window.BATCHn={init,show,hide}。
+   每段 placeholder 之後即刻 capture 新出現嘅 BATCH*，
+   咁就唔使預知編號邊個打邊個；亦接受 BATCH_COLONY／COLONY 呢類直名。 */
+var batches = {}, seenBatchKeys = {};
+function capture(layer) {
+  var direct = ["BATCH_" + layer.toUpperCase(), layer.toUpperCase()];
+  for (var i = 0; i < direct.length; i++) {
+    var d = window[direct[i]];
+    if (d && typeof d.init === "function") batches[layer] = d;
+  }
+  Object.keys(window).forEach(function(k){
+    if (/^BATCH/.test(k) && !seenBatchKeys[k]) {
+      seenBatchKeys[k] = true;
+      var b = window[k];
+      if (!batches[layer] && b && typeof b.init === "function") batches[layer] = b;
+    }
+  });
+}
+
+// Batch1+2 colony: landscape/buildings/people. Person height = 1 unit,
+// house ridge = 2.4, church spire cross top ~= 3.8. Global THREE (r128) assumed.
+(function(){ 'use strict'; var inited=false,shown=false,raf=0,lastT=0,time=0; var el,S,api,renderer,scene,camera,cv,needle,statusEl,infoEl,btns={};
+var az=.32,pol=.98,dist=27,target=null,goal=null,follow=null,nearMode=false; var people=[],smokes=[],clouds=[],lampGlows=[];
+var seed=11;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;} function rr(a,b){return a+rnd()*(b-a);} var OUT=null;
+function M(c){return new THREE.MeshLambertMaterial({color:c});} function MT(t){return new THREE.MeshLambertMaterial({map:t});} function mesh(parent,geo,mat,x,y,z,ol){
+  var m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0); m.castShadow=true;m.receiveShadow=true;parent.add(m);
+  if(ol){var o=new THREE.Mesh(geo,OUT);o.scale.setScalar(1.035);m.add(o);} return m;} function box(p,w,h,d,mat,x,y,z,ol){return mesh(p,new THREE.BoxGeometry(w,h,d),mat,x,y,z,ol);}
+function cyl(p,rt,rb,h,mat,x,y,z,seg,ol){return mesh(p,new THREE.CylinderGeometry(rt,rb,h,seg||12),mat,x,y,z,ol);}
+function cone(p,r,h,mat,x,y,z,seg,ol){return mesh(p,new THREE.ConeGeometry(r,h,seg||14),mat,x,y,z,ol);}
+function sph(p,r,mat,x,y,z,ol){return mesh(p,new THREE.SphereGeometry(r,16,12),mat,x,y,z,ol);}
+function flat(p,w,d,mat,x,z,y,rot){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat); m.rotation.x=-Math.PI/2;m.rotation.z=rot||0;m.position.set(x,y||.02,z);
+  m.receiveShadow=true;p.add(m);return m;}
+// ---- canvas textures (storybook, no external assets) ----
+function tex(w,h,draw,rx,ry){var c=document.createElement('canvas');c.width=w;c.height=h; draw(c.getContext('2d'),w,h);var t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=4;return t;}
+function speckle(g,w,h,cols,n,s){s=s||4;for(var i=0;i<n;i++){g.fillStyle=cols[(rnd()*cols.length)|0]; g.fillRect((rnd()*w/s|0)*s,(rnd()*h/s|0)*s,s,s);}} var T={};
+function makeTextures(){ T.grass=tex(128,128,function(g,w,h){g.fillStyle='#8fbf6a';g.fillRect(0,0,w,h); speckle(g,w,h,['#7cae58','#a5d17e','#6f9f4e','#b7dd92'],650);},30,30);
+  T.road=tex(128,128,function(g,w,h){g.fillStyle='#dcc79e';g.fillRect(0,0,w,h); speckle(g,w,h,['#c9ae7d','#eeddB4','#b99c6e'],480);
+    g.strokeStyle='#b3986e';g.lineWidth=3;for(var i=0;i<=w;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();}
+    g.fillStyle='#a98a5f';g.fillRect(0,0,5,h);g.fillRect(w-5,0,5,h);},1,16); T.plaza=tex(128,128,function(g,w,h){g.fillStyle='#d3c3a6';g.fillRect(0,0,w,h);
+    g.strokeStyle='#a08b68';g.lineWidth=3; for(var i=0;i<=w;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke(); g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}
+    speckle(g,w,h,['#bda987','#e6d8ba'],220);},5,5); T.farm=tex(128,128,function(g,w,h){g.fillStyle='#8a6844';g.fillRect(0,0,w,h);
+    for(var y=8;y<h;y+=20){g.fillStyle='#6b4e30';g.fillRect(0,y,w,8); g.fillStyle='#9a7a52';g.fillRect(0,y+8,w,3);}},4,3);
+  T.stone=tex(128,128,function(g,w,h){g.fillStyle='#cbbfa8';g.fillRect(0,0,w,h); g.strokeStyle='#96866c';g.lineWidth=3;
+    for(var y=0;y<=h;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke(); for(var x=(y/24%2)*24;x<w;x+=48){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+24);g.stroke();}}
+    speckle(g,w,h,['#b7a888','#e2d6be'],200);},2,1); T.wood=tex(128,128,function(g,w,h){g.fillStyle='#9a6f42';g.fillRect(0,0,w,h); g.strokeStyle='#75502c';g.lineWidth=3;
+    for(var x=0;x<=w;x+=18){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();} speckle(g,w,h,['#86603a','#ad8050'],140);},1,1);
+  T.canvas=tex(128,128,function(g,w,h){g.fillStyle='#ead9b8';g.fillRect(0,0,w,h); g.strokeStyle='#b39b72';g.lineWidth=3;
+    for(var x=0;x<=w;x+=26){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();} g.fillStyle='#c9a877';g.fillRect(76,66,26,22);g.strokeStyle='#3e3127';g.strokeRect(76,66,26,22);
+    speckle(g,w,h,['#dcc7a0','#f4ead2'],90);},3,1); T.water=tex(128,128,function(g,w,h){g.fillStyle='#6fb6d8';g.fillRect(0,0,w,h); g.strokeStyle='#bfe6f2';g.lineWidth=3;
+    for(var i=0;i<16;i++){var y=rnd()*h,x=rnd()*w;g.beginPath();g.arc(x,y,10+rnd()*14,.2,2.6);g.stroke();}},2,2);
+} function plasterTex(base){return tex(128,128,function(g,w,h){g.fillStyle=base;g.fillRect(0,0,w,h); speckle(g,w,h,['rgba(0,0,0,.05)','rgba(255,255,255,.12)'],170);
+  g.fillStyle='#6e4c2c';g.fillRect(0,0,9,h);g.fillRect(w-9,0,9,h);g.fillRect(0,0,w,9); g.fillRect(0,h-9,w,9);g.fillRect(w/2-4,0,8,h);
+  g.save();g.translate(w/2,h/2);g.rotate(.7);g.fillRect(-70,-4,140,8);g.restore(); g.save();g.translate(w/2,h/2);g.rotate(-.7);g.fillRect(-70,-4,140,8);g.restore();});}
+function roofTex(base,dark){return tex(128,128,function(g,w,h){g.fillStyle=base;g.fillRect(0,0,w,h); for(var y=0;y<h;y+=16){g.fillStyle=dark;g.fillRect(0,y,w,4);
+    for(var x=(y/16%2)*16;x<w;x+=32)g.fillRect(x,y,3,16);} speckle(g,w,h,['rgba(127,174,78,.5)','rgba(0,0,0,.08)'],70);},2,2);}
+// gable roof prism: ridge along z, base w(x) x d(z), height h, origin at eaves centre
+function gable(p,w,h,d,mat,x,y,z,ol){ var hw=w/2,hd=d/2,v=[-hw,0,hd, hw,0,hd, 0,h,hd,  -hw,0,-hd, 0,h,-hd, hw,0,-hd, -hw,0,-hd, -hw,0,hd, 0,h,hd, -hw,0,-hd, 0,h,hd, 0,h,-hd,
+    hw,0,hd, hw,0,-hd, 0,h,-hd, hw,0,hd, 0,h,-hd, 0,h,hd, -hw,0,hd, -hw,0,-hd, hw,0,-hd, -hw,0,hd, hw,0,-hd, hw,0,hd]; var g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); var uv=[];for(var i=0;i<v.length/3;i++)uv.push((v[i*3]+hw)/w,(v[i*3+1]+v[i*3+2]/4)/h);
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals(); return mesh(p,g,mat,x,y,z,ol);} function windowUnit(p,x,y,z,rot,glass,shutter){
+  var g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rot||0;p.add(g); box(g,.46,.58,.06,M(0x5e3f24),0,0,0,true); box(g,.36,.48,.07,M(glass||0xbfe0ea),0,0,.012);
+  box(g,.045,.48,.08,M(0x5e3f24),0,0,.02);box(g,.36,.045,.08,M(0x5e3f24),0,0,.02); if(shutter){box(g,.2,.54,.04,M(shutter),-.36,0,.01);box(g,.2,.54,.04,M(shutter),.36,0,.01);}
+  box(g,.56,.09,.16,M(0x7a5230),0,-.36,.05); // flower box
+  for(var i=-2;i<=2;i++)sph(g,.055,M(i%2?0xc65b4e:0xe8a0b4),i*.11,-.29,.09); return g;} function doorUnit(p,x,z,rot,color){
+  var g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot||0;p.add(g); box(g,.62,1.02,.08,M(0x4a3421),0,.51,0,true); box(g,.5,.94,.09,M(color||0x7a5230),0,.47,.015);
+  box(g,.5,.06,.1,M(0x5e3f24),0,.78,.02);box(g,.5,.06,.1,M(0x5e3f24),0,.3,.02); sph(g,.045,M(0xe8c877),.17,.48,.08); box(g,.8,.09,.34,M(0xcbbfa8),0,.045,.16);
+  var lamp=sph(g,.07,new THREE.MeshBasicMaterial({color:0xffd98a}),.45,.95,.1);lamp.castShadow=false; return g;} function chimney(p,x,y,z,smoke){
+  box(p,.34,.85,.34,MT(T.stone),x,y,z,true);box(p,.46,.1,.46,M(0x8a7a62),x,y+.45,z); if(smoke){p.updateMatrixWorld(true);smokes.push(p.localToWorld(new THREE.Vector3(x,y+.55,z)));}}
+function barrel(p,x,z){cyl(p,.24,.27,.55,MT(T.wood),x,.28,z,12,true); var t1=mesh(p,new THREE.TorusGeometry(.26,.025,6,16),M(0x4a3826),x,.44,z);t1.rotation.x=Math.PI/2;
+  var t2=mesh(p,new THREE.TorusGeometry(.27,.025,6,16),M(0x4a3826),x,.14,z);t2.rotation.x=Math.PI/2;}
+function crate(p,x,z,rot){var c=box(p,.55,.55,.55,MT(T.wood),x,.28,z,true);c.rotation.y=rot||0; var lid=box(p,.6,.07,.6,M(0x7a5230),x,.58,z);lid.rotation.y=rot||0;}
+function fenceRun(p,x1,z1,x2,z2){ var len=Math.hypot(x2-x1,z2-z1),n=Math.max(2,Math.round(len/.85)),ang=Math.atan2(x2-x1,z2-z1);
+  for(var i=0;i<=n;i++){var t=i/n;box(p,.09,.62,.09,M(0x7a5a38),x1+(x2-x1)*t,.31,z1+(z2-z1)*t);}
+  [0.24,0.5].forEach(function(y){var r=box(p,.06,.08,len,M(0x8a6844),(x1+x2)/2,y,(z1+z2)/2);r.rotation.y=ang;});}
+// ---- buildings ----
+var ROOFS=[]; function house(x,z,rot,wall,roofIdx,accent){ var g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+  box(g,3.4,.22,3,MT(T.stone),0,.11,0);                       // stone footing
+  box(g,3.2,1.35,2.8,MT(plasterTex(wall)),0,.22+.675,0,true); // walls to 1.57
+  gable(g,3.7,.83,3.25,MT(ROOFS[roofIdx]),0,1.57,0,true);    // ridge = 2.4
+  box(g,.14,.12,3.35,M(0x5e3f24),0,2.42,0);                   // ridge beam
+  // gable infill triangles are part of prism; dormer on front slope
+  var dorm=new THREE.Group();dorm.position.set(-.8,1.78,1.28);g.add(dorm); box(dorm,.55,.55,.5,MT(plasterTex(wall)),0,0,0,true);
+  gable(dorm,.72,.34,.62,MT(ROOFS[roofIdx]),0,.28,0,true); windowUnit(dorm,0,0,.27,0,0xffe2a8,null); doorUnit(g,.55,1.42,0,accent); windowUnit(g,-.95,.95,1.42,0,null,accent);
+  windowUnit(g,-1.62,.95,-.6,-Math.PI/2,null,accent); windowUnit(g,1.62,.95,.5,Math.PI/2,null,accent); windowUnit(g,-.8,.95,-1.42,Math.PI,null,null);
+  g.updateMatrixWorld(true);chimney(g,1.05,2.25,-.6,true); barrel(g,-1.35,1.75);crate(g,1.45,1.7,.4);
+  // garden strip + flowers at front
+  flat(g,3.2,.7,M(0x6f9f4e),0,1.95,.03); for(var i=0;i<9;i++)sph(g,.06,M([0xc65b4e,0xe8c877,0xe8a0b4][i%3]),-1.4+i*.35,.12,1.95+((i%2)*.24-.12)); fenceRun(g,-1.9,2.45,1.9,2.45);
+  return g;} function church(){ var g=new THREE.Group();g.position.set(0,0,-15.5);scene.add(g); box(g,4.6,.3,7.4,MT(T.stone),0,.15,0);
+  box(g,4.2,1.9,6.8,MT(T.stone),0,1.25,0,true);              // nave walls to 2.2
+  gable(g,4.7,1.0,7.3,MT(ROOFS[2]),0,2.2,0,true);            // nave ridge 3.2
+  box(g,.16,.14,7.4,M(0xe8c877),0,3.22,0);
+  // buttresses + stained glass sides
+  [-2.4,0,2.4].forEach(function(z){[-1,1].forEach(function(s){ var b=box(g,.5,1.7,.6,MT(T.stone),2.3*s,.95,z,true);b.rotation.z=-.1*s;});});
+  [-1.6,.8].forEach(function(z){[-1,1].forEach(function(s){ var w=new THREE.Group();w.position.set(2.12*s,1.35,z);w.rotation.y=s*Math.PI/2;g.add(w);
+    box(w,.62,1.25,.07,M(0x4a3421),0,0,0,true); box(w,.5,1.13,.08,M(0x7ab8d8),0,0,.015); box(w,.16,1.13,.09,M(0xc65b4e),-.15,0,.02);box(w,.16,.55,.09,M(0xe8c877),.15,.28,.02);
+    cone(w,.31,.3,M(0x4a3421),0,.77,0,4);});});
+  // tower front (+z), spire + cross to 3.8
+  box(g,1.9,2.7,1.9,MT(T.stone),0,1.35,3.6,true); box(g,2.15,.18,2.15,M(0x9a8a70),0,2.78,3.6); var sp=cone(g,1.45,.64,MT(ROOFS[2]),0,3.18,3.6,4,true);sp.rotation.y=Math.PI/4;
+  box(g,.07,.36,.07,M(0xe8c877),0,3.62,3.6);box(g,.34,.07,.07,M(0xe8c877),0,3.66,3.6); // cross top = 3.8
+  // rose window, arched door, bell opening, steps, banners
+  var rose=cyl(g,.42,.42,.08,M(0xe8c877),0,2.15,4.57,20,true);rose.rotation.x=Math.PI/2; var rose2=cyl(g,.33,.33,.09,M(0x9a5a8a),0,2.15,4.58,20);rose2.rotation.x=Math.PI/2;
+  for(var i=0;i<4;i++){var spk=box(g,.06,.62,.1,M(0xe8c877),0,2.15,4.6);spk.rotation.z=i*Math.PI/4;}
+  box(g,.7,.85,.08,M(0x3a2c1c),0,1.55,4.57);box(g,.55,.7,.09,M(0xffd98a),0,1.55,4.58); doorUnit(g,0,4.57,0,0x5e3f24);
+  box(g,1.7,.12,.7,M(0xcbbfa8),0,.06,5.05);box(g,1.3,.12,.5,M(0xd9cdb2),0,.17,4.9); [-1,1].forEach(function(s){box(g,.06,1.5,.06,M(0x5e3f24),1.25*s,1.6,4.55);
+    box(g,.5,.95,.04,M(s<0?0xc65b4e:0x6a4a7a),1.25*s,1.35,4.6); box(g,.07,.4,.05,M(0xe8c877),1.25*s,1.35,4.63);box(g,.26,.07,.05,M(0xe8c877),1.25*s,1.42,4.63);});
+  // side graveyard: stones + fence
+  for(var j=0;j<6;j++){var gx=-3.6-(j%3)*.8,gz=1.5+((j/3)|0)*1.3; box(g,.34,.55,.09,M(0xb8b0a0),gx,.28,gz,true);
+    box(g,.07,.3,.06,M(0xb8b0a0),gx+.55,.2,gz);box(g,.22,.06,.06,M(0xb8b0a0),gx+.55,.26,gz);} fenceRun(g,-5.6,.6,-5.6,3.6);fenceRun(g,-5.6,.6,-2.6,.6); return g;}
+function tent(x,z,rot,accent){ var g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g); var t=cone(g,1.55,1.55,MT(T.canvas),0,.78,0,10,true);
+  cyl(g,.035,.035,.75,M(0x6e4c2c),0,1.85,0,6); box(g,.62,.36,.03,M(accent),.33,2.02,0);
+  // door flap (dark triangle approximated by tilted plane) + rolled flap
+  var flap=new THREE.Mesh(new THREE.PlaneGeometry(.62,.95), new THREE.MeshLambertMaterial({color:0x3a2c1c,side:THREE.DoubleSide}));
+  flap.position.set(0,.5,1.18);flap.rotation.x=-.42;g.add(flap); var roll=cyl(g,.09,.09,.95,MT(T.canvas),.42,.52,1.1,8);roll.rotation.x=-.42;
+  // guy ropes + pegs
+  for(var i=0;i<6;i++){var a=i/6*Math.PI*2+.3; var rope=cyl(g,.016,.016,1.5,M(0x8a7a5e),Math.cos(a)*1.55,.42,Math.sin(a)*1.55,4);
+    rope.rotation.z=Math.cos(a)*.85;rope.rotation.x=-Math.sin(a)*.85; box(g,.07,.3,.07,M(0x6e4c2c),Math.cos(a)*2.05,.12,Math.sin(a)*2.05);} flat(g,2.6,2.6,M(0xc9b184),0,0,.025);
+  // campfire ring + logs + pot
+  var fx=1.9,fz=1.2; for(var k=0;k<8;k++){var a2=k/8*Math.PI*2;sph(g,.13,M(0x9a958a),fx+Math.cos(a2)*.42,.08,fz+Math.sin(a2)*.42);}
+  var fire=cone(g,.24,.5,new THREE.MeshBasicMaterial({color:0xf08a3c}),fx,.3,fz,8);fire.castShadow=false;
+  var fire2=cone(g,.13,.36,new THREE.MeshBasicMaterial({color:0xffd98a}),fx,.34,fz,8);fire2.castShadow=false; lampGlows.push(fire,fire2); crate(g,-1.6,1.1,.3);barrel(g,-1.9,.2);
+  return g;} function workshop(){ var g=new THREE.Group();g.position.set(15.5,0,8.5);g.rotation.y=-Math.PI/2;scene.add(g); box(g,5,.24,3.6,MT(T.stone),0,.12,0);
+  box(g,4.8,1.5,3.3,MT(plasterTex('#e2d2ae')),0,.99,0,true);
+  gable(g,5.3,1.0,3.8,MT(ROOFS[3]),0,1.74,0,true);           // ridge 2.74
+  // open front: dark interior, posts, awning, forge glow, anvil, bench
+  box(g,3.4,1.25,.1,M(0x2e2118),-.3,.85,1.67); var glow=box(g,.85,.7,.06,new THREE.MeshBasicMaterial({color:0xf07a30}),-1.35,.72,1.74);glow.castShadow=false; lampGlows.push(glow);
+  [-2.15,.15,2.15].forEach(function(x){box(g,.16,1.7,.16,M(0x5e3f24),x,.95,1.95,true);}); var awn=box(g,4.9,.08,1.15,MT(ROOFS[0]),0,1.92,2.1,true);awn.rotation.x=.32;
+  box(g,.7,.3,.4,M(0x4a4a52),-.3,.42,2.15,true);             // anvil block
+  box(g,.55,.16,.2,M(0x9aa8b4),-.3,.65,2.15,true); cone(g,.11,.4,M(0x9aa8b4),.05,.65,2.15,8).rotation.z=-Math.PI/2;
+  box(g,1.5,.1,.55,MT(T.wood),1.35,.62,2.1,true);            // workbench
+  [-.65,.65].forEach(function(dx){box(g,.1,.6,.45,M(0x6e4c2c),1.35+dx,.3,2.1);}); for(var i=0;i<4;i++)box(g,.3,.05,.09,M([0x9aa8b4,0xc65b4e,0xe8c877,0x7a5230][i]),.9+i*.32,.7,2.1);
+  windowUnit(g,1.85,1.15,1.67,0,0xffe2a8,0x5f7a3a); windowUnit(g,-2.42,1.1,0,-Math.PI/2,null,null);
+  // hanging sign: hammer board
+  box(g,.06,.5,.06,M(0x5e3f24),2.35,1.75,2.0); box(g,.62,.5,.05,MT(T.wood),2.35,1.32,2.0,true);
+  box(g,.34,.11,.06,M(0x9aa8b4),2.35,1.42,2.04);box(g,.08,.34,.06,M(0x7a5230),2.35,1.2,2.04); g.updateMatrixWorld(true);chimney(g,-1.6,2.5,-.7,true);
+  // wood pile, barrels, cart
+  for(var r=0;r<3;r++)for(var cix=0;cix<4-r;cix++){ var log=cyl(g,.13,.13,1.1,MT(T.wood),-2.9,.16+r*.24,-1+cix*.3+r*.15,8);log.rotation.x=Math.PI/2;}
+  barrel(g,2.75,1.5);barrel(g,2.75,.85);crate(g,-2.8,1.6,.2); var cart=new THREE.Group();cart.position.set(3.1,0,2.6);cart.rotation.y=.5;g.add(cart);
+  box(cart,1.5,.12,.9,MT(T.wood),0,.55,0,true); box(cart,1.5,.4,.08,MT(T.wood),0,.78,.44);box(cart,1.5,.4,.08,MT(T.wood),0,.78,-.44);
+  [-1,1].forEach(function(s){var wh=cyl(cart,.42,.42,.09,M(0x6e4c2c),0,.42,.52*s,14,true);
+    wh.rotation.x=Math.PI/2;var hub=cyl(cart,.12,.12,.12,M(0xe8c877),0,.42,.53*s,10);hub.rotation.x=Math.PI/2;});
+  sph(cart,.42,M(0xe8c877),-.3,.85,0);sph(cart,.36,M(0xd9b45e),.35,.82,.1); return g;} function wallAndGate(){ var g=new THREE.Group();scene.add(g),R=27,H=1.55;
+  function seg(x,z,len,rot){ var s=new THREE.Group();s.position.set(x,0,z);s.rotation.y=rot;g.add(s); box(s,len,H,.7,MT(T.stone),0,H/2,0,true);
+    box(s,len,.16,.95,M(0x9a8a70),0,H+.08,0); for(var i=-len/2+.5;i<len/2;i+=1.05)box(s,.55,.34,.8,MT(T.stone),i,H+.32,0); return s;}
+  seg(0,-R,R*2,0);seg(-R,0,R*2,Math.PI/2);seg(R,0,R*2,Math.PI/2);
+  seg(-(2.2+(R-2.2)/2),R,R-2.2,0);seg(2.2+(R-2.2)/2,R,R-2.2,0); // south, gate gap
+  function tower(x,z,big){ var t=new THREE.Group();t.position.set(x,0,z);g.add(t); cyl(t,big?1.25:1.05,big?1.45:1.2,2.5,MT(T.stone),0,1.25,0,14,true);
+    cyl(t,big?1.5:1.28,big?1.5:1.28,.2,M(0x9a8a70),0,2.6,0,14); for(var i=0;i<8;i++){var a=i/8*Math.PI*2;
+      box(t,.34,.36,.2,MT(T.stone),Math.cos(a)*(big?1.32:1.12),2.85,Math.sin(a)*(big?1.32:1.12));} var rf=cone(t,big?1.55:1.35,.95,MT(ROOFS[2]),0,3.35,0,12,true);
+    cyl(t,.03,.03,.8,M(0x5e3f24),0,4.1,0,6); box(t,.66,.4,.03,M(0xc65b4e),.35,4.28,0); windowUnit(t,0,1.85,big?1.32:1.12,0,0xffd98a,null); return t;}
+  tower(-R,-R);tower(R,-R);tower(-R,R);tower(R,R); tower(-3.1,R,true);tower(3.1,R,true);
+  // gate arch + open wooden doors + banner
+  box(g,4.6,.5,.85,MT(T.stone),0,2.45,R,true); box(g,1.5,.75,.05,M(0x6a4a7a),0,1.95,R-.48); box(g,.08,.5,.06,M(0xe8c877),0,1.95,R-.52);box(g,.36,.08,.06,M(0xe8c877),0,2.05,R-.52);
+  [-1,1].forEach(function(s){var d=box(g,1.9,2.05,.12,MT(T.wood),1.85*s,1.03,R-.55,true); d.rotation.y=-.85*s;
+    for(var i=0;i<3;i++)box(g,1.86,.14,.05,M(0x4a4a52),1.85*s,.45+i*.65,R-.47).rotation.y=-.85*s;}); return g;}
+// ---- landscape ----
+var blockers=[[-10.5,-10.5,-6.5,-6.5],[6.5,-10.5,10.5,-6.5],[-18.5,-10.5,-13.5,-5.5], [-10.5,6.5,-6.5,10.5],[8,15,13,20],[-18,15,-12,20],[13,5.5,18.5,11.5],
+  [-3.5,-20,3.5,-10],[-23.5,8,-8.5,18],[10.5,-20.5,23.5,-11.5],[16,16,24,24]]; function blocked(x,z){if(Math.abs(x)<3.4||Math.abs(z)<3.4)return true;
+  if(Math.hypot(x,z)<8.6)return true; for(var i=0;i<blockers.length;i++){var b=blockers[i]; if(x>b[0]&&x<b[2]&&z>b[1]&&z<b[3])return true;} return false;} function landscape(){
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(130,130),MT(T.grass)); ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  // meadow patches
+  for(var i=0;i<26;i++){var px=rr(-52,52),pz=rr(-52,52); if(Math.abs(px)<30&&Math.abs(pz)<30)continue; var p=new THREE.Mesh(new THREE.CircleGeometry(rr(3,7),18),
+      M([0x7cae58,0xa5d17e,0x9cc46e][i%3])); p.rotation.x=-Math.PI/2;p.position.set(px,.012,pz);p.receiveShadow=true;scene.add(p);}
+  flat(scene,3.4,112,MT(T.road),0,0,.02);                       // cross roads
+  flat(scene,112,3.4,MT(T.road),0,0,.021,Math.PI/2); var plaza=new THREE.Mesh(new THREE.CircleGeometry(6.6,36),MT(T.plaza));
+  plaza.rotation.x=-Math.PI/2;plaza.position.y=.035;plaza.receiveShadow=true;scene.add(plaza); var ring=new THREE.Mesh(new THREE.RingGeometry(6.6,7.05,36),M(0xa08b68));
+  ring.rotation.x=-Math.PI/2;ring.position.y=.036;scene.add(ring);
+  flat(scene,3,10,MT(T.plaza),0,-9.5,.025);                     // church forecourt path
+  flat(scene,2.2,13,MT(T.road),-8,13,.018,.98);                 // spur to farm
+  flat(scene,2.2,12,MT(T.road),9,8.5,.018,Math.PI/2);           // spur to workshop
+  // farms
+  farm(-16,13,14,9);farm(17,-16,12,8);
+  // pond SE with reeds + stones
+  var pond=new THREE.Mesh(new THREE.CircleGeometry(3.6,28),MT(T.water)); pond.rotation.x=-Math.PI/2;pond.position.set(20.5,.03,20.5);pond.scale.set(1,.78,1);scene.add(pond);
+  for(var j=0;j<14;j++){var a=j/14*Math.PI*2,x=20.5+Math.cos(a)*3.6,z=20.5+Math.sin(a)*2.8; sph(scene,.22,M(0x9a958a),x,.1,z);
+    if(j%2===0){var reed=cyl(scene,.02,.035,.85,M(0x5f9a4a),x,.42,z,5);reed.rotation.z=rr(-.15,.15); cyl(scene,.05,.05,.22,M(0x7a5230),x,.9,z,6);}}
+  // distant hills + mountains + clouds
+  [[-48,-38,15,7],[44,-42,17,8],[-52,26,14,6],[50,34,16,7],[0,-56,20,8]].forEach(function(h){ var hill=sph(scene,h[2],M(0x74a85c),h[0],-h[2]+h[3],h[1]);hill.castShadow=false;});
+  [[-38,-50,9],[34,-54,11],[-56,-16,8]].forEach(function(m){ cone(scene,m[2],m[2]*1.15,M(0x8a96a4),m[0],m[2]*.55,m[1],7);
+    cone(scene,m[2]*.42,m[2]*.5,M(0xffffff),m[0],m[2]*1.02,m[1],7);}); var cloudTex=tex(128,64,function(g){g.clearRect(0,0,128,64);g.fillStyle='rgba(255,255,255,.92)';
+    [[38,40,24],[64,32,30],[92,42,22],[64,46,28]].forEach(function(c){ g.beginPath();g.arc(c[0],c[1],c[2],0,6.3);g.fill();});});
+  for(var cix=0;cix<7;cix++){var sp=new THREE.Sprite(new THREE.SpriteMaterial( {map:cloudTex,transparent:true,opacity:.9,depthWrite:false}));
+    sp.position.set(rr(-55,55),rr(17,25),rr(-55,20));sp.scale.set(rr(11,18),rr(4,6),1); scene.add(sp);clouds.push(sp);} treesAndWild(); plazaProps();
+} function farm(cx,cz,w,d){ var g=new THREE.Group();g.position.set(cx,0,cz);scene.add(g); flat(g,w,d,MT(T.farm),0,0,.028); fenceRun(g,-w/2,-d/2,w/2,-d/2);fenceRun(g,-w/2,d/2,w/2,d/2);
+  fenceRun(g,-w/2,-d/2,-w/2,d/2);fenceRun(g,w/2,-d/2,w/2,d/2);
+  // crop rows: instanced sprouts + pumpkins
+  var rows=Math.floor(d/1.15),cols=Math.floor(w/.95),n=rows*cols; var crop=new THREE.InstancedMesh(new THREE.ConeGeometry(.17,.42,6),M(0x7fae4e),n);
+  var dummy=new THREE.Object3D(),idx=0; for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){ dummy.position.set(-w/2+.6+c*.95,.24,-d/2+.7+r*1.15);
+    dummy.scale.setScalar(rr(.75,1.3));dummy.rotation.set(0,rnd()*3,0); dummy.updateMatrix();crop.setMatrixAt(idx++,dummy.matrix);} crop.castShadow=true;g.add(crop);
+  for(var i=0;i<7;i++){var pk=sph(g,.24,M(0xe08a3c),rr(-w/2+1,w/2-1),.18,rr(-d/2+1,d/2-1),true); pk.scale.y=.78;cyl(g,.035,.05,.14,M(0x5f7a3a),pk.position.x,.4,pk.position.z,6);}
+  // scarecrow
+  var sc=new THREE.Group();sc.position.set(w/4,0,-d/5);g.add(sc); cyl(sc,.05,.06,1.7,M(0x7a5230),0,.85,0,7);
+  var arms=cyl(sc,.04,.04,1.25,M(0x7a5230),0,1.32,0,7);arms.rotation.z=Math.PI/2; box(sc,.55,.7,.3,M(0xb85a4a),0,1.05,0,true); sph(sc,.21,M(0xe8d8a8),0,1.62,0,true);
+  cyl(sc,.36,.38,.05,M(0xe8c877),0,1.78,0,14);cyl(sc,.17,.21,.18,M(0xd9b45e),0,1.88,0,12); for(var s=-1;s<=1;s+=2)cone(sc,.13,.4,M(0xe8c877),.66*s,1.22,0,7).rotation.z=s*2.4;
+  // hay bales + water trough
+  [[-w/2+1.2,d/2-1.1],[w/2-1.4,d/2-1]].forEach(function(p){ var hay=cyl(g,.48,.48,.85,M(0xe8c877),p[0],.48,p[1],14,true);hay.rotation.z=Math.PI/2;});
+  box(g,1.5,.34,.55,MT(T.wood),-w/2+1.4,.17,-d/2+1,true); box(g,1.36,.06,.42,M(0x6fb6d8),-w/2+1.4,.35,-d/2+1);
+} function treesAndWild(){ var pos=[],tries=0; while(pos.length<230&&tries++<2600){
+    var a=rnd()*Math.PI*2,r=30+Math.pow(rnd(),.7)*30;         // wilderness ring
+    var x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(Math.abs(x)<3.6||Math.abs(z)<3.6)continue;             // keep roads clear
+    pos.push([x,z,rr(.9,1.7),rnd()<.42]);
+  } tries=0;var inner=0; while(inner<34&&tries++<900){var ix=rr(-25,25),iz=rr(-25,25); if(blocked(ix,iz))continue;pos.push([ix,iz,rr(.65,1.05),rnd()<.25]);inner++;}
+  var dummy=new THREE.Object3D(); var trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.11,.17,1,7),M(0x6e4c2c),pos.length);
+  var canA=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.85,0),M(0x5f9a4a),pos.length);
+  var canB=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.58,0),M(0x74b45c),pos.length);
+  var pines=new THREE.InstancedMesh(new THREE.ConeGeometry(.75,2.1,8),M(0x3f7a4a),pos.length); pos.forEach(function(p,i){var s=p[2];
+    dummy.rotation.set(0,rnd()*3,0);dummy.scale.set(s,s,s); dummy.position.set(p[0],.5*s,p[1]);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+    if(p[3]){dummy.position.y=1.95*s;dummy.updateMatrix();pines.setMatrixAt(i,dummy.matrix); dummy.scale.setScalar(.001);dummy.position.y=-5;dummy.updateMatrix();
+      canA.setMatrixAt(i,dummy.matrix);canB.setMatrixAt(i,dummy.matrix);}
+    else{dummy.position.y=1.55*s;dummy.updateMatrix();canA.setMatrixAt(i,dummy.matrix);
+      dummy.position.set(p[0]+.35*s,2.05*s,p[1]+.15*s);dummy.updateMatrix();canB.setMatrixAt(i,dummy.matrix);
+      dummy.scale.setScalar(.001);dummy.position.y=-5;dummy.updateMatrix();pines.setMatrixAt(i,dummy.matrix);}});
+  [trunks,canA,canB,pines].forEach(function(m){m.castShadow=true;scene.add(m);});
+  // rocks, bushes, flowers, grass tufts
+  function scatter(geo,mat,n,y,s0,s1){ var im=new THREE.InstancedMesh(geo,mat,n),placed=0,t2=0; while(placed<n&&t2++<n*30){var x=rr(-56,56),z=rr(-56,56);
+      if(Math.abs(x)<29&&Math.abs(z)<29&&blocked(x,z))continue; if(Math.abs(x)<2.4||Math.abs(z)<2.4)continue; dummy.position.set(x,y,z);dummy.scale.setScalar(rr(s0,s1));
+      dummy.rotation.set(0,rnd()*3,0);dummy.updateMatrix();im.setMatrixAt(placed++,dummy.matrix);} im.count=placed;im.castShadow=true;scene.add(im);return im;}
+  scatter(new THREE.DodecahedronGeometry(.42,0),M(0x9a958a),70,.2,.5,1.6); scatter(new THREE.IcosahedronGeometry(.42,0),M(0x6fae52),90,.3,.6,1.3);
+  scatter(new THREE.ConeGeometry(.14,.4,5),M(0x6f9f4e),260,.18,.7,1.4); [0xc65b4e,0xe8c877,0xe8a0b4,0xffffff].forEach(function(c){
+    scatter(new THREE.SphereGeometry(.09,8,6),M(c),55,.22,.8,1.3);});
+} function lampPost(x,z){ cyl(scene,.05,.07,1.9,M(0x4a3826),x,.95,z,7); box(scene,.3,.36,.3,M(0x3e3127),x,2.02,z,true);
+  var bulb=sph(scene,.13,new THREE.MeshBasicMaterial({color:0xffd98a}),x,2.02,z); bulb.castShadow=false;lampGlows.push(bulb);
+  cone(scene,.3,.24,M(0x5e3f24),x,2.32,z,4).rotation.y=Math.PI/4;} function plazaProps(){
+  // well offset from centre, market stalls, benches, lamps, signpost, banners
+  var g=new THREE.Group();g.position.set(3.6,0,3.6);scene.add(g); cyl(g,.62,.7,.62,MT(T.stone),0,.31,0,14,true); cyl(g,.52,.52,.08,M(0x6fb6d8),0,.6,0,14);
+  [-1,1].forEach(function(s){box(g,.1,1.35,.1,M(0x6e4c2c),.68*s,.68,0);}); var wr=cyl(g,.07,.07,1.35,MT(T.wood),0,1.12,0,8);wr.rotation.z=Math.PI/2;
+  gable(g,1.75,.5,1.35,MT(ROOFS[0]),0,1.42,0,true); cyl(g,.02,.02,.5,M(0x8a7a5e),0,.85,0,5); cyl(g,.16,.12,.24,MT(T.wood),0,.52,0,10,true);
+  [[-4.6,-3.4,.7,0xc65b4e],[4.8,-3.2,-.7,0x6a8a5a],[-4.8,3.2,2.4,0xe8a13c]].forEach(function(s){ var st=new THREE.Group();st.position.set(s[0],0,s[1]);st.rotation.y=s[2];scene.add(st);
+    box(st,1.9,.1,.95,MT(T.wood),0,.72,0,true); [-1,1].forEach(function(a){[-1,1].forEach(function(b){ box(st,.09,1.55,.09,M(0x6e4c2c),.88*a,.78,.42*b);});});
+    var canopy=box(st,2.25,.07,1.35,M(s[3]),0,1.68,0,true);canopy.rotation.x=.16; for(var i=0;i<5;i++)box(st,.34,.07,1.3,M(0xf4ead2),-.88+i*.44,1.7,0).rotation.x=.16;
+    for(var j=0;j<6;j++)sph(st,.13,M([0xc65b4e,0xe8c877,0x7fae4e][j%3]),-.7+(j%3)*.55,.88,-.2+((j/3)|0)*.42,true); crate(st,-1.25,0,.3);barrel(st,1.3,.2);});
+  [[-3,5.6,0],[5.8,.6,Math.PI/2],[-5.8,-.6,Math.PI/2]].forEach(function(b){ var bn=new THREE.Group();bn.position.set(b[0],0,b[1]);bn.rotation.y=b[2];scene.add(bn);
+    box(bn,1.5,.09,.42,MT(T.wood),0,.42,0,true);box(bn,1.5,.34,.08,MT(T.wood),0,.72,-.2); [-1,1].forEach(function(s){box(bn,.12,.42,.38,M(0x6e4c2c),.62*s,.21,0);});});
+  [[-2.6,-6.2],[2.6,-6.2],[-2.6,6.2],[2.6,6.2],[-6.2,2.6],[6.2,-2.6], [-2.6,-13],[2.6,13],[-13,2.6],[13,-2.6],[2.6,23],[-2.6,-23]].forEach(function(p){lampPost(p[0],p[1]);});
+  // signpost at plaza edge
+  var sg=new THREE.Group();sg.position.set(2.3,0,-2.3);scene.add(sg); cyl(sg,.06,.08,1.7,M(0x6e4c2c),0,.85,0,8); [[1.45,.4],[1.15,2.6],[.85,-1.2]].forEach(function(s){
+    var bd=box(sg,1.05,.24,.05,MT(T.wood),0,s[0],0,true);bd.rotation.y=s[1]; bd.position.x=Math.sin(s[1])*.3;bd.position.z=Math.cos(s[1])*.3;});
+  // banner poles flanking plaza
+  [-1,1].forEach(function(s){cyl(scene,.05,.07,3,M(0x5e3f24),5.6*s,1.5,-5.6,8); box(scene,.85,1.5,.04,M(s<0?0xc65b4e:0x6a4a7a),5.6*s,2.05,-5.6);
+    box(scene,.09,.8,.05,M(0xe8c877),5.6*s,2.05,-5.56); box(scene,.5,.09,.05,M(0xe8c877),5.6*s,2.25,-5.56); sph(scene,.09,M(0xe8c877),5.6*s,3.05,-5.6);});
+  barrel(scene,-6.4,5.4);crate(scene,6.3,5.2,.4);crate(scene,-5.6,-6.3,.1);
+}
+// ---- people: detailed 3D (head/neck parented to torso) ----
+var VARIANTS={ male:{skin:0xf2c79b,hair:0x5e3f24,shirt:0xe8dcc0,vest:0x7a5230,pants:0x6b7a5e,shoes:0x4a3421,band:0xc65b4e,beard:1},
+  male2:{skin:0xd99a6c,hair:0x2e2118,shirt:0xd8c8a8,vest:0x5a6a7a,pants:0x7a6248,shoes:0x4a3421,band:0x6a8a5a},
+  female:{female:1,skin:0xf6cfa6,hair:0x6b3f22,shirt:0xf4ead2,dress:0x9a5a6a,apron:0xf8f2e2,shoes:0x5e3f24,band:0xe8c877},
+  female2:{female:1,skin:0xf2c79b,hair:0x3e2a18,shirt:0xf8f2e2,dress:0x5a7a9a,apron:0xf4ead2,shoes:0x5e3f24,band:0xc65b4e},
+  priest:{skin:0xf2c79b,hair:0x9a8a78,shirt:0xf8f2e2,robe:0x6a4a7a,trim:0xe8c877,shoes:0x3e3127,old:1,beard:1},
+  nun:{female:1,skin:0xf6cfa6,hair:0x4a3421,shirt:0xf8f2e2,dress:0x4a4a5e,apron:0xf8f2e2,shoes:0x3e3127,veil:1},
+  farmer:{skin:0xd99a6c,hair:0x3e2a18,shirt:0xd9c49a,vest:0x5f7a3a,pants:0x7a6248,shoes:0x4a3421,hat:1},
+  farmer2:{female:1,skin:0xf2c79b,hair:0x5e3f24,shirt:0xf4ead2,dress:0x6a8a4a,apron:0xe8dcc0,shoes:0x5e3f24,hat:1},
+  guard:{skin:0xf2c79b,hair:0x2e2118,shirt:0xb8c0c8,vest:0x5a6a7a,pants:0x4a4a52,shoes:0x2e2118,helm:1}}; function faceTexture(v){return tex(128,128,function(g){
+  g.clearRect(0,0,128,128);g.strokeStyle='#3e3127';g.lineCap='round'; g.lineWidth=5;g.beginPath();g.moveTo(30,42);g.quadraticCurveTo(44,36,56,42);
+  g.moveTo(72,42);g.quadraticCurveTo(84,36,98,42);g.stroke(); [43,85].forEach(function(x){g.fillStyle='#fff';g.beginPath();g.ellipse(x,58,10,12,0,0,7);g.fill();
+    g.fillStyle='#4a2f1d';g.beginPath();g.ellipse(x,60,5.5,7.5,0,0,7);g.fill(); g.fillStyle='#fff';g.beginPath();g.arc(x-2,55,2.2,0,7);g.fill();});
+  if(v.female){g.lineWidth=3;[32,96].forEach(function(x){g.beginPath(); g.moveTo(x,50);g.lineTo(x+(x<64?-6:6),44);g.stroke();});} g.strokeStyle='#b97a4e';g.lineWidth=3.5;g.beginPath();
+  g.moveTo(64,62);g.quadraticCurveTo(59,74,65,77);g.stroke(); g.strokeStyle='#8a4b3a';g.lineWidth=4;g.beginPath();g.arc(64,80,11,.3,Math.PI-.3);g.stroke();
+  g.fillStyle='rgba(232,130,110,.45)';[28,100].forEach(function(x){ g.beginPath();g.ellipse(x,78,11,7,0,0,7);g.fill();}); if(v.old){g.strokeStyle='rgba(120,90,60,.7)';g.lineWidth=2.5;
+    [30,36].forEach(function(y){g.beginPath();g.moveTo(44,y);g.quadraticCurveTo(64,y-4,84,y);g.stroke();});}});} function limb(parent,mat,r,len,x,y){
+  var pivot=new THREE.Group();pivot.position.set(x,y,0);parent.add(pivot); cyl(pivot,r*.82,r,len,mat,0,-len/2,0,10,true);return pivot;} function buildPerson(kind){
+  var v=VARIANTS[kind],root=new THREE.Group(),body=new THREE.Group();root.add(body); var skin=M(v.skin),hair=M(v.hair),shirt=M(v.shirt); var legs=[]; [-1,1].forEach(function(s){
+    var hip=limb(body,M(v.pants||v.dress||0x6b7a5e),.052,.25,.065*s,.5); var knee=limb(hip,skin,.04,.23,0,-.25); box(knee,.085,.055,.17,M(v.shoes),0,-.25,.035,true);
+    cyl(knee,.055,.06,.06,M(v.shoes),0,-.2,0,10); legs.push({hip:hip,knee:knee});}); var torso=new THREE.Group();torso.position.y=.5;body.add(torso);
+  var chest=cyl(torso,.125,.155,.34,shirt,0,.17,0,14,true);chest.scale.z=.78; var hips=sph(torso,.15,M(v.pants||v.dress||0x6b7a5e),0,.01,0,true);hips.scale.set(1,.72,.8);
+  if(v.dress||v.robe){var sk=cyl(torso,.145,.28,.46,M(v.dress||v.robe),0,-.17,0,16,true);sk.scale.z=.86;
+    var hem=mesh(torso,new THREE.TorusGeometry(.275,.016,6,22),M(v.trim||0xe8dcc0),0,-.39,0); hem.rotation.x=Math.PI/2;hem.scale.y=.86;}
+  if(v.vest)[-1,1].forEach(function(s){var p=box(torso,.105,.3,.03,M(v.vest),.07*s,.18,.105,true); p.rotation.y=-.18*s;});
+  if(v.apron){box(torso,.2,.38,.022,M(v.apron),0,-.01,.13,true); box(torso,.1,.08,.014,M(0xe8dcc0),0,-.11,.145);}
+  if(v.robe)[-1,1].forEach(function(s){var st=box(torso,.055,.44,.02,M(v.trim),.06*s,.04,.125); st.rotation.z=.1*s;});
+  var belt=cyl(torso,.16,.16,.055,M(0x5e3f24),0,.035,0,14);belt.scale.z=.8; box(torso,.07,.05,.02,M(0xe8c877),0,.035,.135);
+  if(kind==='male'||kind==='farmer')box(torso,.09,.11,.055,M(0x9a6f42),.165,-.04,.03,true); if(kind==='guard'){box(torso,.24,.3,.04,M(0x9aa8b4),0,.19,.1,true);
+    box(torso,.07,.2,.045,M(0xc65b4e),0,.19,.115);} var arms=[]; [-1,1].forEach(function(s){ var sh=new THREE.Group();sh.position.set(.16*s,.31,0);sh.rotation.z=.14*s;torso.add(sh);
+    cyl(sh,.062,.08,.13,M(v.robe||v.dress||v.shirt),0,-.05,0,10,true); cyl(sh,.043,.05,.19,shirt,0,-.13,0,10,true); var el=limb(sh,skin,.036,.18,0,-.21);
+    var hand=sph(el,.046,skin,0,-.21,.006,true);hand.scale.set(.85,1.1,.9); arms.push({sh:sh,el:el});});
+  // neck+head follow torso (bend/twist/bob carry hair, hats, face)
+  var neck=new THREE.Group();neck.position.y=.34;torso.add(neck); cyl(neck,.05,.062,.13,skin,0,.015,0,10,true); cyl(neck,.095,.12,.055,M(v.robe||v.dress||v.shirt),0,-.03,0,12,true);
+  var head=new THREE.Group();head.position.y=.075;neck.add(head); // crown ~= .5+.34+.075+.14 = 1.05 incl hair
+  var skull=sph(head,.14,skin,0,0,0,true);skull.scale.set(.92,1.02,.96); var jaw=sph(head,.1,skin,0,-.075,.03);jaw.scale.set(.9,.75,.85);
+  [-1,1].forEach(function(s){var ear=sph(head,.033,skin,.128*s,-.01,0);ear.scale.set(.5,1,.75);}); var face=new THREE.Mesh(new THREE.PlaneGeometry(.21,.21),
+    new THREE.MeshBasicMaterial({map:faceTexture(v),transparent:true})); face.position.set(0,.005,.13);head.add(face);
+  var nose=sph(head,.021,M(0xe0a878),0,-.028,.14);nose.scale.set(.8,1.15,.8); var cap=sph(head,.146,hair,0,.033,-.021);cap.scale.set(.96,.92,.98);
+  var cut=sph(head,.134,skin,0,-.021,.033);cut.scale.set(.88,.95,.9); head.add(face);head.add(nose); for(var i=-2;i<=2;i++){var fr=box(head,.045,.08,.03,hair,i*.045,.095,.115);
+    fr.rotation.x=.25;fr.rotation.z=i*.08;} if(v.female&&!v.veil){sph(head,.066,hair,0,.12,-.12,true); for(var b=0;b<4;b++)sph(head,.037-b*.004,hair,.12,-.07-b*.078,-.05);}
+  if(v.band){var bd=mesh(head,new THREE.TorusGeometry(.134,.021,6,20),M(v.band),0,.078,0); bd.rotation.x=Math.PI/2-.18;}
+  if(v.beard){var bd2=sph(head,.096,hair,0,-.115,.06);bd2.scale.set(.95,.8,.7);head.add(face);} if(v.hat){cyl(head,.215,.228,.022,M(0xe8c877),0,.1,0,18,true);
+    cyl(head,.095,.125,.1,M(0xd9b45e),0,.15,0,14,true);} if(v.helm){var hm=sph(head,.152,M(0x9aa8b4),0,.042,-.006,true);hm.scale.set(.96,.9,.98);
+    var cut2=sph(head,.137,skin,0,-.03,.036);cut2.scale.set(.88,.92,.9); head.add(face);head.add(nose); box(head,.03,.1,.25,M(0xc65b4e),0,.18,-.01,true);
+    cyl(head,.155,.162,.03,M(0x7d8a96),0,.083,0,16);} if(v.veil){var veil=cyl(head,.12,.205,.38,M(0xf8f2e2),0,-.05,-.055,14,true);veil.scale.z=.9;
+    var cut3=sph(head,.134,skin,0,-.012,.036);cut3.scale.set(.88,.95,.9); head.add(face);head.add(nose);
+    var vt=mesh(head,new THREE.TorusGeometry(.131,.018,6,20),M(0x4a4a5e),0,.09,.006); vt.rotation.x=Math.PI/2;}
+  if(kind==='priest'){cyl(head,.09,.102,.085,M(0x6a4a7a),0,.155,0,12,true); box(head,.022,.1,.014,M(0xe8c877),0,.18,.095);}
+  // tools attached to hands so they swing with the arm
+  var handR=arms[1].el,handL=arms[0].el; if(kind.indexOf('farmer')===0){var hoe=new THREE.Group();hoe.position.set(0,-.2,.02);handR.add(hoe);
+    var hh=cyl(hoe,.016,.016,.68,M(0x7a5230),0,-.16,0,7);hh.rotation.z=.45; var bl=box(hoe,.19,.04,.02,M(0x9aa8b4),.14,-.46,0);bl.rotation.z=.45;}
+  if(kind==='guard'){var sp2=new THREE.Group();sp2.position.set(0,-.2,0);handR.add(sp2); cyl(sp2,.016,.016,1.05,M(0x7a5230),0,.18,0,7); cone(sp2,.038,.15,M(0xc8d2da),0,.78,0,8,true);
+    var shield=cyl(handL,.19,.19,.035,M(0x8a4b28),-.06,-.2,.07,16,true);shield.rotation.x=Math.PI/2; sph(handL,.055,M(0xe8c877),-.06,-.2,.1);}
+  if(kind==='priest'){var staff=new THREE.Group();staff.position.set(0,-.2,0);handR.add(staff); cyl(staff,.016,.016,.85,M(0x5e3f24),0,.08,0,7);
+    box(staff,.026,.19,.026,M(0xe8c877),0,.6,0);box(staff,.13,.026,.026,M(0xe8c877),0,.63,0);}
+  if(kind==='nun'){var book=box(handL,.17,.23,.055,M(0x6a4a7a),.1,-.2,.06,true);book.rotation.y=-.3; box(handL,.026,.12,.014,M(0xe8c877),.1,-.2,.095);}
+  if(kind==='female'||kind==='female2'){var bk=cyl(handL,.12,.09,.16,M(0x9a6f42),0,-.3,.05,12,true);
+    for(var f=0;f<5;f++)sph(handL,.034,M(f%2?0xc65b4e:0xe8c877),-.05+(f%3)*.05,-.2,.04+((f/3)|0)*.05);}
+  if(kind==='male'||kind==='male2'){var sack=sph(handR,.11,M(0xc9b184),0,-.3,.03,true); sack.scale.set(1,1.15,.9);cyl(handR,.035,.05,.07,M(0x9a7a52),0,-.16,.03,8);}
+  var shadow=new THREE.Mesh(new THREE.CircleGeometry(.26,16), new THREE.MeshBasicMaterial({color:0x3e3127,transparent:true,opacity:.25}));
+  shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;root.add(shadow); var mats=[]; root.traverse(function(o){if(o.isMesh&&o!==shadow){
+    o.material=Array.isArray(o.material)?o.material.map(function(m){return m.clone();}):o.material.clone(); (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
+      m.transparent=true;mats.push(m);});}}); return {root:root,body:body,torso:torso,neck:neck,head:head,arms:arms,legs:legs, mats:mats,kind:kind,v:v};
+} function pose(p,mode,t,phase){ var s=Math.sin(t*6.4+phase),c=Math.cos(t*6.4+phase); p.body.position.y=0;p.body.rotation.set(0,0,0);
+  p.torso.rotation.set(0,0,0);p.neck.rotation.set(0,0,0); p.head.rotation.set(0,0,0);p.head.position.y=.075;
+  p.arms.forEach(function(a,j){a.sh.rotation.set(0,0,(j?1:-1)*.14);a.el.rotation.x=-.18;}); p.legs.forEach(function(l){l.hip.rotation.x=0;l.knee.rotation.x=0;}); if(mode==='walk'){
+    p.body.position.y=Math.abs(c)*.028;p.body.rotation.z=s*.035; p.legs[0].hip.rotation.x=s*.62;p.legs[1].hip.rotation.x=-s*.62;
+    p.legs[0].knee.rotation.x=Math.max(0,-c)*.75;p.legs[1].knee.rotation.x=Math.max(0,c)*.75; p.arms[0].sh.rotation.x=-s*.5;p.arms[1].sh.rotation.x=s*.5;
+    p.arms.forEach(function(a){a.el.rotation.x=-.35-Math.abs(s)*.2;}); p.torso.rotation.y=s*.08;p.torso.rotation.x=.06+Math.abs(c)*.025;
+    p.neck.rotation.y=-s*.055;p.neck.rotation.x=-.035+Math.sin(t*12.8+phase*2)*.028; p.head.rotation.z=-s*.025;p.head.position.y=.075+Math.abs(c)*.008;
+  }else if(mode==='pray'){ var b=Math.sin(t*1.6+phase)*.03; p.torso.rotation.x=.17+b;p.neck.rotation.x=.2+b;p.head.rotation.x=.13;
+    p.arms[0].sh.rotation.set(-.85,0,-.48);p.arms[1].sh.rotation.set(-.85,0,.48); p.arms.forEach(function(a){a.el.rotation.x=-.95;});
+  }else if(mode==='work'){ var w=Math.sin(t*3.8+phase); p.torso.rotation.x=.34+w*.17;p.torso.rotation.y=w*.05;
+    p.neck.rotation.x=.16-w*.08;p.neck.rotation.y=-w*.04;p.head.rotation.x=.1+w*.03; p.arms.forEach(function(a){a.sh.rotation.x=-.72+w*.48;a.el.rotation.x=-.3-w*.28;});
+    p.legs[0].hip.rotation.x=.18;p.legs[1].hip.rotation.x=-.14;
+  }else if(mode==='talk'){ var w2=Math.sin(t*3.2+phase); p.torso.rotation.y=w2*.1;p.neck.rotation.y=-w2*.06;p.head.rotation.z=w2*.06;
+    p.body.position.y=Math.abs(Math.sin(t*3.2+phase))*.012; p.arms[1].sh.rotation.x=-.55+w2*.3;p.arms[1].el.rotation.x=-.7; p.arms[0].sh.rotation.x=Math.sin(t*1.8+phase)*.08;
+  }else if(mode==='eat'){ var e=Math.sin(t*2.6+phase); p.torso.rotation.x=.1;p.neck.rotation.x=.14+e*.05; p.arms[0].sh.rotation.x=-.6;p.arms[0].el.rotation.x=-1.15;
+    p.arms[1].sh.rotation.x=-.45+Math.max(0,e)*.25;p.arms[1].el.rotation.x=-.8-Math.max(0,e)*.55;
+  }else{ // idle / rest
+    p.body.position.y=Math.sin(t*1.9+phase)*.008; p.torso.rotation.x=Math.sin(t*1.9+phase)*.018;
+    p.neck.rotation.y=Math.sin(t*.7+phase*2)*.2;p.head.rotation.y=Math.sin(t*.7+phase*2)*.08; p.head.rotation.x=Math.sin(t*1.1+phase)*.035;
+    p.arms.forEach(function(a,j){a.sh.rotation.x=Math.sin(t*1.9+phase+j*3)*.06;});
+  }
+}
+// ---- 2D storybook sprites (canvas-drawn, near view) ----
+var spriteCache={}; function hex(c){return '#'+('000000'+c.toString(16)).slice(-6);} function drawSprite(kind,act,frame){ var key=kind+'|'+act+'|'+frame;
+  if(spriteCache[key])return spriteCache[key]; var v=VARIANTS[kind],c=document.createElement('canvas');c.width=256;c.height=384;
+  var g=c.getContext('2d');g.lineCap='round';g.lineJoin='round'; var bob=frame?3:0,lean=act==='work'?(frame?10:2):act==='pray'?6:0;
+  var cx=128+lean,hipY=238+bob,shY=168+bob,headY=104+bob; function limb2(x1,y1,x2,y2,w,col){g.strokeStyle='#3e3127';g.lineWidth=w+7;
+    g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke(); g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+  g.fillStyle='rgba(62,49,39,.25)';g.beginPath();g.ellipse(128,362,62,13,0,0,7);g.fill();
+  // legs / skirt / robe
+  if(v.dress||v.robe){ g.fillStyle=hex(v.dress||v.robe);g.strokeStyle='#3e3127';g.lineWidth=6; g.beginPath();g.moveTo(cx-34,hipY-16);g.lineTo(cx+34,hipY-16);
+    g.lineTo(cx+66,348);g.quadraticCurveTo(cx,362,cx-66,348);g.closePath();g.fill();g.stroke(); g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=4;
+    [-34,0,34].forEach(function(dx){g.beginPath();g.moveTo(cx+dx*.5,hipY); g.quadraticCurveTo(cx+dx,300,cx+dx*1.5,346);g.stroke();}); g.strokeStyle=hex(v.trim||0xe8dcc0);g.lineWidth=7;
+    g.beginPath();g.moveTo(cx-62,342);g.quadraticCurveTo(cx,356,cx+62,342);g.stroke();
+  }else{ var step=act==='walk'?(frame?20:-20):12; limb2(cx-20,hipY,cx-20+step,332,26,hex(v.pants)); limb2(cx+20,hipY,cx+20-step,332,26,hex(v.pants));
+    g.fillStyle=hex(v.shoes);g.strokeStyle='#3e3127';g.lineWidth=5; [[cx-20+step],[cx+20-step]].forEach(function(p){
+      g.beginPath();g.ellipse(p[0]+6,346,24,11,0,0,7);g.fill();g.stroke();});
+  }
+  // torso
+  g.fillStyle=hex(v.shirt);g.strokeStyle='#3e3127';g.lineWidth=6; g.beginPath();g.moveTo(cx-42,shY);g.quadraticCurveTo(cx,shY-16,cx+42,shY);
+  g.lineTo(cx+36,hipY+8);g.quadraticCurveTo(cx,hipY+20,cx-36,hipY+8);g.closePath();g.fill();g.stroke(); if(v.vest){g.fillStyle=hex(v.vest);
+    g.beginPath();g.moveTo(cx-42,shY);g.lineTo(cx-8,shY+6);g.lineTo(cx-12,hipY+8);g.lineTo(cx-36,hipY+8);g.closePath();g.fill();
+    g.beginPath();g.moveTo(cx+42,shY);g.lineTo(cx+8,shY+6);g.lineTo(cx+12,hipY+8);g.lineTo(cx+36,hipY+8);g.closePath();g.fill();}
+  if(v.apron){g.fillStyle=hex(v.apron);g.strokeStyle='#c9b28a';g.lineWidth=4; g.beginPath();g.roundRect?g.roundRect(cx-27,shY+22,54,86,10):g.rect(cx-27,shY+22,54,86);
+    g.fill();g.stroke(); g.fillStyle='#c65b4e';for(var i=0;i<4;i++){g.beginPath();g.arc(cx-18+i*12,shY+96,4,0,7);g.fill();}} if(v.robe){g.fillStyle=hex(v.shirt);
+    g.beginPath();g.moveTo(cx-42,shY);g.lineTo(cx+42,shY);g.lineTo(cx+36,hipY+8); g.lineTo(cx-36,hipY+8);g.closePath();g.fill(); g.strokeStyle=hex(v.trim);g.lineWidth=13;
+    g.beginPath();g.moveTo(cx-20,shY+4);g.lineTo(cx-13,hipY+26);g.stroke(); g.beginPath();g.moveTo(cx+20,shY+4);g.lineTo(cx+13,hipY+26);g.stroke();}
+  if(kind==='guard'){g.fillStyle='#9aa8b4';g.strokeStyle='#3e3127';g.lineWidth=5; g.beginPath();g.roundRect?g.roundRect(cx-34,shY+8,68,66,14):g.rect(cx-34,shY+8,68,66);
+    g.fill();g.stroke();g.fillStyle='#c65b4e';g.fillRect(cx-7,shY+16,14,50);} g.fillStyle='#5e3f24';g.fillRect(cx-37,hipY-2,74,15); g.fillStyle='#e8c877';g.fillRect(cx-11,hipY,22,11);
+  // arms by activity (sleeve + skin hand)
+  var sleeve=hex(v.robe||v.dress||v.shirt),skinC=hex(v.skin); var hands={walk:[[cx-58,252+bob],[cx+58,252-bob]], pray:[[cx-9,196+bob],[cx+9,196+bob]],
+    work:[[cx+52,258+(frame?-16:14)],[cx+78,286+(frame?-22:16)]], talk:[[cx-56,250],[cx+66,196+(frame?-12:4)]], eat:[[cx-26,222],[cx+18,206+(frame?-16:0)]],
+    rest:[[cx-54,254],[cx+54,254]],idle:[[cx-56,252],[cx+56,252]]}[act]||[[cx-56,252],[cx+56,252]]; limb2(cx-40,shY+10,hands[0][0],hands[0][1],23,sleeve);
+  limb2(cx+40,shY+10,hands[1][0],hands[1][1],23,sleeve); hands.forEach(function(h){g.fillStyle=skinC;g.strokeStyle='#3e3127';g.lineWidth=4;
+    g.beginPath();g.arc(h[0],h[1],12,0,7);g.fill();g.stroke();});
+  // props
+  g.strokeStyle='#3e3127'; if(kind.indexOf('farmer')===0){g.strokeStyle='#7a5230';g.lineWidth=9;g.beginPath();
+    g.moveTo(hands[1][0]-16,hands[1][1]-58);g.lineTo(hands[1][0]+34,hands[1][1]+66);g.stroke(); g.fillStyle='#9aa8b4';g.save();g.translate(hands[1][0]+40,hands[1][1]+70);g.rotate(.7);
+    g.fillRect(-26,-7,52,14);g.restore();} if(kind==='guard'){g.strokeStyle='#7a5230';g.lineWidth=8;g.beginPath(); g.moveTo(hands[1][0]+8,86);g.lineTo(hands[1][0]+8,352);g.stroke();
+    g.fillStyle='#c8d2da';g.beginPath();g.moveTo(hands[1][0]-4,92); g.lineTo(hands[1][0]+8,52);g.lineTo(hands[1][0]+20,92);g.closePath();g.fill();g.stroke();
+    g.fillStyle='#8a4b28';g.lineWidth=6;g.beginPath();g.arc(hands[0][0]-14,hands[0][1]+6,42,0,7); g.fill();g.stroke();g.fillStyle='#e8c877';g.beginPath();
+    g.arc(hands[0][0]-14,hands[0][1]+6,13,0,7);g.fill();} if(kind==='priest'){g.strokeStyle='#5e3f24';g.lineWidth=8;g.beginPath();
+    g.moveTo(hands[1][0]+10,120);g.lineTo(hands[1][0]+10,352);g.stroke(); g.strokeStyle='#e8c877';g.lineWidth=9;g.beginPath(); g.moveTo(hands[1][0]+10,66);g.lineTo(hands[1][0]+10,122);
+    g.moveTo(hands[1][0]-14,86);g.lineTo(hands[1][0]+34,86);g.stroke();} if(kind==='nun'){g.fillStyle='#6a4a7a';g.lineWidth=5;
+    g.save();g.translate(hands[0][0]+8,hands[0][1]+16);g.rotate(-.18); g.fillRect(-27,-36,54,72);g.strokeRect(-27,-36,54,72); g.strokeStyle='#e8c877';g.lineWidth=7;g.beginPath();
+    g.moveTo(0,-20);g.lineTo(0,20);g.moveTo(-13,-6);g.lineTo(13,-6);g.stroke();g.restore();} if(kind==='female'||kind==='female2'){g.fillStyle='#9a6f42';g.lineWidth=5;g.beginPath();
+    g.moveTo(hands[0][0]-30,hands[0][1]+8);g.lineTo(hands[0][0]+30,hands[0][1]+8); g.lineTo(hands[0][0]+21,hands[0][1]+50);g.lineTo(hands[0][0]-21,hands[0][1]+50);
+    g.closePath();g.fill();g.stroke(); for(var f=0;f<5;f++){g.fillStyle=f%2?'#c65b4e':'#e8c877';g.beginPath();
+      g.arc(hands[0][0]-18+(f%3)*18,hands[0][1]+2+((f/3)|0)*13,10,0,7);g.fill();}} if(kind==='male'||kind==='male2'){g.fillStyle='#c9b184';g.lineWidth=5;g.beginPath();
+    g.ellipse(hands[1][0]+4,hands[1][1]+34,27,34,0,0,7);g.fill();g.stroke(); g.strokeStyle='#9a7a52';g.lineWidth=6;g.beginPath();
+    g.moveTo(hands[1][0]-10,hands[1][1]+8);g.lineTo(hands[1][0]+18,hands[1][1]+8);g.stroke();} if(act==='eat'){g.fillStyle='#7a9ab8';g.lineWidth=5;g.beginPath();
+    g.arc(cx-24,224,27,.15,Math.PI-.15);g.closePath();g.fill();g.stroke(); g.fillStyle='#f4ead2';g.beginPath();g.ellipse(cx-24,222,25,8,0,0,7);g.fill();
+    g.strokeStyle='#8a6a42';g.lineWidth=6;g.beginPath(); g.moveTo(hands[1][0],hands[1][1]);g.lineTo(cx-12,214);g.stroke();}
+  // neck + head (drawn last, follows lean/bob like 3D torso)
+  g.fillStyle=skinC;g.fillRect(cx-13,headY+34,26,30); if(v.veil){g.fillStyle='#f8f2e2';g.strokeStyle='#3e3127';g.lineWidth=6;g.beginPath();
+    g.moveTo(cx-46,headY+72);g.quadraticCurveTo(cx-52,headY-52,cx,headY-56); g.quadraticCurveTo(cx+52,headY-52,cx+46,headY+72);
+    g.quadraticCurveTo(cx,headY+88,cx-46,headY+72);g.closePath();g.fill();g.stroke();} g.fillStyle=skinC;g.strokeStyle='#3e3127';g.lineWidth=6;g.beginPath();
+  g.ellipse(cx,headY,42,48,0,0,7);g.fill();g.stroke(); if(!v.veil&&!v.helm){g.fillStyle=hex(v.hair);g.beginPath();
+    g.ellipse(cx,headY-26,44,30,0,Math.PI,0);g.quadraticCurveTo(cx+30,headY-14,cx+14,headY-30);
+    g.quadraticCurveTo(cx,headY-12,cx-14,headY-30);g.quadraticCurveTo(cx-30,headY-14,cx-44,headY-26); g.closePath();g.fill();g.stroke();}
+  if(v.female&&!v.veil){g.fillStyle=hex(v.hair);g.beginPath();g.arc(cx,headY-52,17,0,7);g.fill();g.stroke();
+    for(var br=0;br<4;br++){g.beginPath();g.arc(cx+44,headY-6+br*24,11-br,0,7);g.fill();}} if(v.band){g.strokeStyle=hex(v.band);g.lineWidth=11;g.beginPath();
+    g.ellipse(cx,headY-30,41,34,0,Math.PI*1.08,Math.PI*1.92);g.stroke();} if(v.beard){g.fillStyle=hex(v.hair);g.beginPath();
+    g.ellipse(cx,headY+36,32,24,0,0,Math.PI);g.quadraticCurveTo(cx,headY+66,cx-32,headY+36); g.closePath();g.fill();}
+  // face
+  var closed=act==='pray'||act==='rest'; g.strokeStyle='#3e3127';g.lineWidth=4.5; [-17,17].forEach(function(dx){g.beginPath();
+    g.moveTo(cx+dx-10,headY-13);g.quadraticCurveTo(cx+dx,headY-19,cx+dx+10,headY-13);g.stroke();}); [-17,17].forEach(function(dx){
+    if(closed){g.beginPath();g.arc(cx+dx,headY+1,9,.25,Math.PI-.25);g.stroke();}
+    else{g.fillStyle='#fff';g.beginPath();g.ellipse(cx+dx,headY+1,9,11,0,0,7);g.fill(); g.fillStyle='#4a2f1d';g.beginPath();g.ellipse(cx+dx,headY+3,4.5,6.5,0,0,7);g.fill();
+      g.fillStyle='#fff';g.beginPath();g.arc(cx+dx-2,headY-2,2,0,7);g.fill();} if(v.female){g.strokeStyle='#3e3127';g.lineWidth=3.5;g.beginPath();
+      g.moveTo(cx+dx+(dx<0?-9:9),headY-7);g.lineTo(cx+dx+(dx<0?-15:15),headY-13);g.stroke();}}); g.strokeStyle='#b97a4e';g.lineWidth=4;g.beginPath();
+  g.moveTo(cx,headY+4);g.quadraticCurveTo(cx-4,headY+16,cx+2,headY+19);g.stroke(); g.strokeStyle='#8a4b3a';g.lineWidth=4.5;g.beginPath();
+  if(act==='eat'&&frame)g.arc(cx,headY+29,7,0,7);
+  else g.arc(cx,headY+24,11,.3,Math.PI-.3); g.stroke(); g.fillStyle='rgba(232,130,110,.45)';[-29,29].forEach(function(dx){
+    g.beginPath();g.ellipse(cx+dx,headY+18,10,6,0,0,7);g.fill();}); if(v.hat){g.fillStyle='#e8c877';g.strokeStyle='#3e3127';g.lineWidth=5;
+    g.beginPath();g.ellipse(cx,headY-36,62,14,0,0,7);g.fill();g.stroke();
+    g.fillStyle='#d9b45e';g.beginPath();g.ellipse(cx,headY-52,30,24,0,Math.PI,0);g.closePath();g.fill();g.stroke();}
+  if(v.helm){g.fillStyle='#9aa8b4';g.strokeStyle='#3e3127';g.lineWidth=5;g.beginPath(); g.ellipse(cx,headY-14,46,42,0,Math.PI,0);g.lineTo(cx+46,headY-8);g.lineTo(cx-46,headY-8);
+    g.closePath();g.fill();g.stroke(); g.fillStyle='#c65b4e';g.fillRect(cx-6,headY-78,12,34);g.strokeRect(cx-6,headY-78,12,34);}
+  if(kind==='priest'){g.fillStyle='#6a4a7a';g.strokeStyle='#3e3127';g.lineWidth=5; g.beginPath();g.ellipse(cx,headY-46,27,17,0,Math.PI,0);g.closePath();g.fill();g.stroke();
+    g.strokeStyle='#e8c877';g.lineWidth=5;g.beginPath(); g.moveTo(cx,headY-66);g.lineTo(cx,headY-42);g.moveTo(cx-8,headY-58);g.lineTo(cx+8,headY-58);g.stroke();}
+  if(v.veil){g.strokeStyle='#4a4a5e';g.lineWidth=9;g.beginPath(); g.ellipse(cx,headY-24,42,38,0,Math.PI*1.05,Math.PI*1.95);g.stroke();}
+  var t=new THREE.CanvasTexture(c);spriteCache[key]=t;return t;
+} function bubbleTexture(name,actLabel){ var key='bub|'+name+'|'+actLabel; if(spriteCache[key])return spriteCache[key]; var c=document.createElement('canvas');c.width=256;c.height=112;
+  var g=c.getContext('2d'); g.fillStyle='rgba(255,248,234,.95)';g.strokeStyle='#9a743f';g.lineWidth=6; g.beginPath(); if(g.roundRect)g.roundRect(8,8,240,72,30);else g.rect(8,8,240,72);
+  g.fill();g.stroke(); g.beginPath();g.moveTo(112,78);g.lineTo(128,104);g.lineTo(144,78); g.fillStyle='rgba(255,248,234,.95)';g.fill();
+  g.strokeStyle='#9a743f';g.beginPath();g.moveTo(112,78);g.lineTo(128,104);g.lineTo(144,78);g.stroke(); g.fillStyle='#3a2c1c';g.textAlign='center';g.textBaseline='middle';
+  g.font='bold 30px sans-serif';g.fillText(name+' · '+actLabel,128,45); var t=new THREE.CanvasTexture(c);spriteCache[key]=t;return t;
+}
+// ---- citizens: itineraries along roads, pause to act ----
+var ACT_LABEL={walk:'行路',pray:'祈禱',work:'工作',talk:'交談',eat:'食飯',rest:'休息',idle:'停留'}; var CITIZENS=[
+ {kind:'priest',name:'神父',speed:.62,route:[[0.7,-9.5,'pray',7],[0.7,0],[0.7,5.5,'talk',5],[0.7,0],[-0.7,0],[-0.7,-9.5,'pray',6]]},
+ {kind:'nun',name:'修女',speed:.58,route:[[-0.7,-9.5,'pray',6],[-0.7,0],[-4.5,0.7,'talk',5],[0.7,0.7],[0.7,-4,'rest',4]]},
+ {kind:'farmer',name:'農夫',speed:.66,route:[[-0.7,0],[-0.7,12.3],[-9,12.3,'work',8],[-14,12.3,'work',6],[-9,13.7],[-0.7,13.7]]},
+ {kind:'farmer2',name:'農婦',speed:.6,route:[[0.7,0],[9,0.7],[15,0.7],[15,-11,'work',7],[18.5,-14,'work',6],[13.7,-11],[13.7,-0.7],[0.7,-0.7]]},
+ {kind:'guard',name:'守衛',speed:.72,route:[[0.7,23,'idle',3],[12,23],[20,23,'idle',3],[12,24.2],[0.7,24.2],[-12,24.2],[-20,23,'idle',3],[-12,23]]},
+ {kind:'guard',name:'巡守',speed:.7,route:[[-0.7,-23,'idle',3],[-0.7,-12],[-0.7,0],[-0.7,12],[-0.7,23,'talk',4],[0.7,23],[0.7,0],[0.7,-23,'idle',3]]},
+ {kind:'male',name:'阿明',speed:.68,route:[[0.7,0],[7,0.7],[12.5,0.7],[12.5,8.5,'work',7],[7,0.7],[0.7,0],[-7,0.7],[-8.5,5.5,'eat',5],[-7,-0.7]]},
+ {kind:'female',name:'阿蘭',speed:.62,route:[[0.7,3],[3.2,2.6,'work',5],[0.7,6.5],[-4.5,0.7,'talk',6],[-0.7,0],[-0.7,-6],[0.7,-6],[0.7,0]]},
+ {kind:'female2',name:'阿慧',speed:.6,route:[[-0.7,8],[-0.7,16],[-11,16.5,'rest',5],[-14,17.5,'eat',5],[-7,17],[0.7,17,'talk',5],[0.7,12],[0.7,8]]}
+]; function makePeople(){ CITIZENS.forEach(function(cfg,i){ var p=buildPerson(cfg.kind); p.cfg=cfg;p.seg=i%cfg.route.length;p.t=rnd()*.8;p.pause=0;p.act='walk';
+    p.phase=rnd()*6.28;p.blend=0;p.actTimer=rr(2,5);p.frame=0;p.frameT=0; p.nearActs=cfg.kind==='priest'||cfg.kind==='nun'?['pray','talk','rest']:
+      cfg.kind.indexOf('farmer')===0?['work','eat','rest']:
+      cfg.kind==='guard'?['idle','talk','rest']:['talk','eat','work','rest']; p.nearIdx=i%p.nearActs.length; var a=cfg.route[p.seg],b=cfg.route[(p.seg+1)%cfg.route.length];
+    p.root.position.set(a[0]+(b[0]-a[0])*p.t,0,a[1]+(b[1]-a[1])*p.t); p.root.scale.setScalar(.92+(i%3)*.03); var smat=new THREE.SpriteMaterial({map:drawSprite(cfg.kind,'idle',0),
+      transparent:true,opacity:0,depthWrite:false}); p.sprite=new THREE.Sprite(smat);p.sprite.scale.set(.68,1.02,1); p.sprite.position.y=.51;p.root.add(p.sprite);p.smat=smat;
+    var bmat=new THREE.SpriteMaterial({map:bubbleTexture(cfg.name,'停留'), transparent:true,opacity:0,depthWrite:false}); p.bubble=new THREE.Sprite(bmat);p.bubble.scale.set(1.05,.46,1);
+    p.bubble.position.y=1.38;p.root.add(p.bubble);p.bmat=bmat; scene.add(p.root);people.push(p);
+  });
+} function updatePeople(dt){ people.forEach(function(p){ var route=p.cfg.route;
+    // near-view small activities cycle while sprite is shown
+    if(p.blend>.55){ p.actTimer-=dt; if(p.actTimer<=0){p.actTimer=rr(3.2,5.5); p.nearIdx=(p.nearIdx+1)%p.nearActs.length;} p.act=p.nearActs[p.nearIdx];
+    }else if(p.pause>0){ p.pause-=dt;
+    }else{ p.act='walk'; var a=route[p.seg],b=route[(p.seg+1)%route.length]; var dx=b[0]-a[0],dz=b[1]-a[1],len=Math.max(.001,Math.hypot(dx,dz)); p.t+=dt*p.cfg.speed/len;
+      p.root.rotation.y=Math.atan2(dx,dz); if(p.t>=1){p.t=0;p.seg=(p.seg+1)%route.length; var dest=route[p.seg]; if(dest[2]){p.act=dest[2];p.pause=dest[3]||4;
+          if(dest[2]==='pray')p.root.rotation.y=Math.PI;}} var a2=route[p.seg],b2=route[(p.seg+1)%route.length]; p.root.position.x=a2[0]+(b2[0]-a2[0])*p.t;
+      p.root.position.z=a2[1]+(b2[1]-a2[1])*p.t;
+    } pose(p,p.act,time,p.phase);
+    // hysteresis blend 3D <-> 2D (global nearMode set in updateCamera)
+    var centre=Math.hypot(p.root.position.x-target.x,p.root.position.z-target.z)<10; var want=(nearMode&&centre)?1:0; p.blend+=Math.max(-dt*3,Math.min(dt*3,want-p.blend));
+    p.blend=Math.max(0,Math.min(1,p.blend)); p.mats.forEach(function(m){m.opacity=1-p.blend;}); p.smat.opacity=p.blend;p.bmat.opacity=p.blend; if(p.blend>.02){ p.frameT+=dt;
+      if(p.frameT>.45){p.frameT=0;p.frame=1-p.frame;} var actKey=p.act==='idle'?'idle':p.act; p.smat.map=drawSprite(p.cfg.kind,actKey,p.frame);
+      p.bmat.map=bubbleTexture(p.cfg.name,ACT_LABEL[p.act]||'停留'); p.sprite.position.y=.51+Math.sin(time*2.2+p.phase)*.012; p.bubble.position.y=1.38+Math.sin(time*2.6+p.phase)*.025;
+    }
+  });
+}
+// ---- camera / controls: 1-finger pan, 2-finger pinch+twist, compass reset ----
+function clampCam(){ dist=Math.max(6,Math.min(62,dist));pol=Math.max(.7,Math.min(1.22,pol)); target.x=Math.max(-32,Math.min(32,target.x));
+  target.z=Math.max(-32,Math.min(32,target.z));} function applyCam(){ clampCam(); camera.position.set( target.x+Math.sin(pol)*Math.sin(az)*dist, Math.cos(pol)*dist+.8,
+    target.z+Math.sin(pol)*Math.cos(az)*dist); camera.lookAt(target.x,.7,target.z); if(needle)needle.style.transform='rotate('+(-az*180/Math.PI)+'deg)';
+  // hysteresis: enter near <=11, leave >=14.5 (no flicker between)
+  if(!nearMode&&dist<=11)nearMode=true;
+  else if(nearMode&&dist>=14.5)nearMode=false;
+} function goTo(d,tx,tz,followP){ goal={dist:d,x:tx,z:tz};follow=followP||null;} function nearestPerson(){ var best=null,bd=1e9;
+  people.forEach(function(p){var d=Math.hypot(p.root.position.x-target.x,p.root.position.z-target.z); if(d<bd){bd=d;best=p;}}); return best;} function setModeUI(){
+  var mode=dist>38?'far':nearMode?'near':'mid'; Object.keys(btns).forEach(function(k){btns[k].classList.toggle('on',k===mode);}); if(statusEl)statusEl.textContent=
+    mode==='far'?'遠景：十字路、廣場、農田與荒野一覽；雙指拉近。':
+    mode==='near'?'近景：市民化作2D繪本小活動；縮遠返3D。':
+    '中景：市民沿路自主生活；一指平移、雙指扭轉縮放。';
+} function bindControls(){ var pointers=new Map(),pinch=null; cv.addEventListener('pointerdown',function(e){
+    cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]); goal=null;if(pointers.size===1)follow=null;}); cv.addEventListener('pointermove',function(e){
+    if(!pointers.has(e.pointerId))return; var prev=pointers.get(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]); if(pointers.size===1){
+      var dx=e.clientX-prev[0],dy=e.clientY-prev[1],k=dist*.0016; var fx=-Math.sin(az),fz=-Math.cos(az),rx=Math.cos(az),rz=-Math.sin(az);
+      target.x-=(rx*dx-fx*dy)*k;target.z-=(rz*dx-fz*dy)*k;
+    }else if(pointers.size===2){ var pts=Array.from(pointers.values()); var d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);
+      var ang=Math.atan2(pts[1][1]-pts[0][1],pts[1][0]-pts[0][0]); if(pinch){dist*=pinch.d/Math.max(d,1);az+=(ang-pinch.ang);} pinch={d:d,ang:ang};} applyCam();setModeUI();});
+  function end(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;} cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('wheel',function(e){e.preventDefault();goal=null; dist*=e.deltaY>0?1.1:.9;applyCam();setModeUI();},{passive:false});
+} function resize(){ if(!renderer)return; var w=el.clientWidth||innerWidth,h=el.clientHeight||innerHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();
+} function loop(ts){ if(!shown)return; raf=requestAnimationFrame(loop); var dt=Math.min(.05,lastT?(ts-lastT)/1000:.016);lastT=ts;time+=dt;
+  if(follow){target.x+=(follow.root.position.x-target.x)*Math.min(1,dt*4); target.z+=(follow.root.position.z-target.z)*Math.min(1,dt*4);} if(goal){var k=Math.min(1,dt*3.2);
+    dist+=(goal.dist-dist)*k; if(!follow){target.x+=(goal.x-target.x)*k;target.z+=(goal.z-target.z)*k;} if(Math.abs(goal.dist-dist)<.08)goal=null;} applyCam(); updatePeople(dt);
+  // ambient life: smoke puffs, drifting clouds, lamp/fire flicker
+  smokes.forEach(function(s,i){ s.sprite.position.set(s.base.x+Math.sin(time*.5+i)*.18+s.ph*.5, s.base.y+s.ph*1.5,s.base.z+Math.cos(time*.4+i)*.12);
+    s.sprite.material.opacity=.34*(1-s.ph); var sc=.4+s.ph*.85;s.sprite.scale.set(sc,sc,1); s.ph+=dt*.22;if(s.ph>1)s.ph=0;}); clouds.forEach(function(c,i){c.position.x+=dt*(.35+i*.05);
+    if(c.position.x>62)c.position.x=-62;}); lampGlows.forEach(function(m,i){var f=.92+Math.sin(time*7+i*2.3)*.08; m.scale.set(f,f,f);}); if((time*10|0)!==((time-dt)*10|0))setModeUI();
+  renderer.render(scene,camera);
+} function buildScene(){ scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe6f2); scene.fog=new THREE.Fog(0xcfe6f2,75,150); camera=new THREE.PerspectiveCamera(42,1,.1,240);
+  target=new THREE.Vector3(0,.7,0); OUT=new THREE.MeshBasicMaterial({color:0x3e3127,side:THREE.BackSide}); scene.add(new THREE.HemisphereLight(0xfff4dd,0x7d9a5e,.95));
+  var sun=new THREE.DirectionalLight(0xffe9bd,1.0); sun.position.set(-22,32,14);sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.camera.left=-36;sun.shadow.camera.right=36; sun.shadow.camera.top=36;sun.shadow.camera.bottom=-36; sun.shadow.camera.far=90;scene.add(sun); makeTextures();
+  ROOFS=[roofTex('#c06a4a','#96503a'),roofTex('#a85a44','#7e4232'), roofTex('#7d8a96','#5d6874'),roofTex('#b98a4e','#8f683a')]; landscape(); church();
+  house(-8.5,-8.5,0,'#f0e2c4',0,0xc65b4e); house(8.5,-8.5,0,'#e8d8b8',1,0x5f7a3a); house(-16,-8,0,'#f4e8ce',2,0x6a8ab8); house(-8.5,8.5,Math.PI,'#e2d2ae',1,0x9a5a6a);
+  house(8.5,16.5,Math.PI,'#f0e2c4',0,0xe8a13c); house(-16,20.5,Math.PI,'#ecdcc0',3,0x6a4a7a); workshop();
+  tent(-14,17.5,.4,0xc65b4e);tent(13.5,20,-.3,0x6a8a5a);tent(19,15.5,.9,0xe8a13c); wallAndGate();
+  // smoke sprites at recorded chimney tops (world coords captured pre-wall)
+  var smokeTex=tex(64,64,function(g){var gr=g.createRadialGradient(32,32,4,32,32,30); gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=gr;g.fillRect(0,0,64,64);}); smokes=smokes.map(function(base,i){ var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,
+      transparent:true,opacity:.3,depthWrite:false})); sp.position.copy(base);scene.add(sp); return {base:base,sprite:sp,ph:(i*.37)%1};}); makePeople(); applyCam();
+} function init(elArg,SArg,apiArg){ if(inited)return;inited=true;el=elArg;S=SArg||{};api=apiArg||{};
+  el.style.position='relative';el.style.overflow='hidden';el.style.background='#cfe6f2'; if(!document.getElementById('batch-colony-style')){
+    var st=document.createElement('style');st.id='batch-colony-style'; st.textContent=
+    '.bc-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}'+
+    '.bc-ui{position:absolute;z-index:5;font-family:-apple-system,sans-serif;color:#3a2c1c}'+
+    '.bc-info{top:10px;left:10px;background:rgba(255,248,234,.92);border:2px solid #9a743f;'+
+    'border-radius:14px;padding:6px 12px;font-size:14px;font-weight:700}'+
+    '.bc-btns{top:10px;right:74px;display:flex;gap:6px}'+
+    '.bc-btns button{font-size:16px;padding:8px 16px;border-radius:22px;border:2px solid #9a743f;'+
+    'background:rgba(255,248,234,.94);color:#3a2c1c;font-weight:700}'+
+    '.bc-btns button.on{background:#9a743f;color:#fff}'+
+    '.bc-compass{top:10px;right:10px;width:54px;height:54px;border-radius:50%;'+
+    'background:rgba(255,248,234,.94);border:2px solid #9a743f;font-size:12px;'+
+    'display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;color:#3a2c1c}'+
+    '.bc-needle{display:block;font-size:19px;line-height:1;color:#b03a2e;transition:transform .1s}'+
+    '.bc-status{left:50%;transform:translateX(-50%);bottom:12px;max-width:92%;text-align:center;'+
+    'background:rgba(255,248,234,.88);border:2px solid #9a743f;border-radius:18px;'+
+    'padding:6px 14px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'; document.head.appendChild(st);} el.innerHTML='<canvas class="bc-cv"></canvas>'+
+    '<div class="bc-ui bc-info"></div>'+
+    '<div class="bc-ui bc-btns"><button data-m="far">遠</button>'+
+    '<button data-m="mid" class="on">中</button><button data-m="near">近</button></div>'+
+    '<button class="bc-ui bc-compass" title="回正北"><span class="bc-needle">⬆</span>北</button>'+
+    '<div class="bc-ui bc-status"></div>'; cv=el.querySelector('.bc-cv');needle=el.querySelector('.bc-needle');
+  statusEl=el.querySelector('.bc-status');infoEl=el.querySelector('.bc-info'); el.querySelectorAll('.bc-btns button').forEach(function(b){ btns[b.dataset.m]=b; b.onclick=function(){
+      if(b.dataset.m==='far')goTo(54,0,0);
+      else if(b.dataset.m==='mid')goTo(27,0,0);
+      else{var p=nearestPerson(); if(p)goTo(8.5,p.root.position.x,p.root.position.z,p);else goTo(8.5,0,0);} setModeUI();};}); el.querySelector('.bc-compass').onclick=function(){
+    az=0;pol=.98;applyCam(); if(api.toast)api.toast('已回正北');}; if(typeof THREE==='undefined'){ statusEl.textContent='Three.js 未載入，殖民地暫時無法顯示。'; if(api.toast)api.toast('Three.js 未載入');
+    return;} renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true}); renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap; buildScene(); bindControls(); window.addEventListener('resize',resize); refreshInfo();setModeUI();
+} function refreshInfo(){ if(!infoEl)return; infoEl.textContent='殖民地 · 人口 '+(S&&S.pop!=null?S.pop:9)+
+    ' · 士氣 '+(S&&S.morale!=null?S.morale:'—')+
+    (S&&S.period?' · '+S.period:'');
+} function show(){ if(!inited||!renderer)return; shown=true;lastT=0;refreshInfo();resize();applyCam();setModeUI(); cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+} function hide(){shown=false;cancelAnimationFrame(raf);} window.BATCH_COLONY={init:init,show:show,hide:hide};
+})();
+
+capture("colony");
+/* Batch3 世界地圖：Canvas 繪本大陸 / 迷霧 / 縮放 LOD / 勢力據點 / 隊伍 / 奇蹟 */
+(function () {
+'use strict';
+var W = 1000;                       // 世界座標 1000x1000
+var MIRACLES = [
+  { id: 'rain',  icon: '🌧', name: '降雨', cost: 15, color: '#4aa3df' },
+  { id: 'grace', icon: '✨', name: '神恩', cost: 25, color: '#e8b93c' },
+  { id: 'bolt',  icon: '⚡', name: '閃電', cost: 45, color: '#8e6fd8' }
+];
+var FACTIONS = {
+  '妖怪': { color: '#7d4fa3', glyph: '妖', zone: '西北・魔法之地' },
+  '機械': { color: '#3e6b8a', glyph: '機', zone: '東北・科技之地' },
+  '魔獸': { color: '#4f7a3a', glyph: '魔', zone: '西南・詭異之地' },
+  '強盜': { color: '#8a3b2e', glyph: '盜', zone: '東南・黑暗之地' },
+  '外星': { color: '#2e8a7a', glyph: '星', zone: '大陸邊緣・墜星之地' }
+};
+/* [名稱, 勢力/類別, x, y, 等級1-4, 戰力, 描述] */
+var RAW = [
+  ['神諭殖民地','own',500,535,2,30,'神父與子民的家園，聖火長明。'],
+  ['霧妖寨','妖怪',300,300,1,18,'霧中狐火閃爍，旅人不敢夜行。'],
+  ['狐火村','妖怪',395,215,2,32,'妖火繞村，據說能迷惑人心。'],
+  ['百鬼營','妖怪',215,410,2,36,'百鬼夜行之所，鼓聲自鳴。'],
+  ['月影妖城','妖怪',330,140,4,78,'月下妖城，城主不見真容。'],
+  ['鐵齒營','機械',665,300,1,20,'齒輪咬合聲日夜不止。'],
+  ['熔爐要塞','機械',770,395,3,58,'熔爐火光映紅半邊天。'],
+  ['齒輪鎮','機械',600,190,2,34,'整座鎮子由一台巨機驅動。'],
+  ['天穹機械城','機械',735,165,4,82,'鐵塔直插雲霄，電光環繞。'],
+  ['獸牙巢','魔獸',300,665,1,22,'獸牙插滿巢口，腥風陣陣。'],
+  ['沼獸營','魔獸',205,575,2,34,'沼澤深處，巨獸潛伏。'],
+  ['巨爪村落','魔獸',405,765,2,38,'爪痕深逾半尺，村民早已逃散。'],
+  ['獸王巢穴','魔獸',265,800,4,80,'獸王盤踞，群獸聽其號令。'],
+  ['劫掠營','強盜',665,670,1,20,'黑旗之下，過路商隊無一倖免。'],
+  ['黑旗寨','強盜',775,580,2,36,'寨牆掛滿劫來的旗幟。'],
+  ['贖金鎮','強盜',600,790,3,54,'被擄者在此等待贖金。'],
+  ['強盜王城','強盜',745,800,4,84,'強盜王坐鎮，金庫深不見底。'],
+  ['墜星營','外星',500,120,1,26,'隕星墜落之處，異光未熄。'],
+  ['異星哨站','外星',855,500,2,42,'不明金屬構築，嗡鳴不止。'],
+  ['浮空遺跡','外星',145,500,3,56,'巨石浮空，違背常理。'],
+  ['星艦母巢','外星',500,885,4,90,'半埋地下的星艦，仍在運作。'],
+  ['河畔中立村','neutral',425,425,2,24,'與世無爭，願與各方貿易。'],
+  ['商旅驛站','neutral',595,615,1,14,'商隊歇腳之所，消息靈通。'],
+  ['漁人村','neutral',355,605,1,12,'靠海吃海，民風淳樸。'],
+  ['山民聚落','neutral',645,405,2,22,'山民善獵，不輕易結盟。'],
+  ['聖泉','resource',505,440,1,0,'泉水清冽，飲之心安。'],
+  ['豐饒農田','resource',615,500,1,0,'沃土千里，麥浪如金。'],
+  ['古林','resource',410,685,1,0,'千年古木，木材取之不盡。'],
+  ['金礦','resource',335,355,1,0,'礦脈閃爍，財富之源。'],
+  ['鐵礦','resource',685,655,1,0,'鐵礦豐富，鑄兵之本。'],
+  ['珍珠漁場','resource',245,520,1,0,'海灣平靜，珍珠與魚群並生。']
+];
+var NODES = RAW.map(function (r, i) {
+  return { id: 'n' + i, name: r[0], kind: r[1], x: r[2], y: r[3], lv: r[4], power: r[5], desc: r[6] };
+});
+var ZONES = [ // [x,y,r,顏色,名]
+  [500,500,300,'rgba(246,205,110,.55)','神聖之地'],
+  [280,270,330,'rgba(150,110,210,.42)','魔法之地'],
+  [730,270,330,'rgba(90,150,190,.40)','科技之地'],
+  [280,730,330,'rgba(90,150,105,.45)','詭異之地'],
+  [730,730,330,'rgba(70,55,80,.50)','黑暗之地']
+];
+
+/* 確定性隨機，底圖每次相同 */
+function rng(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+var el, S, api, cv, ctx, fogCv, baseMap, raf = 0, running = false, lastT = 0;
+var view = { s: 0.4, ox: 0, oy: 0, base: 0.4 };
+var pointers = new Map(), pinchD = 0, downAt = 0, downPos = null, moved = 0;
+var armed = null, dragMiracle = null, ghost = null, teams = [], fx = [], selected = null;
+var timers = { invader: 20, caravan: 9 };
+var ui = {};
+
+function toast(m) { if (api && api.toast) api.toast(m); else if (ui.hint) ui.hint.textContent = m; }
+function save() { if (api && api.save) api.save(); }
+function refresh() { if (api && api.refreshTop) api.refreshTop(); }
+function own() { return NODES[0]; }
+function discovered(n) { return n.kind === 'own' || !!(S.discovered && S.discovered[n.id]); }
+function fogCircles() {
+  if (!Array.isArray(S.worldFog)) S.worldFog = [];
+  return S.worldFog;
+}
+function reveal(x, y, r) { var cs = fogCircles(); for (var i = 0; i < cs.length; i++) if (Math.hypot(x - cs[i].x, y - cs[i].y) < 28 && cs[i].r >= r - 5) return; cs.push({ x: x, y: y, r: r }); }
+function inFog(x, y) {
+  var cs = fogCircles();
+  for (var i = 0; i < cs.length; i++) if (Math.hypot(x - cs[i].x, y - cs[i].y) < cs[i].r) return false;
+  return true;
+}
+function discover(n, silent) {
+  if (discovered(n)) return false;
+  S.discovered[n.id] = true; reveal(n.x, n.y, 135);
+  if (!silent) toast('🔭 發現' + (FACTIONS[n.kind] ? n.kind + '據點' : n.kind === 'neutral' ? '中立聚落' : '資源點') + '「' + n.name + '」');
+  save(); return true;
+}
+
+/* ---------- 底圖繪製（預渲染一次） ---------- */
+function continentPath(c, R) {
+  var pts = [], i, a, rr;
+  for (i = 0; i < 26; i++) {
+    a = i / 26 * Math.PI * 2;
+    rr = 1 + (R() - 0.5) * 0.16 + Math.sin(a * 3 + 1.2) * 0.05;
+    pts.push([500 + Math.cos(a) * 425 * rr, 500 + Math.sin(a) * 395 * rr]);
+  }
+  c.beginPath();
+  for (i = 0; i < pts.length; i++) {
+    var p = pts[i], q = pts[(i + 1) % pts.length];
+    var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+    if (i === 0) c.moveTo(mx, my); else c.quadraticCurveTo(p[0], p[1], mx, my);
+  }
+  c.closePath();
+}
+function paintBase() {
+  var K = 1.6, c = document.createElement('canvas');
+  c.width = c.height = W * K;
+  var g = c.getContext('2d'); g.scale(K, K);
+  var R = rng(20261224), i, x, y;
+  /* 海 */
+  var sea = g.createRadialGradient(500, 460, 120, 500, 500, 780);
+  sea.addColorStop(0, '#7fc4c9'); sea.addColorStop(0.6, '#4f97ad'); sea.addColorStop(1, '#2f6d8a');
+  g.fillStyle = sea; g.fillRect(0, 0, W, W);
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.lineCap = 'round';
+  for (i = 0; i < 130; i++) { // 波紋
+    x = R() * W; y = R() * W;
+    g.beginPath(); g.arc(x, y, 7 + R() * 12, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+  }
+  /* 陸地 + 五區氛圍 */
+  continentPath(g, rng(777));
+  g.save(); g.clip();
+  g.fillStyle = '#a8c686'; g.fillRect(0, 0, W, W);
+  ZONES.forEach(function (z) {
+    var gr = g.createRadialGradient(z[0], z[1], 20, z[0], z[1], z[2]);
+    gr.addColorStop(0, z[3]); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, W);
+  });
+  for (i = 0; i < 2600; i++) { // 草地斑點
+    x = R() * W; y = R() * W;
+    g.fillStyle = 'rgba(' + (90 + R() * 90 | 0) + ',' + (130 + R() * 70 | 0) + ',70,.28)';
+    g.beginPath(); g.ellipse(x, y, 3 + R() * 9, 2 + R() * 5, R() * 3, 0, 7); g.fill();
+  }
+  /* 河流 */
+  g.lineCap = 'round';
+  [[430,180,470,340,505,440,470,620,430,860],[700,220,660,380,615,500,640,700,700,880],
+   [250,420,360,470,500,535,640,560,860,540]].forEach(function (r) {
+    g.strokeStyle = 'rgba(70,140,180,.85)'; g.lineWidth = 9;
+    g.beginPath(); g.moveTo(r[0], r[1]);
+    g.bezierCurveTo(r[2], r[3], r[4], r[5], r[6], r[7]);
+    g.quadraticCurveTo(r[8], r[9], r[8], r[9] + 40); g.stroke();
+    g.strokeStyle = 'rgba(200,235,245,.7)'; g.lineWidth = 3; g.stroke();
+  });
+  /* 森林（各區色調） */
+  var treeCols = ['#5d8a4a','#6d5a9e','#4a7a8a','#3f6b4a','#3a3f4a'];
+  for (i = 0; i < 340; i++) {
+    x = 110 + R() * 780; y = 110 + R() * 780;
+    if (Math.hypot(x - 500, y - 500) > 395) continue;
+    var zi = Math.hypot(x - 500, y - 500) < 210 ? 0 : (x < 500 ? (y < 500 ? 1 : 3) : (y < 500 ? 2 : 4));
+    g.fillStyle = '#6b4a2f'; g.fillRect(x - 1.5, y + 4, 3, 7);
+    g.fillStyle = treeCols[zi];
+    g.beginPath(); g.arc(x, y, 7 + R() * 6, 0, 7); g.arc(x - 6, y + 5, 5 + R() * 4, 0, 7);
+    g.arc(x + 6, y + 5, 5 + R() * 4, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.18)';
+    g.beginPath(); g.arc(x - 3, y - 3, 4, 0, 7); g.fill();
+  }
+  /* 山脈 */
+  [[380,150],[455,120],[640,140],[180,330],[830,330],[500,300],[150,680],[850,680]].forEach(function (m) {
+    for (var j = 0; j < 4; j++) {
+      x = m[0] + (R() - 0.5) * 90; y = m[1] + (R() - 0.5) * 55;
+      var h = 26 + R() * 30, w = h * 0.85;
+      g.fillStyle = '#8a7f74';
+      g.beginPath(); g.moveTo(x - w, y + h * 0.6); g.lineTo(x, y - h * 0.6); g.lineTo(x + w, y + h * 0.6); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.18)';
+      g.beginPath(); g.moveTo(x, y - h * 0.6); g.lineTo(x + w, y + h * 0.6); g.lineTo(x, y + h * 0.6); g.closePath(); g.fill();
+      g.fillStyle = '#f4f1e8';
+      g.beginPath(); g.moveTo(x - w * 0.32, y - h * 0.28); g.lineTo(x, y - h * 0.6); g.lineTo(x + w * 0.32, y - h * 0.28);
+      g.lineTo(x + w * 0.12, y - h * 0.38); g.lineTo(x, y - h * 0.26); g.lineTo(x - w * 0.14, y - h * 0.4); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(74,52,35,.55)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x - w, y + h * 0.6); g.lineTo(x, y - h * 0.6); g.lineTo(x + w, y + h * 0.6); g.stroke();
+    }
+  });
+  /* 道路：殖民地通往中立/資源（迷霧下不可見，探索後顯現） */
+  g.strokeStyle = 'rgba(150,115,70,.65)'; g.lineWidth = 4; g.setLineDash([9, 7]);
+  NODES.forEach(function (n) {
+    if (n.kind !== 'neutral' && n.kind !== 'resource') return;
+    g.beginPath(); g.moveTo(own().x, own().y);
+    g.quadraticCurveTo((own().x + n.x) / 2 + (R() - 0.5) * 70, (own().y + n.y) / 2 + (R() - 0.5) * 70, n.x, n.y); g.stroke();
+  });
+  g.setLineDash([]);
+  /* 區域名（繪本字） */
+  g.textAlign = 'center'; g.font = '700 30px "PingFang TC","Microsoft JhengHei",serif';
+  ZONES.forEach(function (z, i2) {
+    g.fillStyle = i2 === 0 ? 'rgba(122,84,20,.5)' : 'rgba(40,35,55,.42)';
+    g.fillText(z[4], z[0], i2 === 0 ? z[1] - 165 : z[1] - (z[1] < 500 ? 150 : -175));
+  });
+  g.restore();
+  /* 海岸：沙灘 + 深棕描邊 */
+  continentPath(g, rng(777));
+  g.strokeStyle = '#e8d9a8'; g.lineWidth = 17; g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 4;
+  g.save(); g.translate(0, 7); continentPath(g, rng(777)); g.stroke(); g.restore();
+  continentPath(g, rng(777));
+  g.strokeStyle = '#4a3423'; g.lineWidth = 3.5; g.stroke();
+  return c;
+}
+
+/* ---------- 繪製 ---------- */
+function toScreen(x, y) { return [x * view.s + view.ox, y * view.s + view.oy]; }
+function toWorld(px, py) { return { x: (px - view.ox) / view.s, y: (py - view.oy) / view.s }; }
+function lod() { var z = view.s / view.base; return z < 0.95 ? 0 : z < 1.75 ? 1 : 2; }
+
+function drawNode(n, L) {
+  var p = toScreen(n.x, n.y), x = p[0], y = p[1];
+  var f = FACTIONS[n.kind];
+  var col = n.kind === 'own' ? '#c99327' : f ? f.color : n.kind === 'neutral' ? '#7a8a5a' : '#3f9e8f';
+  if (L === 0) { // 遠景：點 + 微字
+    ctx.fillStyle = col; ctx.strokeStyle = '#fff8e7'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(x, y, n.kind === 'own' ? 6 : 4.5, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.font = '10px "PingFang TC",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(40,30,20,.9)';
+    ctx.fillText(n.name, x, y - 9);
+    return;
+  }
+  var s = (L === 2 ? 1.35 : 1) * (0.8 + n.lv * 0.16);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(0,0,0,.22)';
+  ctx.beginPath(); ctx.ellipse(0, 12, 17, 5, 0, 0, 7); ctx.fill();
+  if (n.kind === 'resource') { // 資源：寶石/星芒
+    ctx.fillStyle = col; ctx.strokeStyle = '#4a3423'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(11, -2); ctx.lineTo(0, 13); ctx.lineTo(-11, -2); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.65)';
+    ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(11, -2); ctx.lineTo(0, -2); ctx.closePath(); ctx.fill();
+  } else { // 聚落：屋身 + 勢力色屋頂 + 旗
+    ctx.fillStyle = f ? '#5a4a42' : '#f2e3c2'; ctx.strokeStyle = '#4a3423'; ctx.lineWidth = 2;
+    ctx.fillRect(-13, -4, 26, 16); ctx.strokeRect(-13, -4, 26, 16);
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(-17, -4); ctx.lineTo(0, -19 - n.lv * 2); ctx.lineTo(17, -4); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    if (n.lv >= 3) { ctx.fillStyle = f ? '#4a3d38' : '#e8d5ae'; ctx.fillRect(9, -24, 9, 26); ctx.strokeRect(9, -24, 9, 26); }
+    ctx.strokeStyle = '#4a3423'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, -19 - n.lv * 2); ctx.lineTo(0, -30 - n.lv * 2); ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(0, -30 - n.lv * 2); ctx.lineTo(12, -26 - n.lv * 2); ctx.lineTo(0, -22 - n.lv * 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3a2a1c'; ctx.fillRect(-3.5, 3, 7, 9); // 門
+    ctx.fillStyle = '#ffd97a'; ctx.fillRect(-10, 0, 5, 5); ctx.fillRect(5, 0, 5, 5); // 窗光
+  }
+  /* 勢力字徽 */
+  ctx.fillStyle = col; ctx.strokeStyle = '#fff8e7'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(15, 11, 9, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px "PingFang TC",sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(n.kind === 'own' ? '神' : f ? f.glyph : n.kind === 'neutral' ? '中' : '資', 15, 15);
+  ctx.restore();
+  /* 名稱牌 */
+  ctx.font = 'bold ' + (L === 2 ? 14 : 12) + 'px "PingFang TC",sans-serif'; ctx.textAlign = 'center';
+  var tw = ctx.measureText(n.name).width + 12;
+  ctx.fillStyle = f ? 'rgba(35,28,32,.82)' : 'rgba(255,248,231,.9)';
+  ctx.beginPath(); ctx.roundRect(x - tw / 2, y + 15 * s, tw, 19, 9); ctx.fill();
+  ctx.fillStyle = f ? '#f0d9d0' : '#4a3423';
+  ctx.fillText(n.name, x, y + 15 * s + 14);
+  if (L === 2 && n.power) {
+    ctx.font = '11px "PingFang TC",sans-serif'; ctx.fillStyle = 'rgba(40,30,20,.85)';
+    ctx.fillText('規模 ' + '★'.repeat(n.lv) + '　戰力 ' + n.power, x, y + 15 * s + 33);
+  }
+  if (selected === n) {
+    ctx.strokeStyle = '#e8b93c'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.arc(x, y, 30 * s, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+function drawTeam(t, L, now) {
+  if (L === 0) return;
+  if (inFog(t.x, t.y) && t.type !== 'explore') return;
+  var p = toScreen(t.x, t.y), bob = Math.sin(now / 160 + t.seed) * 2;
+  var col = t.type === 'invader' ? '#c23b2e' : t.type === 'caravan' ? '#c99327' : '#2e8a7a';
+  ctx.save(); ctx.translate(p[0], p[1] + bob);
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  ctx.beginPath(); ctx.ellipse(0, 10 - bob, 12, 4, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = col; ctx.strokeStyle = '#4a3423'; ctx.lineWidth = 2;
+  if (t.type === 'invader') { // 紅菱 + 劍
+    ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(11, 0); ctx.lineTo(0, 13); ctx.lineTo(-11, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-5, 6); ctx.lineTo(6, -7); ctx.stroke();
+  } else if (t.type === 'caravan') { // 貨車
+    ctx.fillRect(-12, -9, 24, 13); ctx.strokeRect(-12, -9, 24, 13);
+    ctx.fillStyle = '#f2e3c2'; ctx.beginPath(); ctx.arc(0, -9, 10, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#4a3423';
+    ctx.beginPath(); ctx.arc(-7, 7, 4.5, 0, 7); ctx.arc(7, 7, 4.5, 0, 7); ctx.fill();
+  } else { // 探索旗
+    ctx.strokeStyle = '#4a3423'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(0, -16); ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(16, -10); ctx.lineTo(0, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f2e3c2'; ctx.beginPath(); ctx.arc(-5, 3, 5, 0, 7); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.font = '10px "PingFang TC",sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(40,30,20,.9)';
+  ctx.fillText(t.label, p[0], p[1] - 20 + bob);
+}
+function drawFog(w, h) {
+  var f = fogCv.getContext('2d');
+  f.setTransform(1, 0, 0, 1, 0, 0);
+  f.clearRect(0, 0, fogCv.width, fogCv.height);
+  f.fillStyle = 'rgba(38,44,66,.86)';
+  f.fillRect(0, 0, fogCv.width, fogCv.height);
+  /* 雲霧斑紋 */
+  var R = rng(99);
+  f.fillStyle = 'rgba(190,200,220,.10)';
+  for (var i = 0; i < 90; i++) {
+    var x = R() * fogCv.width, y = R() * fogCv.height, r = 30 + R() * 90;
+    f.beginPath(); f.ellipse(x, y, r, r * 0.45, R() * 3, 0, 7); f.fill();
+  }
+  f.globalCompositeOperation = 'destination-out';
+  var dpr = fogCv.width / w;
+  fogCircles().forEach(function (c) {
+    var p = toScreen(c.x, c.y), r = c.r * view.s * dpr;
+    var gr = f.createRadialGradient(p[0] * dpr, p[1] * dpr, r * 0.55, p[0] * dpr, p[1] * dpr, r);
+    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    f.fillStyle = gr;
+    f.beginPath(); f.arc(p[0] * dpr, p[1] * dpr, r, 0, 7); f.fill();
+  });
+  f.globalCompositeOperation = 'source-over';
+  ctx.drawImage(fogCv, 0, 0, w, h);
+}
+function drawFx(dt) {
+  fx = fx.filter(function (e) { return (e.t += dt) < e.life; });
+  fx.forEach(function (e) {
+    var p = toScreen(e.x, e.y), k = e.t / e.life;
+    ctx.save(); ctx.globalAlpha = 1 - k;
+    if (e.type === 'bolt') {
+      ctx.strokeStyle = '#ffe97a'; ctx.lineWidth = 4; ctx.shadowColor = '#8e6fd8'; ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.moveTo(p[0] + 14, p[1] - 150);
+      ctx.lineTo(p[0] - 8, p[1] - 80); ctx.lineTo(p[0] + 10, p[1] - 72); ctx.lineTo(p[0], p[1]); ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+    } else if (e.type === 'rain') {
+      ctx.strokeStyle = '#7ec3ea'; ctx.lineWidth = 2.4;
+      for (var i = 0; i < 26; i++) {
+        var rx = p[0] + Math.sin(i * 37.7) * 62, ry = p[1] - 70 + ((e.t * 190 + i * 23) % 95);
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 13); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(126,195,234,.8)';
+      ctx.beginPath(); ctx.ellipse(p[0], p[1] + 8, 20 + k * 55, 7 + k * 16, 0, 0, 7); ctx.stroke();
+    } else { /* grace / burst */
+      ctx.fillStyle = e.color || '#e8b93c';
+      for (var j = 0; j < 22; j++) {
+        var a = j / 22 * Math.PI * 2, r = 12 + k * 64;
+        ctx.beginPath();
+        ctx.arc(p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r * 0.7 - k * 26, 3.4 - k * 1.6, 0, 7);
+        ctx.fill();
+      }
+      ctx.strokeStyle = e.color || '#e8b93c'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 14 + k * 58, 0, 7); ctx.stroke();
+    }
+    ctx.restore();
+  });
+}
+function frame(now) {
+  if (!running) return;
+  raf = requestAnimationFrame(frame);
+  var dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now;
+  tick(dt);
+  var w = cv.clientWidth, h = cv.clientHeight, L = lod();
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#2f6d8a'; ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(baseMap, view.ox, view.oy, W * view.s, W * view.s);
+  drawFog(w, h);
+  NODES.forEach(function (n) { if (discovered(n)) drawNode(n, L); });
+  teams.forEach(function (t) { drawTeam(t, L, now); });
+  drawFx(dt);
+  if (armed && ui.hint) ui.hint.textContent = '已選「' + armed.name + '」(' + armed.cost + '點) — 點地圖施放，再點按鈕取消';
+}
+
+/* ---------- 隊伍與事件 ---------- */
+function spawnTeam(type, from, to, label, speed, onArrive) {
+  teams.push({ type: type, x: from.x, y: from.y, tx: to.x, ty: to.y, label: label,
+    speed: speed, seed: Math.random() * 9, onArrive: onArrive, trail: 0, target: to });
+}
+function tick(dt) {
+  teams = teams.filter(function (t) {
+    var d = Math.hypot(t.tx - t.x, t.ty - t.y), step = t.speed * dt;
+    if (d <= step) { if (t.onArrive) t.onArrive(t); return false; }
+    t.x += (t.tx - t.x) / d * step; t.y += (t.ty - t.y) / d * step;
+    if (t.type === 'explore' && (t.trail += step) > 65) { t.trail = 0; reveal(t.x, t.y, 95); }
+    return true;
+  });
+  timers.invader -= dt; timers.caravan -= dt;
+  if (timers.invader <= 0) {
+    timers.invader = 45 + Math.random() * 35;
+    var foes = NODES.filter(function (n) { return FACTIONS[n.kind]; });
+    var src = foes[Math.floor(Math.random() * foes.length)];
+    spawnTeam('invader', src, own(), src.kind + '入侵隊', 34, function () {
+      S.morale = clamp((S.morale || 0) - 3, 0, 100);
+      fx.push({ type: 'burst', color: '#c23b2e', x: own().x, y: own().y, t: 0, life: 1.4 });
+      toast('⚔ 入侵隊逼近殖民地，民心 -3！可用閃電迎擊。');
+      refresh(); save();
+    });
+    if (discovered(src)) toast('⚠ ' + src.kind + '入侵隊自「' + src.name + '」出發！');
+  }
+  if (timers.caravan <= 0) {
+    timers.caravan = 35 + Math.random() * 30;
+    var towns = NODES.filter(function (n) { return n.kind === 'neutral' && discovered(n); });
+    if (towns.length) {
+      var from = towns[Math.floor(Math.random() * towns.length)];
+      spawnTeam('caravan', from, own(), '商隊', 42, function () {
+        S.points = (S.points || 0) + 3; S.morale = clamp((S.morale || 0) + 2, 0, 100);
+        toast('🐴 商隊自「' + from.name + '」抵達：神恩點 +3，民心 +2。');
+        refresh(); save();
+      });
+    }
+  }
+}
+function explore() {
+  if (teams.filter(function (t) { return t.type === 'explore'; }).length >= 2) {
+    toast('探索隊已在路上，先等他們回報。'); return;
+  }
+  var unknown = NODES.filter(function (n) { return !discovered(n); })
+    .sort(function (a, b) { return dist(a, own()) - dist(b, own()); });
+  if (!unknown.length) { toast('大陸已盡在眼底，無處未探索。'); return; }
+  var target = unknown[0];
+  toast('🧭 探索隊出發，前往迷霧深處…');
+  spawnTeam('explore', own(), target, '探索隊', 95, function () {
+    discover(target);
+    NODES.forEach(function (n) { if (!discovered(n) && dist(n, target) < 150) discover(n, true); });
+    fx.push({ type: 'burst', color: '#2e8a7a', x: target.x, y: target.y, t: 0, life: 1.2 });
+    save();
+  });
+}
+
+/* ---------- 奇蹟 ---------- */
+function cast(m, wp) {
+  if ((S.points || 0) < m.cost) { toast('神恩點不足：' + m.name + '需 ' + m.cost + ' 點（現有 ' + (S.points || 0) + '）。'); return; }
+  S.points -= m.cost;
+  var near = NODES.filter(function (n) { return discovered(n) && dist(n, wp) < 95; })
+    .sort(function (a, b) { return dist(a, wp) - dist(b, wp); })[0];
+  var foeTeam = teams.filter(function (t) { return t.type === 'invader' && dist(t, wp) < 95; })[0];
+  fx.push({ type: m.id, color: m.color, x: wp.x, y: wp.y, t: 0, life: m.id === 'rain' ? 2.2 : 1.4 });
+  if (m.id === 'rain') {
+    var gain = near && (near.kind === 'own' || near.kind === 'neutral' || near.kind === 'resource') ? 4 : 1;
+    S.morale = clamp((S.morale || 0) + gain, 0, 100);
+    toast('🌧 甘霖降下' + (near ? '「' + near.name + '」' : '') + '，民心 +' + gain + '。');
+  } else if (m.id === 'grace') {
+    S.morale = clamp((S.morale || 0) + 6, 0, 100);
+    S.faith = clamp((S.faith || 0) + 2, 0, 100);
+    reveal(wp.x, wp.y, 110);
+    toast('✨ 神恩普照，民心 +6，信仰 +2，迷霧亦退散少許。');
+  } else { /* bolt */
+    if (foeTeam) {
+      teams.splice(teams.indexOf(foeTeam), 1);
+      S.morale = clamp((S.morale || 0) + 5, 0, 100);
+      toast('⚡ 天雷擊潰入侵隊！民心 +5。');
+    } else if (near && FACTIONS[near.kind]) {
+      var dmg = Math.min(near.power, 12 + Math.floor(Math.random() * 10));
+      near.power -= dmg; S.worldPower = S.worldPower || {}; S.worldPower[near.id] = near.power;
+      S.morale = clamp((S.morale || 0) + 4, 0, 100);
+      toast('⚡ 天雷劈向「' + near.name + '」，' + near.kind + '戰力 -' + dmg + '，民心 +4。');
+    } else if (near && near.kind === 'own') {
+      S.morale = clamp((S.morale || 0) - 5, 0, 100);
+      toast('⚡ 天雷誤傷自家殖民地！民心 -5，子民驚惶。');
+    } else {
+      S.morale = clamp((S.morale || 0) + 1, 0, 100);
+      toast('⚡ 天雷震野，遠方子民心生敬畏，民心 +1。');
+    }
+  }
+  armed = null; syncMiracleBtns(); refresh(); save();
+}
+function syncMiracleBtns() {
+  MIRACLES.forEach(function (m) {
+    if (ui['m_' + m.id]) ui['m_' + m.id].classList.toggle('bw-armed', armed === m);
+  });
+  if (!armed && ui.hint) ui.hint.textContent = '拖動平移・雙指縮放・點據點看詳情';
+}
+
+/* ---------- 選取 / 情報 ---------- */
+function showInfo(n) {
+  selected = n;
+  var f = FACTIONS[n.kind];
+  var tag = n.kind === 'own' ? '己方殖民地' : f ? n.kind + '勢力・' + f.zone
+    : n.kind === 'neutral' ? '中立聚落' : '資源點';
+  ui.info.innerHTML =
+    '<button class="bw-x" aria-label="關閉">✕</button>' +
+    '<b>' + n.name + '</b> <span class="bw-tag">' + tag + '</span>' +
+    '<div class="bw-desc">' + n.desc + '</div>' +
+    (n.power ? '<div class="bw-desc">規模 ' + '★'.repeat(n.lv) + '　戰力 ' + n.power + '</div>' : '') +
+    (f ? '<button class="bw-intel">查看' + n.kind + '情報</button>' : '');
+  ui.info.style.display = 'block';
+  ui.info.querySelector('.bw-x').onclick = function () { ui.info.style.display = 'none'; selected = null; };
+  var ib = ui.info.querySelector('.bw-intel');
+  if (ib) ib.onclick = function () { openIntel(n); };
+}
+function openIntel(n) {
+  if (api && typeof api.openIntel === 'function') api.openIntel(n.kind);
+  else toast('⚔ ' + n.kind + '「' + n.name + '」戰力 ' + n.power + '（情報頁未接）');
+}
+function tapAt(px, py) {
+  var wp = toWorld(px, py);
+  if (armed) { cast(armed, wp); return; }
+  var best = null, bd = 1e9;
+  NODES.forEach(function (n) {
+    if (!discovered(n)) return;
+    var p = toScreen(n.x, n.y), d = Math.hypot(p[0] - px, p[1] - py);
+    if (d < bd) { bd = d; best = n; }
+  });
+  if (best && bd < 46) {
+    showInfo(best);
+    if (FACTIONS[best.kind]) openIntel(best);
+  } else if (inFog(wp.x, wp.y)) {
+    toast('🌫 迷霧深處，未知之地。派探索隊前往吧。');
+    ui.info.style.display = 'none'; selected = null;
+  } else {
+    ui.info.style.display = 'none'; selected = null;
+  }
+}
+
+/* ---------- 視圖 / 輸入 ---------- */
+function fitView() {
+  var w = cv.clientWidth || 360, h = cv.clientHeight || 480;
+  view.base = Math.min(w, h) / 1060;
+  view.s = view.base * 1.15;
+  view.ox = (w - W * view.s) / 2; view.oy = (h - W * view.s) / 2;
+}
+function clampView() {
+  var w = cv.clientWidth, h = cv.clientHeight;
+  view.s = clamp(view.s, view.base * 0.55, view.base * 4.2);
+  view.ox = clamp(view.ox, Math.min(90, w - W * view.s - 90), Math.max(90, w - W * view.s + 90));
+  view.oy = clamp(view.oy, Math.min(90, h - W * view.s - 90), Math.max(90, h - W * view.s + 90));
+}
+function zoomAt(px, py, factor) {
+  var wp = toWorld(px, py);
+  view.s = clamp(view.s * factor, view.base * 0.55, view.base * 4.2);
+  view.ox = px - wp.x * view.s; view.oy = py - wp.y * view.s;
+  clampView();
+}
+function resize() {
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  cv.width = w * dpr; cv.height = h * dpr;
+  fogCv.width = w * dpr; fogCv.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!view.base || view.base < 0.01) fitView();
+  view.base = Math.min(w, h) / 1060;
+  clampView();
+}
+function bindInput() {
+  cv.style.touchAction = 'none';
+  cv.addEventListener('pointerdown', function (e) {
+    cv.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+    if (pointers.size === 1) { downAt = Date.now(); downPos = { x: e.offsetX, y: e.offsetY }; moved = 0; }
+    if (pointers.size === 2) {
+      var ps = Array.from(pointers.values());
+      pinchD = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
+    }
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!pointers.has(e.pointerId)) return;
+    var prev = pointers.get(e.pointerId);
+    pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+    if (pointers.size === 1) {
+      var dx = e.offsetX - prev.x, dy = e.offsetY - prev.y;
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 6) { view.ox += dx; view.oy += dy; clampView(); }
+    } else if (pointers.size === 2) {
+      var ps = Array.from(pointers.values());
+      var d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
+      if (pinchD > 0) zoomAt((ps[0].x + ps[1].x) / 2, (ps[0].y + ps[1].y) / 2, d / pinchD);
+      pinchD = d; moved = 99;
+    }
+  });
+  function up(e) {
+    var wasTap = pointers.size === 1 && moved < 8 && Date.now() - downAt < 450 && downPos;
+    pointers.delete(e.pointerId); pinchD = 0;
+    if (wasTap) tapAt(e.offsetX, e.offsetY);
+  }
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', function (e) { pointers.delete(e.pointerId); pinchD = 0; });
+  cv.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    zoomAt(e.offsetX, e.offsetY, e.deltaY < 0 ? 1.13 : 0.885);
+  }, { passive: false });
+  /* 奇蹟按鈕：點選武裝 / 拖到地圖施放 */
+  MIRACLES.forEach(function (m) {
+    var btn = ui['m_' + m.id];
+    btn.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      dragMiracle = { m: m, x: e.clientX, y: e.clientY, dragging: false };
+      btn.setPointerCapture(e.pointerId);
+    });
+    btn.addEventListener('pointermove', function (e) {
+      if (!dragMiracle || dragMiracle.m !== m) return;
+      if (Math.hypot(e.clientX - dragMiracle.x, e.clientY - dragMiracle.y) > 12) {
+        dragMiracle.dragging = true;
+        ghost.style.display = 'block';
+        ghost.textContent = m.icon + ' ' + m.name;
+        ghost.style.left = (e.clientX - 34) + 'px';
+        ghost.style.top = (e.clientY - 44) + 'px';
+      }
+    });
+    btn.addEventListener('pointerup', function (e) {
+      if (!dragMiracle || dragMiracle.m !== m) return;
+      var wasDrag = dragMiracle.dragging; dragMiracle = null;
+      ghost.style.display = 'none';
+      if (wasDrag) {
+        var r = cv.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)
+          cast(m, toWorld(e.clientX - r.left, e.clientY - r.top));
+        else toast('奇蹟未施放：請拖到地圖上鬆手。');
+      } else {
+        armed = armed === m ? null : m;
+        syncMiracleBtns();
+      }
+    });
+    btn.addEventListener('pointercancel', function () { dragMiracle = null; ghost.style.display = 'none'; });
+  });
+}
+
+/* ---------- 初始化 ---------- */
+var CSS = '.bw-wrap{position:relative;width:100%;height:100%;min-height:420px;overflow:hidden;background:#2f6d8a;font-family:"PingFang TC","Microsoft JhengHei",sans-serif}' +
+'.bw-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}' +
+'.bw-hint{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(255,248,231,.92);color:#4a3423;padding:5px 14px;border-radius:999px;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;max-width:94%}' +
+'.bw-miracles{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}' +
+'.bw-mir{width:58px;padding:8px 0 6px;border:2px solid #c99327;border-radius:14px;background:rgba(255,248,231,.95);color:#4a3423;font-size:22px;line-height:1.15;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3);touch-action:none}' +
+'.bw-mir small{display:block;font-size:11px;font-weight:700}.bw-mir .bw-cost{font-size:10px;color:#8a6a1f}' +
+'.bw-mir.bw-armed{background:#ffe9a8;border-color:#e8b93c;box-shadow:0 0 0 3px rgba(232,185,60,.55),0 3px 10px rgba(0,0,0,.3)}' +
+'.bw-tools{position:absolute;right:8px;bottom:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}' +
+'.bw-btn{border:2px solid #c99327;border-radius:999px;background:rgba(255,248,231,.95);color:#4a3423;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}' +
+'.bw-zoom{display:flex;gap:6px}.bw-zoom button{width:40px;height:40px;border-radius:50%;border:2px solid #c99327;background:rgba(255,248,231,.95);color:#4a3423;font-size:18px;font-weight:700;cursor:pointer}' +
+'.bw-info{position:absolute;left:74px;right:74px;bottom:12px;background:rgba(255,248,231,.97);border:2px solid #c99327;border-radius:16px;padding:12px 16px;color:#4a3423;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:15px}' +
+'.bw-info .bw-tag{font-size:12px;color:#8a6a1f}.bw-info .bw-desc{font-size:13px;margin-top:4px;line-height:1.5}' +
+'.bw-info .bw-x{float:right;border:none;background:none;font-size:16px;color:#8a6a1f;cursor:pointer}' +
+'.bw-intel{margin-top:9px;border:none;border-radius:999px;background:#8a3b2e;color:#fff;padding:8px 18px;font-size:14px;font-weight:700;cursor:pointer}' +
+'.bw-ghost{position:fixed;z-index:60;display:none;background:rgba(255,233,168,.97);border:2px solid #e8b93c;color:#4a3423;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:700;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}' +
+'@media(max-width:480px){.bw-info{left:70px;right:8px;bottom:118px}}';
+
+window.BATCH_WORLD = {
+  init: function (element, state, apiObj) {
+    el = element; S = state || {}; api = apiObj || {};
+    S.discovered = S.discovered || {}; if (S.worldPower) NODES.forEach(function (n) { if (S.worldPower[n.id] != null) n.power = S.worldPower[n.id]; });
+    if (!document.getElementById('bw-style')) {
+      var st = document.createElement('style'); st.id = 'bw-style'; st.textContent = CSS;
+      document.head.appendChild(st);
+    }
+    el.innerHTML =
+      '<div class="bw-wrap"><canvas></canvas>' +
+      '<div class="bw-hint">拖動平移・雙指縮放・點據點看詳情</div>' +
+      '<div class="bw-miracles">' + MIRACLES.map(function (m) {
+        return '<button class="bw-mir" data-m="' + m.id + '" title="點選後點地圖，或拖到地圖施放">' +
+          m.icon + '<small>' + m.name + '</small><span class="bw-cost">' + m.cost + ' 點</span></button>';
+      }).join('') + '</div>' +
+      '<div class="bw-tools"><div class="bw-zoom">' +
+      '<button data-z="in" aria-label="放大">＋</button><button data-z="out" aria-label="縮小">－</button>' +
+      '<button data-z="home" aria-label="全圖">⌂</button></div>' +
+      '<button class="bw-btn bw-explore">🧭 探索未知</button></div>' +
+      '<div class="bw-info" style="display:none"></div></div>' +
+      '<div class="bw-ghost"></div>';
+    cv = el.querySelector('canvas'); ctx = cv.getContext('2d');
+    fogCv = document.createElement('canvas');
+    ui.hint = el.querySelector('.bw-hint');
+    ui.info = el.querySelector('.bw-info');
+    ghost = el.querySelector('.bw-ghost');
+    MIRACLES.forEach(function (m) { ui['m_' + m.id] = el.querySelector('[data-m="' + m.id + '"]'); });
+    baseMap = paintBase();
+    /* 初始探索：殖民地周邊 + 最近中立/資源 */
+    if (!fogCircles().length) {
+      reveal(own().x, own().y, 205);
+      NODES.forEach(function (n) {
+        if ((n.kind === 'neutral' || n.kind === 'resource') && dist(n, own()) < 185) discover(n, true);
+        else if (discovered(n)) reveal(n.x, n.y, 135);
+      });
+    } else {
+      reveal(own().x, own().y, 205);
+      NODES.forEach(function (n) { if (discovered(n)) reveal(n.x, n.y, 135); });
+    }
+    el.querySelector('.bw-explore').onclick = explore;
+    el.querySelectorAll('[data-z]').forEach(function (b) {
+      b.onclick = function () {
+        var z = b.getAttribute('data-z');
+        if (z === 'home') fitView();
+        else zoomAt(cv.clientWidth / 2, cv.clientHeight / 2, z === 'in' ? 1.35 : 0.74);
+      };
+    });
+    bindInput();
+    window.addEventListener('resize', resize);
+    resize(); fitView();
+  },
+  show: function () {
+    if (!cv || running) return;
+    running = true; lastT = performance.now();
+    resize();
+    raf = requestAnimationFrame(frame);
+  },
+  hide: function () {
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0; pointers.clear();
+  }
+};
+})();
+
+capture("world");
+/* Batch4 教堂：祭壇場景 / 神諭解析 / 聖典帳冊 / 神恩領取。契約見 CONTRACT.md */
+(function () {
+  'use strict';
+  var el = null, S = null, api = null, raf = 0, shown = false, busy = false, bowUntil = 0;
+  var flagDirty = false, flagStarted = false, brush = '#b8860b';
+  var $ = function (id) { return el.querySelector('#' + id); };
+  var clamp = function (v) { return Math.max(0, Math.min(100, Math.round(v))); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  /* 神諭意圖表：type, 關鍵字, 任務名, 士氣/信仰/心情變化, 神父回覆（不報數字） */
+  var INTENTS = [
+    ['build',   ['建造','修建','興建','擴建','房屋','房子','教堂','建築','起屋'], '建造工程', 2, 2, 2,
+      '您的旨意已傳到工匠耳中。木石將被搬動，家園會慢慢長出新的模樣。'],
+    ['farm',    ['農田','耕種','種田','播種','豐收','糧食','食物','農夫'], '開墾農田', 2, 1, 3,
+      '種子已聽見您的聲音。農夫會俯身於土地，等待豐收的季節臨到。'],
+    ['explore', ['探索','偵察','遠行','尋找','探路','外出','地圖'], '探索遠方', 1, 1, 1,
+      '遠行者會帶著燈火出發，把未知的道路走成歸途，把所見帶回來告訴大家。'],
+    ['defense', ['防禦','防守','守衛','圍牆','備戰','武器','巡邏','警戒'], '加強防禦', 3, 1, 2,
+      '守望者會登上高處，夜裡的燈火將比往常更明亮，子民的心也安定些。'],
+    ['festival',['祭典','慶典','感恩','慶祝','歌舞','宴會'], '舉行祭典', 6, 4, 7,
+      '歌聲會在廣場上升起，愁苦暫時退到門外，子民臉上會重新有光。'],
+    ['comfort', ['安慰','鼓勵','陪伴','聆聽','安撫','寬慰','擁抱'], '安慰子民', 4, 3, 8,
+      '您的話語如溫水落在傷口上。哀哭的人會被陪伴，疲憊的人會得到安息。'],
+    ['heal',    ['醫治','治療','照顧傷','傷者','病人','療傷'], '照顧傷病', 3, 3, 5,
+      '神父會帶著藥草逐戶探望，修女會守在病榻旁，讓受苦的人不至孤單。'],
+    ['trade',   ['交易','商隊','貿易','買賣','市場','行商'], '組織商隊', 2, 0, 2,
+      '商隊會備好貨物上路，帶回外面的消息，也帶回鄰人的善意。'],
+    ['aid',     ['援助','幫助鄰','支援','救濟','送糧','結盟'], '援助鄰人', 3, 3, 4,
+      '伸出的手不會落空。鄰人會記得這份恩情，子民也為自己的善行感到光榮。'],
+    ['learn',   ['學習','教導','教育','讀書','訓練','學徒'], '教導子民', 2, 2, 3,
+      '知識如燈火，越分越明。年輕人會聚在神父身旁，把本領傳承下去。'],
+    ['gather',  ['採集','伐木','採石','收集','木材','石料','狩獵','打獵'], '採集物資', 0, 0, 0,
+      '子民會走進林間與山邊，把生活所需帶回家中，倉庫將慢慢充實起來。'],
+    ['rest',    ['休息','安息','放假','停工','睡眠'], '讓子民安息', 4, 1, 6,
+      '疲憊的肩膀終於可以放下。睡醒之後，子民的眼神會重新明亮。'],
+    ['migrate', ['遷移','開拓新村','新村','搬遷','拓荒'], '開拓新村', 1, 2, 0,
+      '新的土地在遠方呼喚。神父會先看清道路，再帶領願意出發的人前行。'],
+    ['attack',  ['攻擊','入侵','攻打','征服','出兵','戰爭'], '出兵征伐', -5, -3, -6,
+      '刀劍出鞘之前，子民的心先沉了下去。他們會遵行，卻也盼望平安早日回來。'],
+    ['rain',    ['降雨','下雨','雨水','甘霖','乾旱'], '祈求甘霖', 3, 4, 4,
+      '子民會仰望天空，等待雲層聚集。土地的乾渴，神父已放在心中。']
+  ];
+  var RENAME_KEYS = ['改名', '稱為', '名為', '叫做', '更名'];
+
+  function ensureState() {
+    if (S.mood == null) S.mood = S.morale;
+    if (!Array.isArray(S.tasks)) S.tasks = [];
+    if (!S.resources || typeof S.resources !== 'object') S.resources = { food: 36, wood: 24, stone: 18, gold: 6 };
+    if (!Array.isArray(S.doctrine)) S.doctrine = ['', '', '', '', ''];
+    while (S.doctrine.length < 5) S.doctrine.push('');
+    if (S.oracleCount == null) S.oracleCount = 0;
+    if (!S.colonyName) S.colonyName = '無名之地';
+  }
+  function moodWord(v) { return v < 25 ? '低落' : v < 45 ? '沉重' : v < 65 ? '平穩' : v < 85 ? '安寧喜樂' : '昂揚振奮'; }
+  function oracleCost() { return S.oracleCount === 0 ? 0 : 5; }
+
+  function parseOracle(text) {
+    var hits = [], i, j;
+    for (i = 0; i < INTENTS.length; i++)
+      for (j = 0; j < INTENTS[i][1].length; j++)
+        if (text.indexOf(INTENTS[i][1][j]) >= 0) { hits.push(INTENTS[i]); break; }
+    var isRename = RENAME_KEYS.some(function (k) { return text.indexOf(k) >= 0; });
+    return { hits: hits, isRename: isRename };
+  }
+  function extractName(text) {
+    var m = text.match(/(?:改名為|改名叫|更名為|稱為|名為|叫做|叫|為)\s*「?([^，。！？!?\s」]{1,12})/);
+    if (!m) return '';
+    return m[1].replace(/[0-9０-９]/g, '').replace(/^(這裡|此地|殖民地|村莊|城市)/, '');
+  }
+
+  function sendOracle() {
+    if (busy) return;
+    var text = $('bc-input').value.trim();
+    if (!text) { api.toast('請先寫下神諭'); return; }
+    var cost = oracleCost();
+    busy = true; bowUntil = Date.now() + 2600;
+    $('bc-send').disabled = true;
+    setReply('神父理解中', true);
+    var delay = 1000 + Math.random() * 700;
+    setTimeout(function () {
+      busy = false; $('bc-send').disabled = false;
+      if (S.points < cost) {
+        setReply('聖火今日微弱，神父的聲音難以傳得更遠。請等待神恩重新積聚，再頒布新的旨意。');
+        return;
+      }
+      S.points -= cost; S.oracleCount++; S.oracle = text;
+      var parsed = parseOracle(text), replies = [], made = [];
+      parsed.hits.forEach(function (it) {
+        S.morale = clamp(S.morale + it[3]); S.faith = clamp(S.faith + it[4]); S.mood = clamp(S.mood + it[5]);
+        made.push({ id: 't' + Date.now() + made.length, type: it[0], title: it[2],
+          desc: text, day: S.day, status: '進行中', progress: 0 });
+        replies.push(it[6]);
+      });
+      if (parsed.isRename) {
+        var name = extractName(text);
+        if (name) {
+          S.colonyName = name; S.faith = clamp(S.faith + 2); S.mood = clamp(S.mood + 3);
+          made.push({ id: 't' + Date.now() + 'r', type: 'rename', title: '殖民地改名',
+            desc: text, day: S.day, status: '已完成', progress: 100 });
+          replies.push('從今以後，這片土地將以「' + name + '」之名被呼喚，子民會把名字刻在心裡。');
+        } else replies.push('神父聽見了改名的旨意，卻未聽清新的名字，懇請主再明示。');
+      }
+      if (!made.length && !parsed.isRename) {
+        S.faith = clamp(S.faith + 1);
+        made.push({ id: 't' + Date.now() + 'g', type: 'general', title: '神諭引導',
+          desc: text, day: S.day, status: '進行中', progress: 0 });
+        replies.push('您的話語深如井水。神父會把旨意放在心中反覆思量，帶領子民尋找前行的路。');
+      }
+      S.tasks = S.tasks.concat(made);
+      var reply = replies[0] || '';
+      if (replies.length > 1) reply += '其餘旨意，神父亦已記在心中，會逐件安排。';
+      if (navigator.onLine === false) reply = '聖火搖曳，您的話語如隔著霧傳來。神父只聽清了方向，會謹慎地帶領子民前行。';
+      setReply(reply);
+      $('bc-input').value = '';
+      api.save(); api.refreshTop(); refresh();
+      api.toast(made.length ? '神諭已頒布，子民開始行動' : '神諭已傳達');
+    }, delay);
+  }
+  function setReply(text, thinking) {
+    var b = $('bc-reply');
+    b.innerHTML = esc(text) + (thinking ? '<span class="bc-dots"><i></i><i></i><i></i></span>' : '');
+    b.classList.toggle('bc-thinking', !!thinking);
+  }
+
+  function claimPoints() {
+    if (S.claimedDay === S.day) { api.toast('今日神恩已領取，明日再來'); return; }
+    var amt = Math.max(8, Math.min(40, Math.round(6 + S.pop * 0.6 + S.morale / 10 + S.faith / 12)));
+    S.points += amt; S.claimedDay = S.day;
+    api.save(); api.refreshTop(); refresh();
+    api.toast('領取神恩 +' + amt);
+  }
+
+  /* ---------- 祭壇場景（canvas 繪本風） ---------- */
+  function drawAltar(t) {
+    var cv = $('bc-altar'); if (!cv || !cv.clientWidth) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var u = W / 360; /* 設計寬 360 */
+    var sky = c.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#3a2b4f'); sky.addColorStop(0.55, '#7a4a63'); sky.addColorStop(1, '#2c1e33');
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    /* 彩繪玻璃拱窗 */
+    [70, 180, 290].forEach(function (cx, idx) {
+      var w = (idx === 1 ? 86 : 58) * u, h = (idx === 1 ? 150 : 118) * u, x = cx * u - w / 2, y = 18 * u;
+      c.save(); archPath(c, x, y, w, h); c.clip();
+      var cols = ['#f2c14e', '#c65d4e', '#5d7fb8', '#7fae6d', '#e8e0c8'];
+      for (var r = 0; r < 5; r++) for (var q = 0; q < 3; q++) {
+        c.fillStyle = cols[(r + q + idx) % cols.length]; c.globalAlpha = 0.85;
+        c.fillRect(x + q * w / 3, y + r * h / 5, w / 3, h / 5);
+      }
+      c.globalAlpha = 1;
+      var glow = c.createRadialGradient(cx * u, y + h * 0.4, 4, cx * u, y + h * 0.4, w);
+      glow.addColorStop(0, 'rgba(255,236,180,.75)'); glow.addColorStop(1, 'rgba(255,236,180,0)');
+      c.fillStyle = glow; c.fillRect(x, y, w, h); c.restore();
+      archPath(c, x, y, w, h); c.strokeStyle = '#241a2e'; c.lineWidth = 4 * u; c.stroke();
+    });
+    /* 光束 */
+    c.fillStyle = 'rgba(255,224,150,.13)';
+    c.beginPath(); c.moveTo(150 * u, 30 * u); c.lineTo(215 * u, 30 * u);
+    c.lineTo(300 * u, H); c.lineTo(70 * u, H); c.closePath(); c.fill();
+    /* 地面 */
+    c.fillStyle = '#4a3350'; c.fillRect(0, H - 52 * u, W, 52 * u);
+    c.fillStyle = '#8a2f3c'; c.beginPath();
+    c.moveTo(140 * u, H); c.lineTo(165 * u, H - 52 * u); c.lineTo(195 * u, H - 52 * u);
+    c.lineTo(220 * u, H); c.closePath(); c.fill();
+    /* 旗幟（已繪製則掛上，否則金色素旗） */
+    drawFlagOnAltar(c, u);
+    /* 祭壇 */
+    var ay = H - 96 * u;
+    c.fillStyle = '#e9dfc9'; rr(c, 118 * u, ay, 124 * u, 46 * u, 6 * u); c.fill();
+    c.strokeStyle = '#8a6d3b'; c.lineWidth = 2 * u; c.stroke();
+    c.fillStyle = '#b8860b'; c.fillRect(118 * u, ay, 124 * u, 8 * u);
+    c.fillStyle = '#c9a227'; c.font = 'bold ' + 20 * u + 'px serif';
+    c.textAlign = 'center'; c.fillText('✦', 180 * u, ay + 34 * u);
+    /* 聖典 */
+    c.fillStyle = '#7a2e2e'; rr(c, 162 * u, ay - 14 * u, 36 * u, 14 * u, 3 * u); c.fill();
+    c.fillStyle = '#f4ecd8'; c.fillRect(166 * u, ay - 12 * u, 28 * u, 3 * u);
+    /* 燭台與火焰 */
+    [104, 132, 228, 256].forEach(function (cx, i) { candle(c, cx * u, ay + 6 * u, u, t, i); });
+    /* 人物：神父跪聽（中）、修女侍立（右） */
+    var bob = Math.sin(t / 900) * 1.6 * u;
+    var bow = Date.now() < bowUntil ? 7 * u : 0;
+    priest(c, 180 * u, H - 34 * u + bob * 0.3, u, bow);
+    nun(c, 272 * u, H - 30 * u + bob * 0.5, u);
+    acolyte(c, 92 * u, H - 30 * u - bob * 0.4, u);
+  }
+  function archPath(c, x, y, w, h) {
+    c.beginPath(); c.moveTo(x, y + h); c.lineTo(x, y + w / 2);
+    c.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w, y + h); c.closePath();
+  }
+  function rr(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function candle(c, x, y, u, t, i) {
+    c.fillStyle = '#8a6d3b'; c.fillRect(x - 1.5 * u, y - 26 * u, 3 * u, 26 * u);
+    c.fillStyle = '#f4ecd8'; rr(c, x - 4 * u, y - 44 * u, 8 * u, 19 * u, 2 * u); c.fill();
+    var fl = 1 + Math.sin(t / 130 + i * 1.7) * 0.18;
+    var g = c.createRadialGradient(x, y - 50 * u, 1, x, y - 50 * u, 20 * u);
+    g.addColorStop(0, 'rgba(255,210,110,.85)'); g.addColorStop(1, 'rgba(255,180,60,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y - 50 * u, 20 * u, 0, 7); c.fill();
+    c.fillStyle = '#ffb347'; c.beginPath();
+    c.ellipse(x, y - 50 * u, 3.4 * u, 6.5 * u * fl, 0, 0, 7); c.fill();
+    c.fillStyle = '#fff3c4'; c.beginPath();
+    c.ellipse(x, y - 48 * u, 1.6 * u, 3.2 * u * fl, 0, 0, 7); c.fill();
+  }
+  function priest(c, x, y, u, bow) {
+    c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x, y + 4 * u, 30 * u, 6 * u, 0, 0, 7); c.fill();
+    /* 跪姿長袍 */
+    c.fillStyle = '#f0e6d2'; c.beginPath();
+    c.moveTo(x - 26 * u, y); c.quadraticCurveTo(x - 20 * u, y - 44 * u + bow, x, y - 50 * u + bow);
+    c.quadraticCurveTo(x + 20 * u, y - 44 * u + bow, x + 26 * u, y); c.closePath(); c.fill();
+    c.strokeStyle = '#8a6d3b'; c.lineWidth = 2 * u; c.stroke();
+    c.fillStyle = '#b8860b'; c.beginPath(); /* 金色聖帶 */
+    c.moveTo(x - 6 * u, y - 48 * u + bow); c.lineTo(x + 2 * u, y - 48 * u + bow);
+    c.lineTo(x + 8 * u, y); c.lineTo(x, y); c.closePath(); c.fill();
+    /* 合十雙手 */
+    c.fillStyle = '#e8b98d'; c.beginPath();
+    c.ellipse(x + 1 * u, y - 34 * u + bow, 4 * u, 9 * u, 0.2, 0, 7); c.fill();
+    /* 頭：白髮老神父，低頭聆聽 */
+    var hy = y - 62 * u + bow;
+    c.fillStyle = '#e8b98d'; c.beginPath(); c.arc(x, hy, 12 * u, 0, 7); c.fill();
+    c.fillStyle = '#e8e4da'; c.beginPath(); c.arc(x, hy - 3 * u, 12.5 * u, Math.PI * 0.95, Math.PI * 2.05); c.fill();
+    c.beginPath(); c.ellipse(x, hy + 11 * u, 7 * u, 10 * u, 0, 0, 7); c.fill(); /* 白鬚 */
+    c.strokeStyle = '#5a4632'; c.lineWidth = 1.6 * u; /* 閉目 */
+    c.beginPath(); c.arc(x - 5 * u, hy + 1 * u, 2.6 * u, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    c.beginPath(); c.arc(x + 5 * u, hy + 1 * u, 2.6 * u, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+  }
+  function nun(c, x, y, u) {
+    c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x, y + 4 * u, 20 * u, 5 * u, 0, 0, 7); c.fill();
+    c.fillStyle = '#33415e'; c.beginPath();
+    c.moveTo(x - 17 * u, y); c.quadraticCurveTo(x - 13 * u, y - 52 * u, x, y - 56 * u);
+    c.quadraticCurveTo(x + 13 * u, y - 52 * u, x + 17 * u, y); c.closePath(); c.fill();
+    c.strokeStyle = '#1d2740'; c.lineWidth = 2 * u; c.stroke();
+    c.fillStyle = '#f4ecd8'; c.beginPath(); /* 白圍裙 */
+    c.moveTo(x - 8 * u, y); c.lineTo(x - 6 * u, y - 34 * u); c.lineTo(x + 6 * u, y - 34 * u);
+    c.lineTo(x + 8 * u, y); c.closePath(); c.fill();
+    c.fillStyle = '#33415e'; c.beginPath(); /* 頭巾 */
+    c.arc(x, y - 66 * u, 13 * u, Math.PI * 0.9, Math.PI * 2.1);
+    c.lineTo(x + 11 * u, y - 46 * u); c.lineTo(x - 11 * u, y - 46 * u); c.closePath(); c.fill();
+    c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(x, y - 64 * u, 9.5 * u, 0, 7); c.fill();
+    c.fillStyle = '#f4ecd8'; c.beginPath(); c.arc(x, y - 68 * u, 10 * u, Math.PI, Math.PI * 2); c.fill();
+    c.strokeStyle = '#5a4632'; c.lineWidth = 1.4 * u;
+    c.beginPath(); c.arc(x - 4 * u, y - 63 * u, 2 * u, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    c.beginPath(); c.arc(x + 4 * u, y - 63 * u, 2 * u, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    c.fillStyle = '#c9a227'; c.font = 'bold ' + 11 * u + 'px serif'; c.textAlign = 'center';
+    c.fillText('✦', x, y - 38 * u);
+  }
+  function acolyte(c, x, y, u) { /* 左側持燭少年 */
+    c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x, y + 4 * u, 16 * u, 5 * u, 0, 0, 7); c.fill();
+    c.fillStyle = '#7a4a3a'; c.beginPath();
+    c.moveTo(x - 14 * u, y); c.quadraticCurveTo(x - 10 * u, y - 42 * u, x, y - 45 * u);
+    c.quadraticCurveTo(x + 10 * u, y - 42 * u, x + 14 * u, y); c.closePath(); c.fill();
+    c.fillStyle = '#e8b98d'; c.beginPath(); c.arc(x, y - 55 * u, 10 * u, 0, 7); c.fill();
+    c.fillStyle = '#4a3220'; c.beginPath(); c.arc(x, y - 58 * u, 10.5 * u, Math.PI, Math.PI * 2); c.fill();
+  }
+  var flagImg = null;
+  function drawFlagOnAltar(c, u) {
+    var x = 180 * u, y = 6 * u, w = 54 * u, h = 36 * u;
+    c.strokeStyle = '#8a6d3b'; c.lineWidth = 2.5 * u;
+    c.beginPath(); c.moveTo(x - w / 2 - 4 * u, y); c.lineTo(x + w / 2 + 4 * u, y); c.stroke();
+    if (S.flag && flagImg && flagImg.complete) { c.drawImage(flagImg, x - w / 2, y, w, h); return; }
+    c.fillStyle = '#b8860b'; c.beginPath();
+    c.moveTo(x - w / 2, y); c.lineTo(x + w / 2, y); c.lineTo(x + w / 2, y + h * 0.7);
+    c.lineTo(x, y + h); c.lineTo(x - w / 2, y + h * 0.7); c.closePath(); c.fill();
+    c.fillStyle = '#fff3c4'; c.font = 'bold ' + 16 * u + 'px serif'; c.textAlign = 'center';
+    c.fillText('✦', x, y + h * 0.55);
+  }
+  function loop(t) { if (!shown) return; drawAltar(t || 0); raf = requestAnimationFrame(loop); }
+
+  /* ---------- 旗幟繪製 ---------- */
+  function flagPlaceholder() {
+    var cv = $('bc-flag'), c = cv.getContext('2d');
+    c.clearRect(0, 0, cv.width, cv.height);
+    c.fillStyle = '#f7efdb'; c.fillRect(0, 0, cv.width, cv.height);
+    c.strokeStyle = '#b8860b'; c.setLineDash([6, 5]); c.lineWidth = 2;
+    c.beginPath(); c.moveTo(30, 16); c.lineTo(cv.width - 30, 16);
+    c.lineTo(cv.width - 30, cv.height * 0.62); c.lineTo(cv.width / 2, cv.height - 16);
+    c.lineTo(30, cv.height * 0.62); c.closePath(); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#a08c5a'; c.font = '15px serif'; c.textAlign = 'center';
+    c.fillText('在此繪製旗幟', cv.width / 2, cv.height / 2);
+  }
+  function bindFlag() {
+    var cv = $('bc-flag'), c = cv.getContext('2d'), drawing = false, last = null;
+    if (S.flag) { var img = new Image(); img.onload = function () {
+      c.fillStyle = '#f7efdb'; c.fillRect(0, 0, cv.width, cv.height);
+      c.drawImage(img, 0, 0, cv.width, cv.height); flagStarted = true; }; img.src = S.flag; }
+    else flagPlaceholder();
+    function pos(e) { var r = cv.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
+    cv.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); cv.setPointerCapture(e.pointerId);
+      if (!flagStarted) { c.fillStyle = '#f7efdb'; c.fillRect(0, 0, cv.width, cv.height); flagStarted = true; }
+      drawing = true; last = pos(e);
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!drawing) return; var p = pos(e);
+      c.strokeStyle = brush; c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(last.x, last.y); c.lineTo(p.x, p.y); c.stroke();
+      last = p; flagDirty = true;
+    });
+    ['pointerup', 'pointercancel'].forEach(function (ev) {
+      cv.addEventListener(ev, function () { drawing = false; }); });
+    el.querySelectorAll('.bc-swatch').forEach(function (b) {
+      b.addEventListener('click', function () {
+        brush = b.dataset.c;
+        el.querySelectorAll('.bc-swatch').forEach(function (x) { x.classList.toggle('bc-on', x === b); });
+      });
+    });
+    $('bc-flag-clear').addEventListener('click', function () {
+      flagStarted = false; flagDirty = true; flagPlaceholder(); });
+    $('bc-flag-save').addEventListener('click', function () {
+      if (!flagStarted) { api.toast('尚未繪製旗幟'); return; }
+      S.flag = cv.toDataURL('image/png'); flagDirty = false;
+      flagImg = new Image(); flagImg.src = S.flag;
+      api.save(); api.toast('旗幟已掛上教堂');
+    });
+  }
+
+  /* ---------- 教義 ---------- */
+  function unlockedSlots() {
+    var stage = S.stage || S.scale || S.level;
+    if (!stage) return 5;
+    return { camp: 1, village: 2, town: 3, city: 5, '營地': 1, '村落': 2, '小鎮': 3, '城市': 5 }[stage] || 5;
+  }
+  function buildDoctrine() {
+    var wrap = $('bc-doctrine'); wrap.innerHTML = '';
+    var open = unlockedSlots();
+    for (var i = 0; i < 5; i++) (function (i) {
+      var row = document.createElement('div'); row.className = 'bc-doc-row';
+      if (i >= open) { row.innerHTML = '<span class="bc-doc-no">聖文</span><span class="bc-muted">尚未解鎖</span>'; }
+      else if (S.doctrine[i]) {
+        row.innerHTML = '<span class="bc-doc-no">聖文</span><span class="bc-doc-set">「' +
+          esc(S.doctrine[i]) + '」</span><span class="bc-muted">已定立，不可更改</span>';
+      } else {
+        row.innerHTML = '<span class="bc-doc-no">聖文</span>' +
+          '<input class="bc-doc-in" maxlength="10" placeholder="寫下教義（最多十個字）">' +
+          '<button class="bc-mini">定立</button>';
+        row.querySelector('button').addEventListener('click', function () {
+          var v = row.querySelector('input').value.trim().slice(0, 10);
+          if (!v) { api.toast('請先寫下教義'); return; }
+          if (!window.confirm('教義定了不可更改，確定定立「' + v + '」？')) return;
+          S.doctrine[i] = v; S.faith = clamp(S.faith + 3);
+          api.save(); api.refreshTop(); buildDoctrine(); refresh();
+          api.toast('教義已刻入聖典');
+        });
+      }
+      wrap.appendChild(row);
+    })(i);
+  }
+
+  /* ---------- 帳冊與狀態刷新 ---------- */
+  function bar(id, v) { $(id).style.width = clamp(v) + '%'; }
+  function refresh() {
+    if (!el) return;
+    bar('bc-mood-bar', S.mood); bar('bc-morale-bar', S.morale); bar('bc-faith-bar', S.faith);
+    $('bc-mood-word').textContent = moodWord(S.mood);
+    $('bc-morale-word').textContent = moodWord(S.morale);
+    $('bc-faith-word').textContent = S.faith > 50 ? '虔誠' : S.faith > 30 ? '動搖' : '疏離';
+    $('bc-name').textContent = S.colonyName;
+    $('bc-flame').textContent = navigator.onLine !== false ? '聖火明亮 · 與神父交流清晰' : '聖火搖曳 · 訊息模糊';
+    $('bc-flame').classList.toggle('bc-dim', navigator.onLine === false);
+    var cost = oracleCost();
+    $('bc-cost').textContent = cost === 0 ? '首道神諭免費' : '頒布神諭耗費神恩 ' + cost;
+    var claimed = S.claimedDay === S.day;
+    $('bc-claim').disabled = claimed;
+    $('bc-claim').textContent = claimed ? '今日神恩已領取' : '領取每日神恩';
+    var R = S.resources, names = { food: '糧食', wood: '木材', stone: '石料', gold: '金幣' };
+    $('bc-resources').innerHTML = Object.keys(names).map(function (k) {
+      return '<div class="bc-cell"><span class="bc-dot">' + names[k][0] + '</span>' +
+        names[k] + '<b>' + Math.floor(R[k] || 0) + '</b></div>';
+    }).join('');
+    var believers = S.faith > 50 ? Math.round(S.pop * S.faith / 100) : 0;
+    $('bc-population').innerHTML =
+      '<div class="bc-line"><span>總人口</span><b>' + S.pop + '</b></div>' +
+      '<div class="bc-line"><span>信徒</span><b>' + believers + '</b></div>' +
+      '<div class="bc-line"><span>神父</span><span>跪聽神諭，傳諭兼醫治</span></div>' +
+      '<div class="bc-line"><span>修女</span><span>侍奉祭壇，照顧傷病</span></div>' +
+      '<div class="bc-line"><span>子民心情</span><span>' + moodWord(S.mood) + '</span></div>' +
+      '<div class="bc-line"><span>群體士氣</span><span>' + moodWord(S.morale) + '</span></div>';
+    $('bc-projects').innerHTML = S.tasks.length ? S.tasks.slice().reverse().map(function (t) {
+      var p = t.progress || 0;
+      return '<div class="bc-task"><div class="bc-line"><span>' + esc(t.title) +
+        '</span><span class="bc-muted">' + esc(t.status || '進行中') + '</span></div>' +
+        '<div class="bc-track"><i style="width:' + p + '%"></i></div></div>';
+    }).join('') : '<p class="bc-muted">尚無工程。頒布神諭，子民便會開始行動。</p>';
+  }
+
+  var CSS = [
+    '.bc-wrap{font-family:serif;color:#3d2c1e;background:linear-gradient(#f7efdb,#efe0c2);min-height:100%;padding:10px 12px 90px;box-sizing:border-box}',
+    '.bc-wrap *{box-sizing:border-box}',
+    '#bc-altar{width:100%;height:300px;display:block;border-radius:14px;border:3px solid #8a6d3b;box-shadow:0 4px 16px rgba(60,40,10,.35)}',
+    '.bc-head{display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 4px}',
+    '.bc-head h2{margin:0;font-size:20px;color:#6b4a1f;letter-spacing:2px}',
+    '.bc-flame{font-size:12px;color:#b8860b}.bc-flame.bc-dim{color:#8a7a5a}',
+    '.bc-bubble{background:#fffaf0;border:2px solid #c9a227;border-radius:14px;padding:12px 14px;margin:8px 0;position:relative;line-height:1.7;font-size:15px;min-height:52px}',
+    '.bc-bubble:before{content:"神父";position:absolute;top:-10px;left:14px;background:#c9a227;color:#fff;font-size:12px;padding:1px 10px;border-radius:8px;letter-spacing:2px}',
+    '.bc-dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#b8860b;margin-left:4px;animation:bcblink 1s infinite}',
+    '.bc-dots i:nth-child(2){animation-delay:.2s}.bc-dots i:nth-child(3){animation-delay:.4s}',
+    '@keyframes bcblink{0%,100%{opacity:.2}50%{opacity:1}}',
+    '.bc-bars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}',
+    '.bc-bar{background:#fffaf0;border:1px solid #d8c08a;border-radius:10px;padding:7px 9px;font-size:13px}',
+    '.bc-bar b{float:right;color:#6b4a1f}',
+    '.bc-track{height:7px;background:#e5d5ae;border-radius:4px;margin-top:5px;overflow:hidden}',
+    '.bc-track i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#e8c85a);border-radius:4px;transition:width .6s}',
+    '#bc-input{width:100%;min-height:64px;border:2px solid #c9a227;border-radius:12px;padding:10px;font:inherit;font-size:16px;background:#fffdf6;resize:vertical}',
+    '.bc-send{width:100%;margin-top:8px;padding:15px;border:none;border-radius:14px;background:linear-gradient(#e8c85a,#b8860b);color:#fff;font:inherit;font-size:19px;letter-spacing:4px;box-shadow:0 3px 10px rgba(150,110,20,.45);cursor:pointer}',
+    '.bc-send:disabled{opacity:.55}.bc-send:active{transform:scale(.99)}',
+    '.bc-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}',
+    '.bc-muted{color:#97835e;font-size:13px}',
+    '.bc-claim{padding:9px 16px;border:2px solid #b8860b;border-radius:11px;background:#fffaf0;color:#8a6414;font:inherit;cursor:pointer}',
+    '.bc-claim:disabled{opacity:.5}',
+    '.bc-ledger{margin-top:16px;background:linear-gradient(#fbf3dd,#f1e2bd);border:2px solid #b8860b;border-radius:14px;overflow:hidden}',
+    '.bc-ledger>h3{margin:0;padding:12px 14px;background:#6b4a1f;color:#f4e3b2;letter-spacing:4px;font-size:17px;text-align:center}',
+    '.bc-fold{border-top:1px solid #d8c08a}',
+    '.bc-fold>button{width:100%;text-align:left;background:none;border:none;padding:13px 14px;font:inherit;font-size:16px;color:#6b4a1f;cursor:pointer;display:flex;justify-content:space-between}',
+    '.bc-fold .bc-body{display:none;padding:2px 14px 14px}',
+    '.bc-fold.bc-open .bc-body{display:block}',
+    '.bc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
+    '.bc-cell{background:#fffaf0;border:1px solid #d8c08a;border-radius:10px;padding:9px;display:flex;align-items:center;gap:7px}',
+    '.bc-cell b{margin-left:auto}.bc-dot{width:26px;height:26px;border-radius:50%;background:#c9a227;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px}',
+    '.bc-line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #e0cda0;font-size:14px}',
+    '.bc-task{padding:6px 0}.bc-task .bc-line{border:none;padding:2px 0}',
+    '.bc-doc-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #e0cda0;flex-wrap:wrap}',
+    '.bc-doc-no{background:#b8860b;color:#fff;border-radius:7px;padding:2px 8px;font-size:12px;letter-spacing:1px}',
+    '.bc-doc-set{font-size:17px;color:#6b4a1f}.bc-doc-in{flex:1;min-width:130px;padding:8px;border:1px solid #c9a227;border-radius:8px;font:inherit;background:#fffdf6}',
+    '.bc-mini{padding:8px 14px;border:none;border-radius:8px;background:#b8860b;color:#fff;font:inherit;cursor:pointer}',
+    '#bc-flag{width:100%;max-width:340px;aspect-ratio:3/2;display:block;margin:4px auto;border:2px solid #b8860b;border-radius:10px;touch-action:none;background:#f7efdb}',
+    '.bc-palette{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap}',
+    '.bc-swatch{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #c9b078;cursor:pointer;padding:0}',
+    '.bc-swatch.bc-on{box-shadow:0 0 0 3px #6b4a1f}'
+  ].join('\n');
+
+  function fold(title, bodyHtml, open) {
+    return '<section class="bc-fold' + (open ? ' bc-open' : '') + '"><button type="button"><span>' +
+      title + '</span><span class="bc-arrow">' + (open ? '▾' : '▸') + '</span></button>' +
+      '<div class="bc-body">' + bodyHtml + '</div></section>';
+  }
+
+  window.BATCH_CHURCH = {
+    init: function (element, state, apiObj) {
+      el = element; S = state; api = apiObj; ensureState();
+      if (!document.getElementById('bc-style')) {
+        var st = document.createElement('style'); st.id = 'bc-style'; st.textContent = CSS;
+        document.head.appendChild(st);
+      }
+      if (S.flag) { flagImg = new Image(); flagImg.src = S.flag; }
+      var colors = ['#b8860b', '#a02c2c', '#2e5e8c', '#3f7a3a', '#5b3a8c', '#3d2c1e', '#f7efdb'];
+      el.innerHTML = '<div class="bc-wrap">' +
+        '<canvas id="bc-altar" aria-label="教堂祭壇：神父跪聽神諭，修女侍立"></canvas>' +
+        '<div class="bc-head"><h2 id="bc-name"></h2><span class="bc-flame" id="bc-flame"></span></div>' +
+        '<div class="bc-bubble" id="bc-reply">主啊，子民都在等候您的話語。請頒布神諭，神父必俯首聆聽。</div>' +
+        '<div class="bc-bars">' +
+          '<div class="bc-bar">心情<b id="bc-mood-word"></b><div class="bc-track"><i id="bc-mood-bar"></i></div></div>' +
+          '<div class="bc-bar">士氣<b id="bc-morale-word"></b><div class="bc-track"><i id="bc-morale-bar"></i></div></div>' +
+          '<div class="bc-bar">信仰<b id="bc-faith-word"></b><div class="bc-track"><i id="bc-faith-bar"></i></div></div>' +
+        '</div>' +
+        '<textarea id="bc-input" placeholder="寫下神諭，例如：開墾農田，安慰子民，探索遠方……"></textarea>' +
+        '<button class="bc-send" id="bc-send" type="button">頒布神諭</button>' +
+        '<div class="bc-row"><span class="bc-muted" id="bc-cost"></span>' +
+          '<button class="bc-claim" id="bc-claim" type="button">領取每日神恩</button></div>' +
+        '<div class="bc-ledger"><h3>聖 典 帳 冊</h3>' +
+          fold('資源', '<div class="bc-grid" id="bc-resources"></div>', true) +
+          fold('人口', '<div id="bc-population"></div>') +
+          fold('工程與神聖使命', '<div id="bc-projects"></div>') +
+          fold('教義聖文', '<div id="bc-doctrine"></div><p class="bc-muted">教義可不定，定了不可更改；矛盾的教義或令子民分裂。</p>') +
+          fold('旗幟', '<canvas id="bc-flag" width="360" height="240"></canvas>' +
+            '<div class="bc-palette">' + colors.map(function (c) {
+              return '<button type="button" class="bc-swatch' + (c === brush ? ' bc-on' : '') +
+                '" data-c="' + c + '" style="background:' + c + '" aria-label="顏色"></button>';
+            }).join('') +
+            '<button type="button" class="bc-mini" id="bc-flag-clear">清除</button>' +
+            '<button type="button" class="bc-mini" id="bc-flag-save">定立旗幟</button></div>') +
+        '</div></div>';
+      $('bc-send').addEventListener('click', sendOracle);
+      $('bc-input').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendOracle(); });
+      $('bc-claim').addEventListener('click', claimPoints);
+      el.querySelectorAll('.bc-fold>button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var sec = b.parentElement, open = sec.classList.toggle('bc-open');
+          b.querySelector('.bc-arrow').textContent = open ? '▾' : '▸';
+        });
+      });
+      bindFlag(); buildDoctrine(); refresh();
+    },
+    show: function () {
+      if (!el) return;
+      el.style.display = ''; shown = true; refresh(); buildDoctrine();
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    },
+    hide: function () {
+      shown = false; cancelAnimationFrame(raf);
+      if (el) el.style.display = 'none';
+    }
+  };
+})();
+
+capture("church");
+/* Batch5 intel / codex / god-data — game-v26
+   window.BATCH_INTEL = {init(el,S,api), show(), hide(), openIntel(faction)}
+   Optional extras: openCodex(tab), openData(), refresh()
+   Reads (all optional, defensive): S.pop/morale/faith/points/day/period/oracle/tasks,
+   S.discovered{}, S.codex{} (keys: faction id/name, unit name, codex id, "<id>-rare"),
+   S.intel{factionId:{discovered,rare,leader,mid,minion,updatedDay}}, S.history[].
+   Enemy counts fall back to deterministic estimates scaled by day/pop. */
+(function () {
+  'use strict';
+  var S = {}, api = {}, root = null, wrap = null;
+  var tab = 'data', codexTab = 'folk', cur = 'beast', detail = '', isOpen = false;
+
+  /* ---- data: five factions, tiers rare > leader > mid > minion ---- */
+  var F = [
+    { id:'beast', name:'魔獸', place:'森林', trait:'數量最多，單體最弱', weak:'弱閃電／恐懼',
+      col:'#5d7247', dark:'#26331f', acc:'#b7cc7e', minion:'野獸', s1:'魔獸', mid:'獵獸', leader:'獸王',
+      rare:['噬月狼王','遠古巨熊'], base:[0,1,6,18] },
+    { id:'bandit', name:'強盜', place:'平原大路', trait:'來去如風，專搶糧倉', weak:'弱圍堵／守衛',
+      col:'#7a4a3a', dark:'#332019', acc:'#e0a458', minion:'雜役', s1:'嘍囉', mid:'劫匪', leader:'盜首',
+      rare:['暗影盜賊','血斧狂徒'], base:[0,1,5,13] },
+    { id:'yokai', name:'妖怪', place:'深山', trait:'傷人心情，動搖信仰', weak:'弱聖光／高信仰',
+      col:'#5b4a7a', dark:'#271f3d', acc:'#c9a6e8', minion:'小鬼', s1:'小妖', mid:'妖將', leader:'妖王',
+      rare:['九尾妖狐','夜叉魔將'], base:[0,1,4,11] },
+    { id:'robot', name:'機械人', place:'礦山遺跡', trait:'甲厚難傷，步步進逼', weak:'弱閃電／水浸',
+      col:'#5a6a72', dark:'#232c31', acc:'#9fd8e8', minion:'零件機', s1:'巡邏機', mid:'戰鬥機', leader:'指揮核心',
+      rare:['殲滅者','量子核心'], base:[0,1,4,9] },
+    { id:'alien', name:'外星人', place:'海岸', trait:'數量最少，火力最強', weak:'弱近身圍攻',
+      col:'#3f6a5e', dark:'#1c2f2a', acc:'#8fe8c9', minion:'僕從', s1:'偵察員', mid:'侵略兵', leader:'艦隊指揮官',
+      rare:['星際獵手','母艦指揮官'], base:[0,1,3,7] }
+  ];
+  var TIERS = [
+    { k:'rare',   label:'稀有', stat:'命240 攻32 防15', w:42 },
+    { k:'leader', label:'領袖', stat:'命120 攻18 防10', w:60 },
+    { k:'mid',    label:'中堅', stat:'命60 攻10 防5',   w:80 },
+    { k:'minion', label:'小兵', stat:'命20 攻3 防1',    w:100 }
+  ];
+  var FOLK = [ /* name, icon, pop needed (0 = known from start), note */
+    ['神父','priest',0,'傳諭兼醫生，子民與神之間的橋。'], ['修女','nun',15,'照料傷病，安慰人心。'],
+    ['農夫','leaf',0,'耕作農田，養活全村。'], ['伐木','axe',0,'入林取木，建屋修牆。'],
+    ['石匠','hammer',0,'鑿石築基。'], ['工匠','tool',0,'打造工具與器物。'],
+    ['探索者','compass',0,'走出迷霧，帶回消息。'], ['守衛','shield',0,'守夜巡牆，迎戰來敵。'],
+    ['藥師','herb',0,'採藥療傷。'], ['商販','coin',15,'市集貿易，互通有無。'],
+    ['莊園主','leaf',30,'農業方向進階，糧產大增。'], ['林業師','axe',30,'林業方向進階。'],
+    ['建築師','hammer',30,'建築方向進階，工程加速。'], ['鍛造師','tool',30,'鍛造方向進階，兵器精良。'],
+    ['遊俠','compass',30,'探索方向進階，遠行無懼。'], ['騎士','shield',30,'戰鬥方向進階，衝鋒陷陣。'],
+    ['醫師','herb',30,'醫術方向進階，重傷可治。'], ['行商領袖','coin',30,'貿易方向進階，商隊遠行。']
+  ];
+  var BUILD = [
+    ['教堂','church',0,'祭壇所在，神諭由此頒布。'], ['民居','house',0,'子民安身之所。'],
+    ['農田','farm',0,'糧食來源，豐收靠天與人。'], ['伐木場','axe',9,'木材來源。'],
+    ['採石場','hammer',12,'石材來源。'], ['工坊','tool',15,'工具與兵器出產地。'],
+    ['醫舍','herb',15,'傷病休養之處。'], ['市場','coin',15,'商隊停留，交易之地。'],
+    ['城牆','wall',15,'由木柵而青石，護佑家園。'], ['聖人石壁','scroll',30,'刻歷代神父事蹟，市民參觀。'],
+    ['糧倉','house',15,'儲糧備荒。'], ['瞭望塔','compass',30,'遠望敵蹤，提前示警。']
+  ];
+  var MIRACLE = [
+    ['降雨','rain',0,'15點 — 解旱潤田，亦可阻敵行軍。'], ['神恩','sun',0,'25點 — 庇佑子民，士氣信仰上升。'],
+    ['閃電','bolt',0,'45點 — 轟擊敵陣，慎防誤傷自己人。'], ['復活','heart',0,'90點 — 亡者兩日內可喚回，冷卻漫長。'],
+    ['追蹤','compass',0,'12點 — 標記入侵者，揭示其據點。']
+  ];
+
+  /* ---- helpers ---- */
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function num(v,d){ v=+v; return isFinite(v)?v:d; }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function hasKey(obj,keys){ if(!obj||typeof obj!=='object')return false;
+    for(var i=0;i<keys.length;i++) if(obj[keys[i]]) return true; return false; }
+  function knownKeys(keys){ return hasKey(S.discovered,keys)||hasKey(S.codex,keys); }
+  function intelOf(f){ var s=(S.intel&&(S.intel[f.id]||S.intel[f.name]))||null;
+    if(!s&&Array.isArray(S.enemies)) for(var i=0;i<S.enemies.length;i++){
+      var e=S.enemies[i]; if(e&&(e.id===f.id||e.faction===f.id||e.name===f.name)){s=e;break;} }
+    return s||{}; }
+  function factionKnown(f){ var i=intelOf(f);
+    return !!(i.discovered||knownKeys([f.id,f.name,'faction-'+f.id])); }
+  function rareKnown(f){ var i=intelOf(f);
+    return !!(num(i.rare,0)>0||knownKeys([f.id+'-rare',f.rare[0],f.rare[1]])); }
+  function counts(f){ var i=intelOf(f), c=i.counts||i;
+    if(c&&(c.minion!=null||c.mid!=null||c.leader!=null))
+      return {rare:num(c.rare,0),leader:num(c.leader,0),mid:num(c.mid,0),minion:num(c.minion,0),est:false};
+    var sc=1+Math.min(1.6,(num(S.day,1)-1)/45+Math.max(0,num(S.pop,9)-9)/70);
+    return { rare:rareKnown(f)?1:0, leader:Math.max(1,Math.round(f.base[1]*sc)),
+      mid:Math.round(f.base[2]*sc), minion:Math.round(f.base[3]*sc), est:true }; }
+  function scaleName(){ var p=num(S.pop,9);
+    return p>=60?'城市':p>=30?'小鎮':p>=15?'村落':'營地'; }
+  function findFaction(a){ if(a==null)return F[0];
+    if(typeof a==='number')return F[clamp(a,0,F.length-1)]||F[0];
+    var key=(typeof a==='object')?(a.id||a.faction||a.name):a;
+    for(var i=0;i<F.length;i++) if(F[i].id===key||F[i].name===key)return F[i];
+    return F[0]; }
+
+  /* ---- storybook canvas icons (no external assets) ---- */
+  function draw(cv,kind,col,acc,sil,tier){
+    var x=cv.getContext&&cv.getContext('2d'); if(!x)return;
+    var W=cv.width,H=cv.height,s=Math.min(W,H)/64;
+    x.clearRect(0,0,W,H); x.save(); x.translate(W/2,H/2); x.scale(s,s);
+    x.lineWidth=3.4; x.lineJoin='round'; x.lineCap='round';
+    var ink='#38220f', body=sil?'#171310':col, lite=sil?'#241d18':(acc||'#e8c97a');
+    function P(fill,pts){ x.beginPath(); x.moveTo(pts[0],pts[1]);
+      for(var i=2;i<pts.length;i+=2)x.lineTo(pts[i],pts[i+1]);
+      x.closePath(); x.fillStyle=fill; x.fill(); x.strokeStyle=ink; x.stroke(); }
+    function C(fill,cx,cy,r){ x.beginPath(); x.arc(cx,cy,r,0,7);
+      x.fillStyle=fill; x.fill(); x.strokeStyle=ink; x.stroke(); }
+    function L(x1,y1,x2,y2,w,c){ x.beginPath(); x.moveTo(x1,y1); x.lineTo(x2,y2);
+      x.lineWidth=w||3.4; x.strokeStyle=c||ink; x.stroke(); x.lineWidth=3.4; }
+    if(kind==='unknown'){ C(body,0,2,20); x.fillStyle=sil?'#8a7a5f':'#fff3d6';
+      x.font='bold 30px Georgia,serif'; x.textAlign='center'; x.textBaseline='middle';
+      x.fillText('?',0,3); x.restore(); return; }
+    var shrink=(tier==='minion')?0.82:1; x.scale(shrink,shrink);
+    if(kind==='beast'){ P(body,[-16,-8,-22,-24,-6,-16]); P(body,[16,-8,22,-24,6,-16]);
+      C(body,0,0,19); P(lite,[-8,8,8,8,0,20]);
+      if(!sil){C('#fff',-7,-3,3.4);C('#fff',7,-3,3.4);C(ink,-7,-3,1.7);C(ink,7,-3,1.7);C(ink,0,9,3);} }
+    else if(kind==='bandit'){ P(body,[-19,16,-15,-14,0,-22,15,-14,19,16]);
+      P(lite,[-15,2,15,2,13,14,-13,14]); if(!sil){C(ink,-6,-4,2.2);C(ink,6,-4,2.2);} }
+    else if(kind==='yokai'){ P(lite,[-13,-12,-24,-26,-5,-18]); P(lite,[13,-12,24,-26,5,-18]);
+      C(body,0,0,18); if(!sil){C('#ffe9a8',-7,-3,3.6);C('#ffe9a8',7,-3,3.6);
+      P('#fff',[-7,8,-3,8,-5,15]);P('#fff',[7,8,3,8,5,15]);} }
+    else if(kind==='robot'){ P(body,[-16,-14,16,-14,16,16,-16,16]); L(0,-14,0,-24);
+      C(lite,0,-26,4); if(!sil){P('#bfeaf5',[-11,-6,-2,-6,-2,2,-11,2]);
+      P('#bfeaf5',[2,-6,11,-6,11,2,2,2]); L(-8,10,8,10,3,ink);} }
+    else if(kind==='alien'){ x.beginPath(); x.ellipse(0,-2,15,21,0,0,7);
+      x.fillStyle=body; x.fill(); x.strokeStyle=ink; x.stroke();
+      if(!sil){ x.beginPath(); x.ellipse(-6,-4,4.4,7,-.5,0,7); x.fillStyle='#10201a'; x.fill();
+        x.beginPath(); x.ellipse(6,-4,4.4,7,.5,0,7); x.fill(); L(-3,12,3,12,2.6,ink);} }
+    else if(kind==='priest'||kind==='nun'||kind==='person'){
+      P(body,[-15,24,-9,-2,9,-2,15,24]); C(sil?body:'#f2c79b',0,-12,10);
+      if(kind==='priest'){ P('#f7ecd2',[-6,2,6,2,3,18,-3,18]); if(!sil){L(0,6,0,15,2.6,'#b8860b');L(-3,9,3,9,2.6,'#b8860b');} }
+      if(kind==='nun'){ x.beginPath(); x.arc(0,-12,13,Math.PI,0); x.lineTo(13,2); x.lineTo(-13,2);
+        x.closePath(); x.fillStyle=body; x.fill(); x.strokeStyle=ink; x.stroke();
+        C(sil?body:'#f2c79b',0,-11,8); }
+      if(!sil&&kind!=='nun'){C(ink,-3.4,-13,1.5);C(ink,3.4,-13,1.5);} }
+    else if(kind==='church'){ P(body,[-16,24,-16,-2,16,-2,16,24]);
+      P('#8a4b32',[-20,-2,0,-20,20,-2]); P('#5d3a22',[-5,24,-5,8,5,8,5,24]);
+      if(!sil){L(0,-20,0,-28,3,'#b8860b');L(-4,-25,4,-25,3,'#b8860b');C('#ffe9a8',0,1,4);} }
+    else if(kind==='house'){ P(body,[-15,22,-15,0,15,0,15,22]);
+      P('#a85f3d',[-19,0,0,-17,19,0]); P('#5d3a22',[-4,22,-4,8,5,8,5,22]); }
+    else if(kind==='farm'){ P(sil?body:'#c9a24d',[-22,20,-14,-4,14,-4,22,20]);
+      L(-14,6,16,6,2.6,sil?ink:'#8a6a24'); L(-17,13,19,13,2.6,sil?ink:'#8a6a24');
+      if(!sil){L(0,-4,0,-20,3,'#5d7a35');C('#e8c97a',0,-22,5);} }
+    else if(kind==='wall'){ P(body,[-22,22,-22,-8,-13,-8,-13,-16,-4,-16,-4,-8,5,-8,5,-16,14,-16,14,-8,22,-8,22,22]);
+      if(!sil){L(-22,4,22,4,2.4,ink);L(-8,-8,-8,22,2.4,ink);L(9,-8,9,22,2.4,ink);} }
+    else if(kind==='rain'){ C(body,-8,-10,11); C(body,8,-12,13); P(body,[-18,-2,18,-2,18,-12,-18,-12]);
+      L(-13,6,-17,18,3.4,sil?ink:'#4a7ab5'); L(0,6,-4,18,3.4,sil?ink:'#4a7ab5');
+      L(13,6,9,18,3.4,sil?ink:'#4a7ab5'); }
+    else if(kind==='sun'){ C(sil?body:'#f2c14e',0,0,13);
+      for(var i=0;i<8;i++){var a=i*Math.PI/4;
+        L(Math.cos(a)*17,Math.sin(a)*17,Math.cos(a)*25,Math.sin(a)*25,3.4,sil?ink:'#d99a26');} }
+    else if(kind==='bolt'){ P(sil?body:'#f2c14e',[4,-26,-12,4,-1,4,-6,26,14,-6,2,-6]); }
+    else if(kind==='heart'){ x.beginPath(); x.moveTo(0,20);
+      x.bezierCurveTo(-26,2,-18,-20,-7,-20); x.bezierCurveTo(-2,-20,0,-15,0,-11);
+      x.bezierCurveTo(0,-15,2,-20,7,-20); x.bezierCurveTo(18,-20,26,2,0,20);
+      x.fillStyle=sil?body:'#c6504a'; x.fill(); x.strokeStyle=ink; x.stroke();
+      if(!sil){L(0,-8,0,8,3,'#fff3d6');L(-5,-3,5,-3,3,'#fff3d6');} }
+    else if(kind==='shield'){ P(body,[-15,-18,15,-18,15,2,0,23,-15,2]);
+      if(!sil){L(0,-18,0,20,2.6,lite);L(-15,-4,15,-4,2.6,lite);} }
+    else if(kind==='leaf'){ x.beginPath(); x.moveTo(0,22);
+      x.bezierCurveTo(-22,8,-18,-16,14,-22); x.bezierCurveTo(18,8,10,20,0,22);
+      x.fillStyle=body; x.fill(); x.strokeStyle=ink; x.stroke(); L(0,22,10,-16,2.6,ink); }
+    else if(kind==='coin'){ C(sil?body:'#e8c97a',0,0,18); C(sil?body:'#f7e3ac',0,0,12);
+      if(!sil){x.fillStyle='#8a6a24';x.font='bold 16px Georgia,serif';
+        x.textAlign='center';x.textBaseline='middle';x.fillText('金',0,1);} }
+    else if(kind==='compass'){ C(body,0,0,19); P(sil?body:'#c6504a',[0,-15,5,0,0,4,-5,0]);
+      P('#f7ecd2',[0,15,5,0,0,-4,-5,0]); }
+    else if(kind==='scroll'){ P(body,[-13,-20,13,-20,13,20,-13,20]);
+      L(-7,-10,7,-10,2.4,ink); L(-7,-2,7,-2,2.4,ink); L(-7,6,4,6,2.4,ink); }
+    else { /* axe / hammer / tool / herb: crossed implements */
+      L(-14,20,10,-14,5,'#7a5230'); L(14,20,-10,-14,5,'#7a5230');
+      P(body,[-20,-20,-2,-24,2,-12,-14,-8]); P(lite,[20,-20,2,-24,-2,-12,14,-8]); }
+    if(!sil&&(tier==='leader'||tier==='rare')){ /* crown; rare gets a star */
+      P('#e8c97a',[-13,-24,-13,-34,-6,-27,0,-36,6,-27,13,-34,13,-24]);
+      if(tier==='rare')C('#fff3d6',0,-29,3); }
+    x.restore();
+  }
+  function icon(kind,col,acc,sil,tier,size){
+    return '<canvas class="bi-ic" width="'+(size||72)+'" height="'+(size||72)+
+      '" data-kind="'+esc(kind)+'" data-col="'+esc(col||'#7a9a52')+
+      '" data-acc="'+esc(acc||'#e8c97a')+'" data-sil="'+(sil?1:0)+
+      '" data-tier="'+esc(tier||'')+'" aria-hidden="true"></canvas>'; }
+  function paintIcons(){ if(!wrap)return;
+    var cvs=wrap.querySelectorAll('canvas[data-kind]');
+    for(var i=0;i<cvs.length;i++){ var c=cvs[i];
+      draw(c,c.getAttribute('data-kind'),c.getAttribute('data-col'),
+        c.getAttribute('data-acc'),c.getAttribute('data-sil')==='1',
+        c.getAttribute('data-tier')); } }
+
+  /* ---- codex entries ---- */
+  function entries(cat){
+    var pop=num(S.pop,9), out=[], i, f;
+    if(cat==='folk'||cat==='build'||cat==='miracle'){
+      var src=cat==='folk'?FOLK:cat==='build'?BUILD:MIRACLE;
+      var col=cat==='miracle'?'#c9a24d':'#7a9a52';
+      for(i=0;i<src.length;i++) out.push({ name:src[i][0], kind:src[i][1], col:col,
+        acc:'#e8c97a', note:src[i][3],
+        known:knownKeys([src[i][0],cat+'-'+src[i][0]])||pop>=src[i][2] });
+    } else if(cat==='enemy'){
+      for(i=0;i<F.length;i++){ f=F[i]; var fk=factionKnown(f), rk=rareKnown(f);
+        var rows=[[f.minion,'minion','無職小兵，數量最多。',fk],[f.s1,'minion','第一階段。',fk],
+          [f.mid,'mid','第二階段，中堅力量。',fk],[f.leader,'leader','據點領袖，光環全軍。',fk],
+          [f.rare[0],'rare','稀有職業，只現於大據點。',rk&&knownKeys([f.rare[0],f.id+'-rare'])],
+          [f.rare[1],'rare','稀有職業，只現於大據點。',rk&&knownKeys([f.rare[1],f.id+'-rare'])]];
+        for(var j=0;j<rows.length;j++) out.push({ name:f.name+'・'+rows[j][0], kind:f.id,
+          col:f.col, acc:f.acc, tier:rows[j][1], known:rows[j][3],
+          note:f.name+'（'+f.place+'）'+rows[j][2]+f.trait+'，'+f.weak+'。' }); }
+    }
+    return out;
+  }
+  function historyRows(){
+    var h=S.history||S.chronicle||[], out=[], i;
+    if(Array.isArray(h)) for(i=0;i<h.length;i++){ var e=h[i];
+      out.push(typeof e==='string'?{day:'',text:e}:{day:e.day||'',text:e.text||e.title||''}); }
+    if(!out.length) out.push({day:1,text:'子民在荒野立營，神父點起第一盞燈。'});
+    var t=Array.isArray(S.tasks)?S.tasks:[];
+    for(i=0;i<t.length;i++) if(t[i]&&(t[i].done||t[i].completed))
+      out.push({day:t[i].day||'',text:'使命完成：'+(t[i].title||t[i].text||'')});
+    return out.slice(-30).reverse();
+  }
+  function codexProgress(){ var cats=['folk','enemy','build','miracle'],k=0,n=0;
+    for(var i=0;i<cats.length;i++){ var e=entries(cats[i]); n+=e.length;
+      for(var j=0;j<e.length;j++) if(e[j].known)k++; }
+    return {k:k,n:n}; }
+
+  /* ---- views ---- */
+  function bar(label,val,col){ val=clamp(num(val,0),0,100);
+    return '<div class="bi-bar"><span>'+label+'</span><div class="bi-track">'+
+      '<i style="width:'+val+'%;background:'+col+'"></i></div><b>'+Math.round(val)+'</b></div>'; }
+  function viewData(){
+    var tasks=Array.isArray(S.tasks)?S.tasks:[], prog=codexProgress();
+    var found=0; for(var i=0;i<F.length;i++) if(factionKnown(F[i]))found++;
+    var cards=[['子民',num(S.pop,9),'人'],['士氣',num(S.morale,62),''],['信仰',num(S.faith,55),''],
+      ['神聖點數',num(S.points,40),'點'],['日子','第'+num(S.day,1)+'日',esc(S.period||'早')],
+      ['規模',scaleName(),'']];
+    var h='<div class="bi-grid3">';
+    for(i=0;i<cards.length;i++) h+='<div class="bi-stat"><small>'+cards[i][0]+'</small><strong>'+
+      esc(cards[i][1])+'</strong><em>'+esc(cards[i][2])+'</em></div>';
+    h+='</div>'+bar('士氣',S.morale,'#d99a26')+bar('信仰',S.faith,'#b8860b');
+    if(S.oracle) h+='<div class="bi-oracle">「'+esc(S.oracle)+'」<small>— 現行神諭</small></div>';
+    h+='<h3 class="bi-h3">神聖使命</h3>';
+    if(!tasks.length) h+='<p class="bi-dim">暫無使命，子民按日常自主生活。</p>';
+    else { h+='<ul class="bi-tasks">';
+      for(i=0;i<Math.min(tasks.length,8);i++){ var t=tasks[i];
+        var txt=typeof t==='string'?t:(t.title||t.text||'使命');
+        var done=typeof t==='object'&&(t.done||t.completed);
+        h+='<li class="'+(done?'done':'')+'">'+(done?'◆':'◇')+' '+esc(txt)+'</li>'; }
+      h+='</ul>'; }
+    h+='<div class="bi-foot"><span>已發現勢力 '+found+'／5</span><span>圖鑑 '+prog.k+'／'+prog.n+
+      '</span><button class="bi-link" data-act="tab" data-v="intel">看敵方情報 →</button></div>';
+    return h;
+  }
+  function tierName(f,k){ return k==='rare'?(rareKnown(f)?f.rare.join('／'):'稀有職業')
+    :k==='leader'?f.leader:k==='mid'?f.mid+'・'+f.s1:f.minion; }
+  function viewIntel(){
+    var f=findFaction(cur), fk=factionKnown(f), c=counts(f), i=intelOf(f), h='';
+    h+='<div class="bi-chips" role="tablist">';
+    for(var j=0;j<F.length;j++){ var g=F[j], gk=factionKnown(g);
+      h+='<button class="bi-chip'+(g.id===f.id?' on':'')+(gk?'':' dim')+
+        '" data-act="faction" data-v="'+g.id+'">'+(gk?esc(g.name):'？？？')+'</button>'; }
+    h+='</div>';
+    h+='<div class="bi-fhead" style="background:linear-gradient(180deg,'+f.dark+',#171310)">'+
+      icon(fk?f.id:'unknown',f.col,f.acc,!fk,'leader',84)+
+      '<div><strong>'+(fk?esc(f.name):'未知勢力')+'</strong><small>'+
+      (fk?esc(f.place)+'・'+esc(f.trait)+'<br>'+esc(f.weak):'迷霧未散，探索或交易情報方可得知。')+
+      '</small></div></div>';
+    h+='<p class="bi-dim bi-center">強 ▲ 上　·　弱 ▼ 下'+
+      (fk?(c.est?'　·　兵力為估計':'　·　兵力為情報實數')+
+        (i.updatedDay?'　·　情報更新於第'+esc(i.updatedDay)+'日':''):'')+'</p>';
+    h+='<div class="bi-pyr">';
+    for(j=0;j<TIERS.length;j++){ var t=TIERS[j];
+      var known=fk&&(t.k!=='rare'||rareKnown(f));
+      h+='<div class="bi-tier'+(known?'':' sil')+(t.k==='rare'?' rare':'')+
+        '" style="width:'+t.w+'%;background:linear-gradient(180deg,'+
+        (known?f.col:f.dark)+','+f.dark+')">'+
+        icon(known?f.id:'unknown',f.col,f.acc,!known,t.k,64)+
+        '<div class="bi-tmain"><small>'+t.label+'</small><strong>'+
+        (known?esc(tierName(f,t.k)):'？？？')+'</strong><em>'+
+        (known?t.stat:'尚未發現')+'</em></div>'+
+        '<div class="bi-count">'+(known?'×'+c[t.k]:'×？')+'</div></div>'; }
+    h+='</div>';
+    if(fk&&!rareKnown(f)) h+='<p class="bi-dim bi-center">稀有職業未現身——只在大據點出現，一處只得一位。</p>';
+    return h;
+  }
+  function viewCodex(){
+    var tabs=[['folk','子民'],['enemy','敵方'],['build','建築'],['miracle','奇蹟'],['history','歷史']];
+    var h='<div class="bi-chips">';
+    for(var i=0;i<tabs.length;i++) h+='<button class="bi-chip light'+
+      (codexTab===tabs[i][0]?' on':'')+'" data-act="codex" data-v="'+tabs[i][0]+'">'+tabs[i][1]+'</button>';
+    h+='</div>';
+    if(codexTab==='history'){ var rows=historyRows();
+      h+='<ul class="bi-hist">';
+      for(i=0;i<rows.length;i++) h+='<li><b>'+(rows[i].day?'第'+esc(rows[i].day)+'日':'—')+
+        '</b><span>'+esc(rows[i].text)+'</span></li>';
+      return h+'</ul>'; }
+    var e=entries(codexTab), k=0;
+    for(i=0;i<e.length;i++) if(e[i].known)k++;
+    h+='<p class="bi-dim bi-center">已發現 '+k+'／'+e.length+'，點按查看</p><div class="bi-grid4">';
+    for(i=0;i<e.length;i++){ var it=e[i];
+      h+='<button class="bi-card'+(it.known?'':' sil')+'" data-act="card" data-v="'+i+'">'+
+        icon(it.known?it.kind:'unknown',it.col,it.acc,!it.known,it.tier,72)+
+        '<span>'+(it.known?esc(it.name):'？？？')+'</span></button>'; }
+    h+='</div><div class="bi-detail">'+esc(detail||'尚未選取。未發現者只見剪影，探索、成長或經歷後自會顯現。')+'</div>';
+    return h;
+  }
+  function render(){
+    if(!wrap)return;
+    var titles={data:'神之數據',intel:'敵方情報',codex:'圖鑑'};
+    var h='<div class="bi-back" data-act="close"></div><section class="bi-sheet" role="dialog" aria-label="'+
+      titles[tab]+'"><header class="bi-head"><strong>'+titles[tab]+'</strong>'+
+      '<button class="bi-x" data-act="close" aria-label="關閉">×</button></header>'+
+      '<nav class="bi-nav">';
+    var nav=[['data','神之數據'],['intel','敵方情報'],['codex','圖鑑']];
+    for(var i=0;i<nav.length;i++) h+='<button class="'+(tab===nav[i][0]?'on':'')+
+      '" data-act="tab" data-v="'+nav[i][0]+'">'+nav[i][1]+'</button>';
+    h+='</nav><div class="bi-body">'+
+      (tab==='data'?viewData():tab==='intel'?viewIntel():viewCodex())+'</div></section>';
+    wrap.innerHTML=h; wrap.style.display=isOpen?'':'none';
+    var els=wrap.querySelectorAll('[data-act]');
+    for(i=0;i<els.length;i++) els[i].addEventListener('click',onAct);
+    paintIcons();
+  }
+  function onAct(ev){ var el=ev.currentTarget, act=el.getAttribute('data-act'),
+      v=el.getAttribute('data-v');
+    if(act==='close') hide();
+    else if(act==='tab'){ tab=v; detail=''; render(); }
+    else if(act==='faction'){ cur=v; render(); }
+    else if(act==='codex'){ codexTab=v; detail=''; render(); }
+    else if(act==='card'){ var it=entries(codexTab)[+v];
+      detail=it?(it.known?it.name+' — '+it.note:'尚未發現。迷霧之後，或有其蹤影。'):'';
+      render(); }
+  }
+  function open(which){ if(which)tab=which; isOpen=true;
+    if(root)root.style.display=''; render(); }
+  function hide(){ isOpen=false; if(wrap)wrap.style.display='none'; }
+
+  var CSS =
+  '.bi-launch{display:flex;gap:8px;padding:8px}'+
+  '.bi-launch button{flex:1;min-height:46px;border:2.5px solid #5d3a22;border-radius:14px;'+
+  'background:linear-gradient(180deg,#f7e3ac,#e8c97a);color:#38220f;font:700 15px inherit;'+
+  'box-shadow:0 2px 0 #5d3a22;touch-action:manipulation}'+
+  '.bi-wrap{position:fixed;inset:0;z-index:999;font-family:inherit}'+
+  '.bi-back{position:absolute;inset:0;background:rgba(24,16,8,.55)}'+
+  '.bi-sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(540px,100%);'+
+  'max-height:94dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#f7ecd2,#eed9ae);'+
+  'border:3px solid #5d3a22;border-bottom:none;border-radius:22px 22px 0 0;color:#38220f;'+
+  'box-shadow:0 -8px 32px rgba(0,0,0,.4)}'+
+  '@media(min-height:700px){.bi-sheet{bottom:3dvh;border-bottom:3px solid #5d3a22;border-radius:22px}}'+
+  '.bi-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}'+
+  '.bi-head strong{font-size:21px;letter-spacing:.14em}'+
+  '.bi-x{width:44px;height:44px;border:2.5px solid #5d3a22;border-radius:50%;background:#fff3d6;'+
+  'font-size:24px;line-height:1;color:#38220f;touch-action:manipulation}'+
+  '.bi-nav{display:flex;gap:6px;padding:6px 14px}'+
+  '.bi-nav button{flex:1;min-height:44px;border:2.5px solid #5d3a22;border-radius:12px;'+
+  'background:#e6d3a3;color:#5d3a22;font:700 15px inherit;touch-action:manipulation}'+
+  '.bi-nav button.on{background:linear-gradient(180deg,#8a5a2b,#6e451f);color:#ffe9a8}'+
+  '.bi-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 14px 22px}'+
+  '.bi-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}'+
+  '.bi-stat{background:#fff8e6;border:2.5px solid #8a6a3d;border-radius:14px;text-align:center;padding:8px 2px}'+
+  '.bi-stat small{display:block;color:#7a5a30;font-size:12px}.bi-stat strong{font-size:20px}'+
+  '.bi-stat em{font-style:normal;color:#7a5a30;font-size:12px;margin-left:2px}'+
+  '.bi-bar{display:flex;align-items:center;gap:8px;margin:7px 2px;font-size:14px}'+
+  '.bi-track{flex:1;height:14px;border:2px solid #5d3a22;border-radius:8px;background:#d9c48f;overflow:hidden}'+
+  '.bi-track i{display:block;height:100%;border-radius:6px}'+
+  '.bi-oracle{margin:12px 0;padding:10px 12px;background:#fff3d6;border-left:5px solid #b8860b;'+
+  'border-radius:8px;font-size:15px}.bi-oracle small{display:block;color:#7a5a30;margin-top:3px}'+
+  '.bi-h3{margin:14px 0 6px;font-size:16px;letter-spacing:.1em}'+
+  '.bi-tasks,.bi-hist{list-style:none;margin:0;padding:0}'+
+  '.bi-tasks li{padding:9px 10px;background:#fff8e6;border:2px solid #c9ab6d;border-radius:10px;margin:6px 0}'+
+  '.bi-tasks li.done{opacity:.55;text-decoration:line-through}'+
+  '.bi-dim{color:#7a5a30;font-size:13px}.bi-center{text-align:center}'+
+  '.bi-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;'+
+  'font-size:13px;color:#5d3a22}.bi-link{border:none;background:none;color:#8a5a1b;'+
+  'font:700 14px inherit;min-height:44px;touch-action:manipulation}'+
+  '.bi-chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}'+
+  '.bi-chip{flex:1 0 auto;min-height:44px;padding:0 12px;border:2.5px solid #38220f;border-radius:999px;'+
+  'background:#3a2c33;color:#e8dcc3;font:700 14px inherit;touch-action:manipulation}'+
+  '.bi-chip.light{background:#e6d3a3;color:#5d3a22;border-color:#5d3a22}'+
+  '.bi-chip.on{background:linear-gradient(180deg,#a33b32,#7c2a24);color:#ffe9a8}'+
+  '.bi-chip.light.on{background:linear-gradient(180deg,#8a5a2b,#6e451f)}'+
+  '.bi-chip.dim{opacity:.55}'+
+  '.bi-fhead{display:flex;align-items:center;gap:12px;border:3px solid #38220f;border-radius:16px;'+
+  'padding:8px 14px;color:#f3e2bb}.bi-fhead strong{font-size:20px;display:block}'+
+  '.bi-fhead small{color:#cbb98f;line-height:1.5}'+
+  '.bi-pyr{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:6px}'+
+  '.bi-tier{display:flex;align-items:center;gap:10px;border:3px solid #241708;border-radius:16px;'+
+  'padding:5px 14px 5px 8px;color:#f7ecd2;box-shadow:0 3px 0 rgba(36,23,8,.55);min-height:64px}'+
+  '.bi-tier.rare{border-color:#b8860b;box-shadow:0 0 0 2px #e8c97a,0 3px 0 rgba(36,23,8,.55)}'+
+  '.bi-tier.sil{color:#9a8a70}.bi-ic{flex:none;width:52px;height:52px}'+
+  '.bi-fhead .bi-ic{width:64px;height:64px}'+
+  '.bi-tmain{flex:1;min-width:0}.bi-tmain small{display:block;color:#e8c97a;font-size:11px;letter-spacing:.2em}'+
+  '.bi-tmain strong{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+  '.bi-tmain em{font-style:normal;font-size:12px;opacity:.8}'+
+  '.bi-count{font-size:20px;font-weight:800;color:#ffe9a8}'+
+  '.bi-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}'+
+  '@media(max-width:360px){.bi-grid4{grid-template-columns:repeat(3,1fr)}}'+
+  '.bi-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;'+
+  'background:#fff8e6;border:2.5px solid #8a6a3d;border-radius:14px;color:#38220f;'+
+  'font:700 12px inherit;min-height:92px;touch-action:manipulation}'+
+  '.bi-card span{line-height:1.25;text-align:center;word-break:break-all}'+
+  '.bi-card.sil{background:#2b2118;border-color:#171310;color:#9a8a70}'+
+  '.bi-detail{margin-top:12px;padding:11px 12px;background:#fff3d6;border:2px solid #c9ab6d;'+
+  'border-radius:12px;font-size:14px;line-height:1.6;min-height:48px}'+
+  '.bi-hist li{display:flex;gap:10px;padding:9px 4px;border-bottom:1.5px dashed #c9ab6d;font-size:14px}'+
+  '.bi-hist b{flex:none;color:#8a5a1b}';
+
+  window.BATCH_INTEL = {
+    init: function (el, s, a) {
+      root = el; S = s || {}; api = a || {};
+      if (!S.discovered) S.discovered = {};
+      if (!S.codex) S.codex = {};
+      if (!Array.isArray(S.tasks)) S.tasks = S.tasks || [];
+      el.innerHTML = '<style>' + CSS + '</style>' +
+        '<div class="bi-launch">' +
+        '<button data-launch="data">神之數據</button>' +
+        '<button data-launch="intel">敵方情報</button>' +
+        '<button data-launch="codex">圖鑑</button></div>' +
+        '<div class="bi-wrap" style="display:none"></div>';
+      wrap = el.querySelector('.bi-wrap');
+      var btns = el.querySelectorAll('[data-launch]');
+      for (var i = 0; i < btns.length; i++)
+        btns[i].addEventListener('click', function (ev) {
+          open(ev.currentTarget.getAttribute('data-launch')); });
+      if (typeof document !== 'undefined' && document.addEventListener && !root._biKey) {
+        root._biKey = true;
+        document.addEventListener('keydown', function (e) {
+          if (isOpen && e.key === 'Escape') hide(); });
+      }
+      isOpen = false;
+    },
+    show: function (which) { open(typeof which === 'string' ? which : 'data'); },
+    hide: hide,
+    openIntel: function (faction) { cur = findFaction(faction).id; open('intel'); },
+    openCodex: function (t) { if (t) codexTab = t; open('codex'); },
+    openData: function () { open('data'); },
+    refresh: function () { if (isOpen) render(); }
+  };
+})();
+
+capture("intel");
+
+/* ================= 層切換（懶 init） ================= */
+var LAYERS = ["world", "colony", "church", "intel"];
+var LABELS = {world:"世界", colony:"殖民地", church:"教堂", intel:"圖鑑"};
+var current = null, inited = {};
+
+function switchLayer(name, arg) {
+  if (LAYERS.indexOf(name) < 0) name = "world";
+  if (current && current !== name) {
+    var prev = batches[current];
+    if (prev && typeof prev.hide === "function") {
+      try { prev.hide(); } catch (e) { console.error(e); }
+    }
+  }
+  current = name;
+  LAYERS.forEach(function(l){
+    document.getElementById("view-" + l).classList.toggle("active", l === name);
+  });
+  document.querySelectorAll("#nav button").forEach(function(btn){
+    var on = btn.dataset.layer === name;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+  });
+
+  var el = document.getElementById("view-" + name);
+  var batch = batches[name];
+  if (!batch) { /* 片段未接入時嘅佔位，唔好白畫面 */
+    if (!el.innerHTML) el.innerHTML =
+      '<div class="empty">「' + LABELS[name] + '」尚未接入。<br>此頁靜候子民開拓。</div>';
+    return;
+  }
+  try {
+    if (!inited[name]) { batch.init(el, S, api); inited[name] = true; }
+    if (arg !== undefined && typeof batch.openIntel === "function") batch.openIntel(arg);
+    else if (arg !== undefined && typeof batch.open === "function") batch.open(arg);
+    else if (typeof batch.show === "function") batch.show(arg);
+  } catch (e) {
+    console.error(e);
+    toast("「" + LABELS[name] + "」載入出錯，請重新整理。");
+  }
+  refreshTop();
+}
+window.switchLayer = switchLayer;
+
+document.querySelectorAll("#nav button").forEach(function(btn){
+  btn.addEventListener("click", function(){ switchLayer(btn.dataset.layer); });
+});
+
+/* ================= 日夜循環 =================
+   約 10 分鐘一遊戲日：每時段 150 秒。頁面隱藏時暫停（離線公平）。
+   士氣每時段向「信仰帶動嘅安穩值」緩慢漂移，唔會一跳大變。 */
+var PERIOD_MS = 150000;
+function advancePeriod() {
+  if (document.hidden) return;
+  var i = PERIODS.indexOf(S.period);
+  i = (i + 1) % PERIODS.length;
+  if (i === 0) S.day += 1;
+  S.period = PERIODS[i];
+  var target = Math.min(90, Math.max(20, 35 + S.faith * 0.5));
+  var drift = Math.sign(target - S.morale);
+  if (Math.random() < 0.3) drift += (Math.random() < 0.5 ? -1 : 1);
+  S.morale = Math.min(100, Math.max(0, S.morale + drift));
+  refreshTop();
+  save();
+}
+setInterval(advancePeriod, PERIOD_MS);
+document.addEventListener("visibilitychange", function(){ if (document.hidden) save(); });
+window.addEventListener("pagehide", save);
+
+/* ================= 開局 ================= */
+refreshTop();
+switchLayer("world");
+</script>
+</body>
+</html>
