@@ -1,6 +1,6 @@
 <!doctype html><html lang=zh-HK><meta charset=utf-8>
 <meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no'>
-<title>精細3D人物母版 v2</title>
+<title>20種頭部組件 v3</title>
 <style>
 body{margin:0;background:#dceccb;font-family:-apple-system,sans-serif;color:#3a2c1c;text-align:center;overflow:hidden}
 h1{font-size:20px;margin:9px 8px 2px}p{margin:2px 12px 6px;font-size:13px}
@@ -9,8 +9,8 @@ button.on{background:#9a743f;color:#fff}
 #c{display:block;width:100vw;height:calc(100dvh - 168px);touch-action:none}
 .row{white-space:nowrap;overflow-x:auto;padding:0 6px}
 </style>
-<h1>精細3D人物母版 v2</h1>
-<p id=status>同一骨架六款：頭頸跟隨軀幹郁動。拖動360度，雙指縮放；點名字特寫。</p>
+<h1>20種頭部組件 v3</h1>
+<p id=status>20種頭部獨立組件，同一頸部插座、同一頭大小，合落共用身體。拖動360度；點名字特寫。</p>
 <div class=row id=vars></div>
 <div class=row>
 <button data-act=idle class=on>站立</button><button data-act=walk>行路</button><button data-act=pray>祈禱</button><button data-act=work>工作</button>
@@ -23,10 +23,10 @@ const cv=document.getElementById('c'),renderer=new THREE.WebGLRenderer({canvas:c
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe6f2);scene.fog=new THREE.Fog(0xcfe6f2,25,60);
 const camera=new THREE.PerspectiveCamera(40,1,.1,100);
-let az=.35,pol=1.12,dist=13,spin=false,act='idle',focusX=0;
+let az=.2,pol=1.08,dist=17,spin=false,act='idle',focusX=0,focusZ=-1;
 const target=new THREE.Vector3(0,1.05,0);
-function cam(){dist=Math.max(2.6,Math.min(20,dist));pol=Math.max(.55,Math.min(1.45,pol));
- target.x+=(focusX-target.x)*.08;
+function cam(){dist=Math.max(2.6,Math.min(26,dist));pol=Math.max(.55,Math.min(1.45,pol));
+ target.x+=(focusX-target.x)*.08;target.z+=(focusZ-target.z)*.08;
  camera.position.set(target.x+Math.sin(pol)*Math.sin(az)*dist,Math.cos(pol)*dist+1.05,target.z+Math.sin(pol)*Math.cos(az)*dist);
  camera.lookAt(target);}
 scene.add(new THREE.HemisphereLight(0xfff4dd,0x7d9a5e,.95));
@@ -40,36 +40,59 @@ const sph=(r,w=18,h=14)=>new THREE.SphereGeometry(r,w,h);
 const cyl=(a,b,h,s=12)=>new THREE.CylinderGeometry(a,b,h,s);
 const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
 // ground + pedestals
-const ground=mesh(new THREE.CircleGeometry(11,40),M(0x8fbf6a),0,0,0);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const plaza=mesh(new THREE.CircleGeometry(7.6,36),M(0xd9c49a),0,.012,0);plaza.rotation.x=-Math.PI/2;scene.add(plaza);
+const ground=mesh(new THREE.CircleGeometry(14,40),M(0x8fbf6a),0,0,0);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const plaza=mesh(new THREE.CircleGeometry(10.5,36),M(0xd9c49a),0,.012,0);plaza.rotation.x=-Math.PI/2;scene.add(plaza);
 function label(txt,x,y,z,s=1){const c=document.createElement('canvas');c.width=256;c.height=80;const g=c.getContext('2d');
  g.fillStyle='rgba(255,248,234,.92)';g.strokeStyle='#9a743f';g.lineWidth=5;
  g.beginPath();g.roundRect?g.roundRect(8,10,240,58,24):g.rect(8,10,240,58);g.fill();g.stroke();
  g.fillStyle='#3a2c1c';g.font='bold 34px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,41);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
  sp.position.set(x,y,z);sp.scale.set(1.25*s,.39*s,1);scene.add(sp);return sp;}
-function faceTex(female,old){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+function faceTex(v){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
  g.clearRect(0,0,256,256);g.strokeStyle='#3e3127';g.fillStyle='#3e3127';g.lineCap='round';
- // brows
- g.lineWidth=9;g.beginPath();g.moveTo(62,82);g.quadraticCurveTo(88,72,112,82);g.moveTo(144,82);g.quadraticCurveTo(168,72,194,82);g.stroke();
- // eyes with whites + highlights
- for(const x of[87,169]){g.fillStyle='#fff';g.beginPath();g.ellipse(x,112,19,23,0,0,7);g.fill();
-  g.fillStyle='#4a2f1d';g.beginPath();g.ellipse(x,115,10,14,0,0,7);g.fill();
+ const stern=['guard','hero','fanatic','lumber'].includes(v.id),kid=['boy','girl'].includes(v.id);
+ g.lineWidth=stern?11:9;g.beginPath();
+ if(stern){g.moveTo(60,74);g.lineTo(114,90);g.moveTo(196,74);g.lineTo(142,90);}
+ else{g.moveTo(62,82);g.quadraticCurveTo(88,70,112,82);g.moveTo(144,82);g.quadraticCurveTo(168,70,194,82);}g.stroke();
+ for(const x of[87,169]){g.fillStyle='#fff';g.beginPath();g.ellipse(x,112,kid?22:19,kid?26:23,0,0,7);g.fill();
+  g.fillStyle=v.id==='fanatic'?'#8a2a1e':'#4a2f1d';g.beginPath();g.ellipse(x,115,kid?12:10,kid?16:14,0,0,7);g.fill();
   g.fillStyle='#fff';g.beginPath();g.arc(x-4,108,4,0,7);g.fill();}
- if(female){g.strokeStyle='#3e3127';g.lineWidth=5;for(const x of[70,186]){g.beginPath();g.moveTo(x,96);g.lineTo(x+(x<128?-9:9),88);g.stroke();}}
- // nose + mouth + cheeks
+ if(v.female){g.strokeStyle='#3e3127';g.lineWidth=5;for(const x of[70,186]){g.beginPath();g.moveTo(x,96);g.lineTo(x+(x<128?-9:9),88);g.stroke();}}
  g.strokeStyle='#b97a4e';g.lineWidth=6;g.beginPath();g.moveTo(128,122);g.quadraticCurveTo(120,142,130,148);g.stroke();
- g.strokeStyle='#8a4b3a';g.lineWidth=7;g.beginPath();g.arc(128,158,20,.25,Math.PI-.25);g.stroke();
+ g.strokeStyle='#8a4b3a';g.lineWidth=7;g.beginPath();
+ if(v.id==='merchant'||kid)g.arc(128,154,24,.15,Math.PI-.15);
+ else if(stern){g.moveTo(108,170);g.lineTo(148,170);}
+ else g.arc(128,158,20,.25,Math.PI-.25);g.stroke();
  g.fillStyle='rgba(232,130,110,.45)';for(const x of[58,198]){g.beginPath();g.ellipse(x,150,20,12,0,0,7);g.fill();}
- if(old){g.strokeStyle='rgba(120,90,60,.7)';g.lineWidth=4;for(const y of[62,72]){g.beginPath();g.moveTo(88,y);g.quadraticCurveTo(128,y-7,168,y);g.stroke();}}
+ if(kid||v.id==='herbalist'){g.fillStyle='rgba(140,90,50,.8)';for(const[x,y]of[[66,138],[78,146],[190,138],[178,146],[128,140]]) {g.beginPath();g.arc(x,y,3,0,7);g.fill();}}
+ if(v.old){g.strokeStyle='rgba(120,90,60,.7)';g.lineWidth=4;for(const y of[60,70]){g.beginPath();g.moveTo(88,y);g.quadraticCurveTo(128,y-7,168,y);g.stroke();}
+  g.beginPath();g.moveTo(70,150);g.quadraticCurveTo(84,164,76,178);g.moveTo(186,150);g.quadraticCurveTo(172,164,180,178);g.stroke();}
+ if(v.id==='explorer'){g.strokeStyle='rgba(160,80,60,.85)';g.lineWidth=5;g.beginPath();g.moveTo(184,128);g.lineTo(196,154);g.stroke();}
+ if(v.id==='fanatic'){g.strokeStyle='#c65b4e';g.lineWidth=6;g.beginPath();g.moveTo(128,52);g.lineTo(128,78);g.moveTo(114,64);g.lineTo(142,64);g.stroke();}
+ if(['oldman','oldwoman','herbalist'].includes(v.id)){g.strokeStyle='#5e4a2e';g.lineWidth=5;
+  for(const x of[87,169]){g.beginPath();g.arc(x,112,30,0,7);g.stroke();}g.beginPath();g.moveTo(117,112);g.lineTo(139,112);g.stroke();}
  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
 const VARIANTS=[
  {id:'male',name:'男村民',skin:0xf2c79b,hair:0x5e3f24,shirt:0xe8dcc0,vest:0x7a5230,pants:0x6b7a5e,shoes:0x4a3421,band:0xc65b4e},
- {id:'female',name:'女村民',female:1,skin:0xf6cfA6,hair:0x6b3f22,shirt:0xf4ead2,dress:0x9a5a6a,apron:0xf8f2e2,shoes:0x5e3f24,band:0xe8c877},
- {id:'priest',name:'神父',skin:0xf2c79b,hair:0x8a7a68,shirt:0xf8f2e2,robe:0x6a4a7a,trim:0xe8c877,shoes:0x3e3127,old:1},
+ {id:'female',name:'女村民',female:1,skin:0xf6cfa6,hair:0x6b3f22,shirt:0xf4ead2,dress:0x9a5a6a,apron:0xf8f2e2,shoes:0x5e3f24,band:0xe8c877},
+ {id:'boy',name:'男童',kid:1,skin:0xf6cfa6,hair:0x7a4a26,shirt:0xa8c8a0,vest:0x5f7a8a,pants:0x8a6f4a,shoes:0x5e3f24},
+ {id:'girl',name:'女童',kid:1,female:1,skin:0xf8d8b0,hair:0x8a4a26,shirt:0xf8f2e2,dress:0xe8a0b0,apron:0xfff8ea,shoes:0x7a4a3a},
+ {id:'teen',name:'少年',skin:0xf2c79b,hair:0x2e2118,shirt:0xd9e2ea,vest:0x4a6a8a,pants:0x5e5248,shoes:0x3e3127,band:0x4a8a9a},
+ {id:'teengirl',name:'少女',female:1,skin:0xf8d8b0,hair:0x4a2a18,shirt:0xf4ead2,dress:0x7a9a6a,apron:0xf8f2e2,shoes:0x5e3f24},
+ {id:'oldman',name:'老翁',old:1,skin:0xe8b890,hair:0xd8d2c8,shirt:0xd9cbb0,vest:0x6a5a48,pants:0x5e5248,shoes:0x3e3127},
+ {id:'oldwoman',name:'老婦',old:1,female:1,skin:0xf0c4a0,hair:0xd8d2c8,shirt:0xe8dcc0,dress:0x6a5a7a,apron:0xf0e6d2,shoes:0x3e3127},
+ {id:'priest',name:'神父',old:1,skin:0xf2c79b,hair:0x8a7a68,shirt:0xf8f2e2,robe:0x6a4a7a,trim:0xe8c877,shoes:0x3e3127},
  {id:'nun',name:'修女',female:1,skin:0xf6cfa6,hair:0x4a3421,shirt:0xf8f2e2,dress:0x4a4a5e,apron:0xf8f2e2,shoes:0x3e3127,veil:1},
  {id:'farmer',name:'農夫',skin:0xd99a6c,hair:0x3e2a18,shirt:0xd9c49a,vest:0x5f7a3a,pants:0x7a6248,shoes:0x4a3421,hat:1},
- {id:'guard',name:'守衛',skin:0xf2c79b,hair:0x2e2118,shirt:0xb8c0c8,vest:0x5a6a7a,pants:0x4a4a52,shoes:0x2e2118,helm:1}];
+ {id:'guard',name:'守衛',skin:0xf2c79b,hair:0x2e2118,shirt:0xb8c0c8,vest:0x5a6a7a,pants:0x4a4a52,shoes:0x2e2118,helm:1},
+ {id:'merchant',name:'商販',skin:0xe8b078,hair:0x2e2118,shirt:0xf0d9a8,vest:0x8a3a4a,pants:0x5e4a6a,shoes:0x4a2a3a},
+ {id:'herbalist',name:'藥師',female:1,skin:0xf0c4a0,hair:0x5a6a3a,shirt:0xeef2da,dress:0x5f8a5a,apron:0xf8f2e2,shoes:0x4a5230},
+ {id:'explorer',name:'探索者',skin:0xd99a6c,hair:0x4a3421,shirt:0xc8b890,vest:0x6a5a3a,pants:0x5e5240,shoes:0x3e2a18},
+ {id:'craftsman',name:'工匠',skin:0xe8b890,hair:0x3a2a1c,shirt:0xd8c8b0,vest:0x7a4a2e,pants:0x5a4a3a,shoes:0x3e2a18},
+ {id:'lumber',name:'伐木工',skin:0xd99a6c,hair:0x6a3a1e,shirt:0xb85a4a,vest:0x5e3f24,pants:0x4a5a42,shoes:0x2e2118},
+ {id:'mason',name:'石匠',skin:0xe8c4a0,hair:0x8a8078,shirt:0xd8d2c8,vest:0x7d8a96,pants:0x6a6a62,shoes:0x4a4238},
+ {id:'hero',name:'英雄',skin:0xf2c79b,hair:0xe8c877,shirt:0xf8f2e2,vest:0xc8d2da,pants:0x4a5a7a,shoes:0x5e3f24},
+ {id:'fanatic',name:'狂信徒',skin:0xe8c4a0,hair:0x1e1812,shirt:0xe8dcc0,robe:0x8a2a2a,trim:0xe8c877,shoes:0x2e1812}];
 function limb(mat,r,len){const g=new THREE.Group();const m=mesh(cyl(r*.82,r,len,10),mat,0,-len/2,0,true);g.add(m);return g;}
 function build(v){
  const root=new THREE.Group(),body=new THREE.Group();root.add(body);
@@ -118,7 +141,7 @@ function build(v){
  const jaw=mesh(sph(.17),skin,0,-.13,.05);jaw.scale.set(.9,.75,.85);head.add(jaw);
  for(const s of[-1,1]){const ear=mesh(sph(.055),skin,.215*s,-.02,0);ear.scale.set(.5,1,.75);head.add(ear);}
  const face=new THREE.Mesh(new THREE.PlaneGeometry(.36,.36),
-  new THREE.MeshBasicMaterial({map:faceTex(v.female,v.old),transparent:true}));
+  new THREE.MeshBasicMaterial({map:faceTex(v),transparent:true}));
  face.position.set(0,.01,.218);head.add(face);
  const nose=mesh(sph(.035),M(0xe0a878),0,-.045,.235);nose.scale.set(.8,1.15,.8);head.add(nose);
  // hair cap + fringe
@@ -141,6 +164,41 @@ function build(v){
   head.add(mesh(new THREE.TorusGeometry(.22,.03,8,22),M(0x4a4a5e),0,.15,.01));}
  if(v.id==='priest'){head.add(mesh(cyl(.15,.17,.14,12),M(0x6a4a7a),0,.26,0,true));
   head.add(mesh(box(.035,.16,.02),M(0xe8c877),0,.3,.16));}
+ // --- 20 head modules: distinct hair/hat/expression on same socket ---
+ const beardIds={male:.16,oldman:.2,merchant:.11,craftsman:.14,lumber:.22,mason:.1,explorer:.09};
+ if(beardIds[v.id]&&v.id!=='male'){const b=mesh(sph(beardIds[v.id]),hair,0,-.2,.09);b.scale.set(.95,1.05,.72);head.add(b);head.add(face);}
+ if(v.id==='merchant'){const mo=mesh(box(.2,.05,.05),hair,0,-.1,.24);head.add(mo);
+  const tur=mesh(new THREE.TorusGeometry(.21,.085,10,20),M(0xe8c877),0,.19,0,true);tur.rotation.x=Math.PI/2-.15;head.add(tur);
+  head.add(mesh(sph(.14),M(0xd9a84e),0,.25,-.02,true));
+  const ear=mesh(new THREE.TorusGeometry(.045,.012,6,14),M(0xe8c877),.24,-.09,0);head.add(ear);}
+ if(v.id==='boy'){const cp=mesh(sph(.24,16,10),M(0x5f8a5a),0,.13,-.02,true);cp.scale.set(.95,.62,.95);head.add(cp);
+  const pk=mesh(box(.24,.03,.16),M(0x4a6a42),0,.14,.27,true);head.add(pk);}
+ if(v.id==='girl'){for(const sd of[-1,1]){head.add(mesh(sph(.1),hair,.22*sd,.16,-.05,true));
+   const rb=mesh(box(.07,.16,.03),M(0xc65b8a),.24*sd,.02,.08);rb.rotation.z=.4*sd;head.add(rb);}}
+ if(v.id==='teengirl'){for(let i=0;i<5;i++)head.add(mesh(sph(.065-i*.005),hair,-.21,-.1-i*.13,.02));
+  const fl=mesh(sph(.055),M(0xe88ab0),.19,.2,.14,true);head.add(fl);head.add(mesh(sph(.03),M(0xe8c877),.19,.2,.19));}
+ if(v.id==='oldwoman'){head.add(mesh(sph(.11),hair,0,.24,-.14,true));
+  const sh=mesh(cyl(.24,.36,.34,14),M(0x9a8ab0),0,-.2,-.08,true);sh.scale.z=.88;head.add(sh);
+  const cut2=mesh(sph(.225,18,14),skin,0,-.02,.06);cut2.scale.set(.88,.95,.9);head.add(cut2);head.add(face);head.add(nose);}
+ if(v.id==='herbalist'){const wr=mesh(new THREE.TorusGeometry(.225,.035,8,22),M(0x5f8a3a),0,.16,0);wr.rotation.x=Math.PI/2-.2;head.add(wr);
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const lf=mesh(sph(.045),M(i%2?0x7ab04a:0xe8e2b0),Math.cos(a)*.23,.16+Math.sin(a)*.05,Math.sin(a)*.2);lf.scale.set(1,.5,1.6);head.add(lf);}
+  head.add(mesh(sph(.1),hair,0,.22,-.18,true));}
+ if(v.id==='explorer'){const hood=mesh(cyl(.21,.33,.5,14),M(0x6a7a4a),0,-.02,-.1,true);hood.scale.z=.9;head.add(hood);
+  const cut3=mesh(sph(.225,18,14),skin,0,-.02,.06);cut3.scale.set(.88,.95,.9);head.add(cut3);head.add(face);head.add(nose);
+  for(const sd of[-1,1]){const gg=mesh(cyl(.07,.07,.04,14),M(0x8a6a3a),.1*sd,.24,.17,true);gg.rotation.x=Math.PI/2;head.add(gg);
+   const gl=mesh(cyl(.05,.05,.045,14),M(0xa8d8e8),.1*sd,.24,.18);gl.rotation.x=Math.PI/2;head.add(gl);}}
+ if(v.id==='craftsman'){const bd=mesh(new THREE.TorusGeometry(.23,.05,8,22),M(0x4a6a8a),0,.15,0);bd.rotation.x=Math.PI/2-.12;head.add(bd);
+  head.add(mesh(box(.09,.2,.03),M(0x4a6a8a),.22,-.02,-.12));}
+ if(v.id==='lumber'){const fh=mesh(cyl(.24,.26,.18,14),M(0x8a6a4a),0,.2,0,true);head.add(fh);
+  for(const sd of[-1,1])head.add(mesh(box(.07,.24,.16),M(0x6a4a2e),.24*sd,.02,0,true));}
+ if(v.id==='mason'){head.add(mesh(cyl(.17,.2,.12,14),M(0xb8b0a0),0,.24,0,true));
+  head.add(mesh(cyl(.27,.28,.03,18),M(0x9a9488),0,.18,0,true));}
+ if(v.id==='hero'){const ci=mesh(new THREE.TorusGeometry(.23,.03,8,24),M(0xe8c877),0,.17,0);ci.rotation.x=Math.PI/2-.15;head.add(ci);
+  head.add(mesh(sph(.045),M(0xc65b4e),0,.17,.23,true));
+  const pl=mesh(box(.06,.34,.1),M(0xe8e2d2),0,.38,-.08,true);pl.rotation.x=-.35;head.add(pl);}
+ if(v.id==='fanatic'){const hd=mesh(cyl(.2,.36,.58,14),M(0x5e1e1e),0,-.04,-.1,true);hd.scale.z=.9;head.add(hd);
+  const cut4=mesh(sph(.225,18,14),skin,0,-.02,.06);cut4.scale.set(.88,.95,.9);head.add(cut4);head.add(face);head.add(nose);}
+ if(v.kid){root.scale.setScalar(.84);head.scale.setScalar(1/.84);}
  // tools in right hand area
  const tool=new THREE.Group();tool.position.set(-.34,1.02,.18);body.add(tool);
  if(v.id==='farmer'){const h=mesh(cyl(.025,.025,1.05,8),M(0x7a5230),0,-.25,0);h.rotation.z=.5;tool.add(h);
@@ -155,13 +213,24 @@ function build(v){
   tool.add(mesh(box(.04,.2,.02),M(0xe8c877),.35,-.05,.14));}
  if(v.id==='female'){const bk=mesh(cyl(.2,.15,.26,12),M(0x9a6f42),.05,-.42,.12,true);tool.add(bk);
   for(let i=0;i<5;i++)tool.add(mesh(sph(.055),M(i%2?0xc65b4e:0xe8c877),-.08+(i%3)*.09,-.26,.1+((i/3)|0)*.08));}
+ if(v.id==='merchant')tool.add(mesh(box(.34,.26,.12),M(0x8a5a2e),.3,-.3,.1,true));
+ if(v.id==='herbalist'){tool.add(mesh(cyl(.14,.11,.3,10),M(0x5f8a5a),.32,-.35,.08,true));tool.add(mesh(sph(.09),M(0x7ab04a),.32,-.16,.08));}
+ if(v.id==='explorer')tool.add(mesh(box(.36,.48,.18),M(0x7a6248),.05,-.05,-.42,true));
+ if(v.id==='craftsman'){const hh=mesh(cyl(.025,.025,.55,8),M(0x7a5230),-.05,-.25,.1);hh.rotation.z=.4;tool.add(hh);tool.add(mesh(box(.24,.09,.09),M(0x9aa8b4),.06,-.48,.1,true));}
+ if(v.id==='lumber'){const ah=mesh(cyl(.03,.03,.9,8),M(0x7a5230),0,-.2,.1);ah.rotation.z=.35;tool.add(ah);const ax=mesh(box(.3,.22,.04),M(0xb8c4cc),.18,-.58,.1,true);ax.rotation.z=.35;tool.add(ax);}
+ if(v.id==='mason')tool.add(mesh(box(.26,.04,.18),M(0xc8d2da),.1,-.42,.14,true));
+ if(v.id==='hero'){tool.add(mesh(box(.07,.85,.03),M(0xd8e4ec),-.08,-.05,.14,true));tool.add(mesh(box(.24,.05,.05),M(0xe8c877),-.08,-.48,.14));
+  const cape=mesh(box(.52,.95,.04),M(0x8a2a3a),0,.35,-.42,true);cape.rotation.x=.12;body.add(cape);}
+ if(v.id==='fanatic'){tool.add(mesh(cyl(.05,.06,.3,10),M(0xf8f2e2),.3,-.3,.12,true));tool.add(mesh(sph(.05),M(0xffb84a),.3,-.1,.12));}
+ if(v.kid)tool.add(mesh(sph(.11),M(v.id==='girl'?0xe88ab0:0x7ab0d8),.25,-.35,.1,true));
  root.userData={body,torso,neck,head,arms,legs,tool,v};
  return root;}
-const chars=VARIANTS.map((v,i)=>{const ch=build(v);ch.position.x=(i-2.5)*1.9;scene.add(ch);
- const ped=mesh(cyl(.62,.72,.14,22),M(0xcbbfa8),ch.position.x,.07,0,true);scene.add(ped);
- ch.position.y=.14;label(v.name,ch.position.x,2.32,0);return ch;});
+const chars=VARIANTS.map((v,i)=>{const ch=build(v);const col=i%10,row=(i/10)|0;
+ ch.position.set((col-4.5)*1.65,.14,row?1.15:-1.35);scene.add(ch);
+ const ped=mesh(cyl(.58,.68,.14,22),M(0xcbbfa8),ch.position.x,.07,ch.position.z,true);scene.add(ped);
+ label(v.name,ch.position.x,2.25,ch.position.z,.9);return ch;});
 // proportion ruler at left
-(function(){const x=-6.15,pts=[[0,'腳底'],[.92,'腰'],[1.35,'肩'],[1.82,'頭頂＝4頭身']];
+(function(){const x=-8.6,pts=[[0,'腳底'],[.92,'腰'],[1.35,'肩'],[1.82,'頭頂＝4頭身']];
  const line=mesh(cyl(.018,.018,1.82,6),M(0x3e3127),x,1.05,0);scene.add(line);
  for(const[y,t]of pts){scene.add(mesh(box(.34,.025,.025),M(0xc65b4e),x,y+.14,0));label(t,x-.15,y+.14,0,.62);}})();
 function pose(ch,t,i){const u=ch.userData,s=Math.sin(t*5.2+i*1.3),c=Math.cos(t*5.2+i*1.3);
@@ -184,13 +253,13 @@ function pose(ch,t,i){const u=ch.userData,s=Math.sin(t*5.2+i*1.3),c=Math.cos(t*5
 // controls
 const varsEl=document.getElementById('vars');
 VARIANTS.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v.name;
- b.onclick=()=>{focusX=(i-2.5)*1.9;dist=3.4;document.querySelectorAll('#vars button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ b.onclick=()=>{focusX=((i%10)-4.5)*1.65;focusZ=i<10?-1.35:1.15;dist=3.2;az=.15;document.querySelectorAll('#vars button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
   document.getElementById('bLine').classList.remove('on');
   document.getElementById('status').textContent=v.name+'特寫：拖動360度睇面形、衣服、工具；按全員列隊返。';};
  varsEl.appendChild(b);});
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{act=b.dataset.act;
  document.querySelectorAll('[data-act]').forEach(x=>x.classList.toggle('on',x===b));});
-document.getElementById('bLine').onclick=e=>{focusX=0;dist=13;az=.35;e.target.classList.add('on');
+document.getElementById('bLine').onclick=e=>{focusX=0;focusZ=-1;dist=17;az=.2;e.target.classList.add('on');
  document.querySelectorAll('#vars button').forEach(x=>x.classList.remove('on'));};
 document.getElementById('bSpin').onclick=e=>{spin=!spin;e.target.classList.toggle('on',spin);};
 let drag=null,pinch=0;
