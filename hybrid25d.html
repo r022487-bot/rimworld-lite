@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>混合2.5D試驗 v16 步速試驗 80格測試</title>
+<title>混合2.5D試驗 v17 開合步 80格測試</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#f3e8cf;font-family:"PingFang HK","Microsoft JhengHei",sans-serif;color:#f3e6cf}
@@ -22,18 +22,18 @@ footer{padding:7px 10px;background:#efe0bd;font-size:12.5px;color:#7a6238;line-h
 #debugHud{position:absolute;left:8px;bottom:8px;background:rgba(20,16,10,.78);color:#ffe9b8;padding:6px 9px;border-radius:8px;font:11px/1.5 monospace;pointer-events:none;display:none;white-space:pre;z-index:4}
 #gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(43,33,24,.85);font-size:16px;z-index:5;text-align:center;padding:20px}
 </style></head><body><div id="app">
-<header><b>混合2.5D v16 · 步速試驗</b>
+<header><b>混合2.5D v17 · 開合步</b>
 <button data-scale="0" class="sc on">營</button><button data-scale="1" class="sc">村</button><button data-scale="2" class="sc">鎮</button><button data-scale="3" class="sc">城</button>
 <button data-dir="agri" class="dir on">農</button><button data-dir="trade" class="dir">貿</button><button data-dir="faith" class="dir">信</button><button data-dir="war" class="dir">戰</button>
 <button id="expand">開拓</button><button id="debugBtn">路徑</button><button id="battle">戰鬥模擬</button><button id="reset">重置</button><button id="timeBtn">早</button><span id="fps">-- FPS</span></header>
-<div id="stage"><div id="stat">v16 · 載入圖集……</div><div id="debugHud"></div><div id="gate">載入中……</div></div>
-<footer>v16 試驗（假數據，未接入主遊戲）：圖集連通主體提取；裙腳重建、淡色主體保留、面部亮度、人物比例統一；營地十二件重組；市民0.44格/秒、步長1.1格、完整4幀循環2.5秒（每幀0.625秒、每腳1.25秒）、守衛0.55、敵方0.4，面向鎖死移動段。保留四規模四方向、開拓、四時段漸變光、粒子上限100。拖動平移、雙指縮放、輕點人物選取。Three.js CDN，離線不可用。</footer>
+<div id="stage"><div id="stat">v17 · 載入圖集……</div><div id="debugHud"></div><div id="gate">載入中……</div></div>
+<footer>v17 試驗（假數據，未接入主遊戲）：市民男女連貫圖開合步131313，完整循環1.6秒、步長1.1格、市民0.6875格/秒距離驅動，停低合腳，轉向左右倒轉；腳底深度遮擋、門口入屋、標籤避面、入屋隱藏標籤血條。保留四規模四方向、開拓、四時段漸變光。拖動平移、雙指縮放、輕點人物選取。Three.js CDN，離線不可用。</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="hybrid-v16-assets.js?v=16"></script>
+<script src="hybrid-v17-assets.js?v=17"></script>
 <script>
 "use strict";
-const ASSETS=window.HYBRID_V16_ASSETS||window.HYBRID_V15_ASSETS||{};
+const ASSETS=window.HYBRID_V17_ASSETS||window.HYBRID_V16_ASSETS||{};
 const PROF_GENDER=['m','f','m','f','m','f','f','m','m'];
 const PROF_COLOR=[0x7fae56,0x5d8a4a,0x9a8a76,0xb07a4a,0x6a9ab0,0x7a8ab0,0x8ab07a,0xd98a4b,0xe3c36a];
 const PROF=["農夫","伐木工","石匠","工匠","探索者","守衛","藥師","商販","神父"];
@@ -50,7 +50,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
    no sliding, no collision cancel: a unit is always exactly on its
    current segment, moving toward its target node or standing still. */
 const SegmentMover=(()=>{
-  const ARRIVE=.12,STEP_LENGTH=1.1; /* v16: stride 1.1 cells/4 frames; citizen 0.44/s = 2.5s cycle, frame .625s, foot 1.25s */
+  const ARRIVE=.12,STEP_LENGTH=1.1,CYCLE_STEPS=6; /* v17 open-close 131313: 6 steps/1.1 cells; citizen 1.1/1.6=0.6875/s, full cycle 1.6s distance-driven */
   function createGraph(){return{nodes:[],byKey:new Map()}}
   function addNode(g,x,z,type,key){
     key=key||((type||'road')+':'+x.toFixed(2)+','+z.toFixed(2));
@@ -108,7 +108,7 @@ const SegmentMover=(()=>{
   }
   let _mid=0;
   function createMover(o){
-    return{id:++_mid,x:o.x,z:o.z,speed:o.speed||0.44,prio:o.prio||2,
+    return{id:++_mid,x:o.x,z:o.z,speed:o.speed||0.6875,prio:o.prio||2,
       nodeId:o.nodeId===undefined?null:o.nodeId,nodeKey:o.nodeKey||null,
       queue:[],seg:null,waitT:0,walkDist:0,frame:0,moving:false,arrived:true,
       facing:{mode:'front',flip:1,dx:0,dz:1}};
@@ -166,7 +166,7 @@ const SegmentMover=(()=>{
     if(remain<=ARRIVE){
       const mx=seg.toX-m.x,mz=seg.toZ-m.z;
       m.x=seg.toX;m.z=seg.toZ;m.walkDist+=Math.hypot(mx,mz);
-      m.frame=Math.floor(m.walkDist/(STEP_LENGTH/4))%4;
+      m.frame=Math.floor(m.walkDist/(STEP_LENGTH/CYCLE_STEPS))%CYCLE_STEPS;
       m.nodeId=seg.nodeId;m.nodeKey=seg.toKey;m.queue.shift();m.seg=null;
       m.arrived=!m.queue.length;
       return{moved:Math.hypot(mx,mz),dx:mx,dz:mz,waiting:false,arrived:m.arrived};
@@ -174,7 +174,7 @@ const SegmentMover=(()=>{
     const stepDist=Math.min(m.speed*dt,remain);
     const mx=seg.dirX*stepDist,mz=seg.dirZ*stepDist;
     m.x+=mx;m.z+=mz;seg.prog+=stepDist;m.walkDist+=stepDist;
-    m.frame=Math.floor(m.walkDist/(STEP_LENGTH/4))%4; /* feet by distance */
+    m.frame=Math.floor(m.walkDist/(STEP_LENGTH/CYCLE_STEPS))%CYCLE_STEPS; /* feet by distance */
     m.moving=true;
     if(seg.len-seg.prog<=1e-9){
       m.nodeId=seg.nodeId;m.nodeKey=seg.toKey;m.queue.shift();m.seg=null;
@@ -182,7 +182,7 @@ const SegmentMover=(()=>{
     }
     return{moved:stepDist,dx:mx,dz:mz,waiting:false,arrived:m.arrived};
   }
-  return{ARRIVE,STEP_LENGTH,createGraph,addNode,link,nearest,findPath,
+  return{ARRIVE,STEP_LENGTH,CYCLE_STEPS,createGraph,addNode,link,nearest,findPath,
          facingFor,createMover,setPath,clear,step};
 })();
 /* SEGMENT_MOVER_CORE_END */
@@ -572,7 +572,7 @@ function makeTent(){
   [[-1.55,-1.1],[1.55,-1.1],[-1.55,1.1],[1.55,1.1]].forEach(p=>{
     const pole=cyl(.05,.05,1.7,5,tileMat(TILE.darkwood,1,1,0x6b4a32),p[0],.85,p[1]);
     pole.rotation.z=p[0]>0?.18:-.18;g.add(pole)});
-  g.add(box(.62,.95,.07,tileMat(TILE.eDoor,1,1,0xcbb59a),0,.48,1.58));
+  g.add(box(.85,1.65,.07,tileMat(TILE.eDoor,1,1,0xcbb59a),0,.83,1.58)); /* v17 door fits person */
   g.add(blob(2.0,0,0,.26));return g;
 }
 
@@ -680,7 +680,7 @@ function houseShell(w,h,d,wallTile,roofTile,roofH,wallTint,roofTint){
   /* aging: vine climbing one front corner */
   const vx=(Math.round(w*10)%2?w/2-.3:-w/2+.3);
   g.add(box(.58,h*.72,.05,tileMat(TILE.eVine,1,1),vx,.28+h*.42,d/2+.02));
-  g.add(box(.58,1.0,.08,tileMat(TILE.eDoor),0,.78,d/2+.05));
+  g.add(box(.88,1.95,.08,tileMat(TILE.eDoor),0,1.05,d/2+.05)); /* v17 door fits person */
   g.add(box(.52,.52,.08,tileMat(TILE.eWindow),-w*.29,.28+h*.58,d/2+.05));
   g.add(box(.52,.52,.08,tileMat(TILE.eWindow),w*.29,.28+h*.58,d/2+.05));
   /* corner posts: baked outline feel */
@@ -727,7 +727,7 @@ function makeCentre(level){
     g.add(box(1.5*s,5.2*s,1.5*s,tileMat(wall,1,2,wallTint),0,2.6*s,2.5*s));
     g.add(box(1.56*s,.6*s,1.56*s,tileMat(TILE.eVine,1,1),0,.3*s,2.5*s));
     const sp=new THREE.Mesh(new THREE.ConeGeometry(1.3*s,2.5*s,6),tileMat(roof,2,2,roofTint));sp.position.set(0,5.2*s+1.25*s,2.5*s);addEdges(sp,14);g.add(sp);
-    g.add(box(.66*s,1.3*s,.09,tileMat(TILE.eDoor),0,.66*s,3.28*s));
+    g.add(box(1.08*s,2.35*s,.09,tileMat(TILE.eDoor),0,1.18*s,3.28*s)); /* v17 church door fits person */
     g.add(box(.6*s,1.15*s,.09,tileMat(level>=2?TILE.eStained:TILE.eWindow),0,3.7*s,3.28*s));
     [-1.5,1.5].forEach(x=>g.add(box(.62*s,1.25*s,.09,tileMat(level>=2?TILE.eStained:TILE.eWindow),x*s,1.9*s,2.24*s)));
     g.add(box(.11,1.0,.11,tileMat(TILE.gold),0,5.2*s+2.5*s+.35,2.5*s));
@@ -1137,6 +1137,11 @@ function citizenFrames(gender){
   frames.back0=gridTex(atlas.walk,4,4,2,g+2,2);frames.back1=gridTex(atlas.walk,4,4,3,g+2,2);
   ['pray','eat','sleep','talk'].forEach((n,i)=>frames[n]=gridTex(atlas.life,4,4,i,g,2));
   ['hurt','fall','getup','run'].forEach((n,i)=>frames[n]=gridTex(atlas.life,4,4,i,g+2,2));
+  /* v17 coherent open-close: male 1=sheet2,3=sheet1; female 1=sheet2,3=sheet3 (no female sheet1) */
+  if(atlas.oc_m1){const p=gender==='f'?'oc_f':'oc_m';
+    frames.oc1=gridTex(atlas[p+'1'],1,1,0,0,0);
+    frames.oc3=gridTex(atlas[p+'3'],1,1,0,0,0);
+    frames.stand=frames.oc3; /* stopped = closed frame */}
   return frames;
 }
 function actionFrames(img,row){
@@ -1205,8 +1210,13 @@ function setFrame(u,action){
 }
 function segmentFrame(u){
   const m=u.mover;
+  if(u.frames.oc1){ /* v17 sequence 131313 by distance; stopped closed */
+    if(!m||!m.moving)return'oc3';
+    if(u.carrying&&u.frames.carry0)return'carry'+(m.frame%4);
+    return (m.frame%2===0)?'oc1':'oc3';
+  }
   if(!m||!m.moving)return'stand';
-  const i=m.frame;
+  const i=m.frame%4;
   if(u.carrying&&u.frames['carry'+i])return'carry'+i;
   if(u.frames.act0!==undefined)return'act0';
   if(m.facing.mode==='side')return'walk'+i;
@@ -1388,14 +1398,14 @@ document.getElementById('timeBtn').onclick=()=>{
   stat.textContent='試驗預覽下一時段，光線慢慢轉變';
 };
 
-Promise.all(['male','female','enemies','props','camp','effects','fog','terrain','walk','combat','work','life','enemy_act','hero_act']
+Promise.all(['male','female','enemies','props','camp','effects','fog','terrain','walk','combat','work','life','enemy_act','hero_act','oc_m1','oc_m3','oc_f1','oc_f3']
   .map(k=>loadImg(ASSETS[k]).then(im=>[k,im]))).then(entries=>{
   for(const[k,im]of entries)atlas[k]=im;
   terrainImg=atlas.terrain;refreshGroundPatterns();
   const STARTS=[[0,10],[0,-10],[10,0],[-10,0],[14,7],[-14,-7],[7,14],[-7,-14],[0,17]];
   PROF.forEach((name,i)=>{
     const u=makeUnit({name,frames:citizenFrames(PROF_GENDER[i]),gender:PROF_GENDER[i],
-      h:2.5,route:[STARTS[i]],slot:i,speed:name==='守衛'?0.55:0.44,hp:100,
+      h:2.5,route:[STARTS[i]],slot:i,speed:0.6875 /* 1.1 cells / 1.6s */,hp:100,
       citizen:name!=='守衛',profColor:PROF_COLOR[i],
       prio:name==='神父'?3:name==='守衛'?4:2});
     u.state='wait';u.stateT=.3+i*.35;
@@ -1410,8 +1420,8 @@ Promise.all(['male','female','enemies','props','camp','effects','fog','terrain',
   makeFogAndSelection();
   buildSettlement();refreshClutter(false);assignHomes();
   gate.style.display='none';
-  stat.textContent='子民 9/9 · 營地 · v16 步循環2.5秒';
-}).catch(()=>{gate.textContent='v16 圖集載入失敗，請檢查網絡後重開。'});
+  stat.textContent='子民 9/9 · 營地 · v17 開合步1.6秒';
+}).catch(()=>{gate.textContent='v17 圖集載入失敗，請檢查網絡後重開。'});
 
 /* ---------- combat demo: professionals FGO-style (original), citizens simple ---------- */
 let battleActive=false;const battleFx=[],battleSpawned=[];
@@ -1742,7 +1752,7 @@ function syncUnitSprite(u,action){
   /* v15: slight bob synced to stride phase (2 bobs per 4-frame cycle),
      feet frames held by distance; no bob when standing */
   const m=u.mover;
-  const bob=(m&&m.moving)?Math.abs(Math.sin(m.walkDist/1.1*Math.PI*2))*.055:0;
+  const bob=(m&&m.moving&&!u.frames.oc1)?Math.abs(Math.sin(m.walkDist/1.1*Math.PI*2))*.055:0; /* v17 oc feet planted */
   u.sp.position.set(u.x,bob,u.z);
   if(u.ring)u.ring.position.set(u.x,.025,u.z);
   u.sh.position.set(u.x,.02,u.z);
@@ -2005,7 +2015,7 @@ function startNextStep(u){
     if(u.enterCol){
       u.state='enter';
       const th=doorThreshold(u.enterCol);
-      segDirect(u,th[0],th[1],0.44,()=>{
+      segDirect(u,th[0],th[1],0.6875,()=>{
         u.state='inside';u.stateT=u.actDur;u.inside=true;
         u.sp.material.opacity=1;u.sp.material.transparent=false;
         setUnitVisible(u,false); /* indoor: sprite+label+HP+ring+shadow+hit all hidden */
@@ -2040,7 +2050,7 @@ function stepCitizen(u,dt){
       u.state='exit';u.inside=false;setUnitVisible(u,true);
       u.sp.material.transparent=true;u.sp.material.opacity=.2;
       const door=u.enterCol?u.enterCol.door:[u.x,u.z+1];
-      segDirect(u,door[0],door[1],0.44,()=>{
+      segDirect(u,door[0],door[1],0.6875,()=>{
         u.sp.material.opacity=1;u.sp.material.transparent=false;
         if(u.enterCol&&roadGraph){const m=ensureMover(u);m.nodeId=u.enterCol.nodeId;
           m.nodeKey=roadGraph.nodes[u.enterCol.nodeId].key}
@@ -2114,7 +2124,7 @@ function updateDebug(){
     .sort((a,b)=>Math.hypot(a.x-camTarget.x,a.z-camTarget.z)-Math.hypot(b.x-camTarget.x,b.z-camTarget.z))
     .slice(0,7);
   const rows=(selectedUnit&&!selectedUnit.inside?[selectedUnit]:[]).concat(near.filter(u=>u!==selectedUnit));
-  hud.textContent='步速試驗 循環2.5s 每幀0.625s 每腳1.25s 市民0.44 守衛0.55 敵0.4格/s\n'+rows.map(u=>{
+  hud.textContent='開合步131313 循環1.6s 步長1.1格 市民0.6875 敵0.4格/s\n'+rows.map(u=>{
     const m=ensureMover(u);
     const st=u.battle?('battle:'+u.battle.phase):u.state;
     const tgt=m.seg?('->'+m.seg.toX.toFixed(1)+','+m.seg.toZ.toFixed(1)):'';
@@ -2130,12 +2140,15 @@ document.getElementById('debugBtn').onclick=()=>{
 };
 const projV=new THREE.Vector3();
 function updateOcclusion(){
-  /* v13: NO person/building transparency or fading (door 0.2s fade only).
-     Natural depth occlusion; paths prefer roads/building fronts. */
+  /* v17 foot-depth sorting: sprite plane sits at foot (x,z); depthTest
+     against 3D buildings/tents/props gives front/behind by foot position.
+     No transparency except door fade. renderOrder stays 0 so opaque
+     depth buffer decides; half-cut only if foot inside a footprint,
+     which road/door graph routing prevents. */
   for(const u of units){
     if(u.state!=='enter'&&u.state!=='exit'){
       u.sp.material.opacity=1;u.sp.material.transparent=false;
-      u.sp.material.depthTest=true;u.sp.renderOrder=0;
+      u.sp.material.depthTest=true;u.sp.material.depthWrite=true;u.sp.renderOrder=0;
     }
   }
 }
@@ -2143,7 +2156,7 @@ function updateHP(){
   const W=stage.clientWidth,H=stage.clientHeight;
   const items=[];
   for(const u of units){
-    if(u.inside||!u.sp.visible){u.el.style.display='none';continue}
+    if(u.inside||!u.sp.visible||u.state==='enter'||u.state==='exit'||u.state==='inside'){u.el.style.display='none';continue} /* indoor/door: label+HP hidden */
     projV.set(u.x,u.curH||u.h,u.z).project(camera);
     const sx=(projV.x*.5+.5)*W,sy=(-projV.y*.5+.5)*H;
     projV.set(u.x,0,u.z).project(camera);
@@ -2170,7 +2183,7 @@ function updateHP(){
       if(Math.abs(q.sx-it.sx)<32&&Math.abs(q.sy-it.sy)<14){showBar=false;break}
     if(showBar){placedBars.push(it);barsShown++}
     it.u.el.style.display=(showLabel||showBar)?'block':'none';
-    it.u.el.style.left=it.sx+'px';it.u.el.style.top=(it.sy-Math.max(16,it.px*.14))+'px'; /* v15 label clear of face */
+    it.u.el.style.left=it.sx+'px';it.u.el.style.top=(it.sy-Math.max(22,it.px*.20))+'px'; /* v17 label clear above head */
     it.u.el.querySelector('.lab').style.display=showLabel?'inline-block':'none';
     const barEl=it.u.el.querySelector('.bar');
     barEl.style.width='28px';barEl.style.height='4px'; /* fixed 28x4 */
@@ -2224,7 +2237,7 @@ function setScale(lv){
       if(n)setUnitPos(u,n.x,n.z,n.id);
     }
   }
-  stat.textContent='子民 9/9 · '+SCALE_NAME[lv]+' · v16'+(lv===3?' · '+DIR_NAME[cityDir]+'方向':'')+' · 中心不變，外圍開拓';
+  stat.textContent='子民 9/9 · '+SCALE_NAME[lv]+' · v17'+(lv===3?' · '+DIR_NAME[cityDir]+'方向':'')+' · 中心不變，外圍開拓';
 }
 document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>setScale(+b.dataset.scale));
 document.querySelectorAll('.dir').forEach(b=>b.onclick=()=>{
