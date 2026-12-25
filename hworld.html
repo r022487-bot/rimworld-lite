@@ -36,13 +36,13 @@ function rp(p){var r=regions[region];return[(p.x-r[1])/(W/3)*1152,(p.y-r[2])/(H/
 function inRegion(p){var r=regions[region];return p.x>=r[1]&&p.x<r[1]+W/3&&p.y>=r[2]&&p.y<r[2]+H/3}
 function drawImgR(im,p,w){var q=rp(p);if(!im.complete||!im.naturalWidth)return;var h=w*im.naturalHeight/im.naturalWidth,s=S(q[0],q[1]);ctx.drawImage(im,s[0]-w*cam.s/2,s[1]-h*cam.s/2,w*cam.s,h*cam.s)}
 function drawImg(im,x,y,w){if(!im.complete||!im.naturalWidth)return;var h=w*im.naturalHeight/im.naturalWidth,p=S(x,y),sw=w*cam.s,sh=h*cam.s;ctx.drawImage(im,p[0]-sw/2,p[1]-sh/2,sw,sh)}
-function nameFrame(p){var q=rp(p),s=S(q[0],q[1]),w=p.big?170:132,h=38,y=s[1]+((p.big?430:p.kind==='enemy'?230:200)*cam.s/2)*0.72+20;var f=frames[p.frame];if(f.complete&&f.naturalWidth)ctx.drawImage(f,s[0]-w/2,y-h/2,w,h);ctx.font='900 15px sans-serif';ctx.fillStyle='#3e3127';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.name,s[0],y+1)}
+function nameFrame(p){var q=rp(p),s=S(q[0],q[1]),w=p.big?170:132,h=38,y=s[1]+((p.big?280:p.kind==='enemy'?150:130)*cam.s/2)*0.72+20;var f=frames[p.frame];if(f.complete&&f.naturalWidth)ctx.drawImage(f,s[0]-w/2,y-h/2,w,h);ctx.font='900 15px sans-serif';ctx.fillStyle='#3e3127';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.name,s[0],y+1)}
 function dot(p){var s=S(p.x,p.y),r=p.big?14:9,col=p.kind==='own'?'#f2b705':p.kind==='neutral'?'#fff3cf':['#8b5a2b','#9b4dca','#35b6d9','#58b368','#b42318'][p.faction];ctx.beginPath();ctx.arc(s[0],s[1],r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=p.big?3:2.5;ctx.strokeStyle='#3e3127';ctx.stroke();ctx.beginPath();ctx.arc(s[0]-r*.32,s[1]-r*.32,r*.22,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill()}
 function draw(){if(closed)return;clampCam();ctx.fillStyle='#241631';ctx.fillRect(0,0,VW,VH);
  var bg=region<0?map:regionMaps[region],bw=region<0?W:1152,bh=region<0?H:2048;if(bg.complete&&bg.naturalWidth){var tl=S(0,0);ctx.drawImage(bg,tl[0],tl[1],bw*cam.s,bh*cam.s)}
  if(region<0){posts.slice().sort((a,b)=>a.y-b.y).forEach(dot)}
- else{posts.filter(p=>p.kind==='enemy'&&inRegion(p)).forEach(p=>drawImgR(patches[p.faction],p,440));
- posts.filter(inRegion).slice().sort((a,b)=>a.y-b.y).forEach(p=>{drawImgR(p.icon,p,p.big?430:p.kind==='enemy'?230:200);nameFrame(p)})}
+ else{posts.filter(p=>p.kind==='enemy'&&inRegion(p)).forEach(p=>drawImgR(patches[p.faction],p,300));
+ posts.filter(inRegion).slice().sort((a,b)=>a.y-b.y).forEach(p=>{drawImgR(p.icon,p,p.big?280:p.kind==='enemy'?150:130);nameFrame(p)})}
  badgeRects=[];if(region<0)regions.forEach(function(r,i){var c=S(r[3],r[4]),bw=190,bh=104,im=badges[i];if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,c[0]-bw/2,c[1]-bh/2,bw,bh);ctx.font='900 18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#4a2f1d';ctx.fillText(r[0],c[0]+42,c[1]+1);badgeRects.push({i:i,x:c[0]-bw/2,y:c[1]-bh/2,w:bw,h:bh})});
  if(!paused)raf=requestAnimationFrame(draw)}
 var ptrs={},last=null,pinch=0,downAt=null;
