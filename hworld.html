@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>直向世界地圖試驗</title><script src="hworld-assets.js"></script><style>body{margin:0;background:#6f9b3f;overflow:hidden;font-family:-apple-system,'PingFang HK',sans-serif}button{font-weight:800;border:1.5px solid #3e3127;border-radius:999px;background:#fff8ea;padding:7px 12px}input{width:90px;padding:6px;border-radius:8px;border:1.5px solid #3e3127}</style></head><body>
+<!DOCTYPE html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>直向世界地圖試驗</title><script src="hworld-assets.js"></script><script src="hworld-regions.js"></script><style>body{margin:0;background:#6f9b3f;overflow:hidden;font-family:-apple-system,'PingFang HK',sans-serif}button{font-weight:800;border:1.5px solid #3e3127;border-radius:999px;background:#fff8ea;padding:7px 12px}input{width:90px;padding:6px;border-radius:8px;border:1.5px solid #3e3127}</style></head><body>
 <div style="position:relative;width:100vw;height:100dvh;overflow:hidden;background:#6f9b3f">
 <div style="position:absolute;z-index:3;left:8px;right:8px;top:8px;text-align:center;font-weight:900;padding:9px 44px;background:rgba(255,248,234,.88);border-radius:999px">直向世界地圖・隨機據點試驗<button id="x" style="position:absolute;right:7px;top:5px;width:30px;height:30px;border-radius:50%;background:#c0392b;color:#fff;border:2px solid #7c2d20">✕</button></div>
 <div style="position:absolute;inset:0"><canvas id="cv" width="720" height="1505" style="display:block;width:100vw;height:100dvh;touch-action:none"></canvas><div id="closed" style="display:none;position:absolute;inset:0;background:#f3ead8;text-align:center;padding-top:25%;font-weight:900">示範已關閉</div></div>
@@ -6,7 +6,7 @@
 <script>
 var W=1056,H=2288,VW=720,VH=1505,cv=document.getElementById('cv'),ctx=cv.getContext('2d'),closed=false,paused=false,raf=null;
 function img(s){var i=new Image();i.src=s;return i}
-var map=img(HW.map),patches=HW.patches.map(img),enemyIcons=HW.icons.enemy.map(img),own=img(HW.icons.own),neutral=img(HW.icons.neutral),frames=HW.nameframes.map(img),badges=(HW.badges||[]).map(img);
+var map=img(HW.map),patches=HW.patches.map(img),enemyIcons=HW.icons.enemy.map(img),own=img(HW.icons.own),neutral=img(HW.icons.neutral),frames=HW.nameframes.map(img),badges=HWR.buttons.map(img),regionMaps=HWR.maps.map(img);
 var factions=[['強盜',0,['強盜堡壘','強盜哨塔','藏金洞','流寇營地']],['妖怪',4,['紫晶祭壇','妖樹巢穴','妖怪神社','鬼面魔窟']],['機械人',8,['機械工廠','機械炮台','機械反應爐','機械廢墟']],['外星人',12,['巨眼祭壇','觸手巢穴','墜毀飛船','外星卵巢']],['魔獸',16,['獸骨洞穴','熔岩獸巢','獸骨墓穴','魔獸圍欄']]];
 var bounds={x:0,y:0,w:W,h:H},minS=Math.max(VW/W,VH/H),maxS=minS*2,region=-1,cam={x:W/2,y:H/2,s:minS},posts=[],seed=1,badgeRects=[];
 var regions=[['西北雪山',0,0,176,381,0],['北境雪原',352,0,528,381,1],['東北山林',704,0,880,381,2],['西境海岸',0,763,176,1144,3],['中央平原',352,763,530,1010,4],['東境草原',704,763,880,1144,5],['西南海岸',0,1525,176,1720,6],['南境森林',352,1525,528,1720,7],['東南沙漠',704,1525,880,1720,8]];
@@ -29,18 +29,21 @@ function generate(s){seed=s>>>0;var r=rng(seed),pts=[];
 }
 function restore(){try{var d=JSON.parse(sessionStorage.getItem('hworld4'));if(!d)return false;seed=d.seed;posts=d.posts.map(p=>({kind:p.kind,faction:p.faction,name:p.name,x:p.kind==='own'?530:p.x,y:p.kind==='own'?1115:p.y,frame:p.frame,big:p.big,icon:p.kind==='own'?own:p.kind==='neutral'?neutral:enemyIcons[p.iconIdx]}));document.getElementById('seed').value=seed;document.getElementById('info').textContent='種子 '+seed+'・已回復本局位置';return true}catch(e){return false}}
 function clampCam(){cam.s=Math.max(minS,Math.min(maxS,cam.s));var vw=VW/cam.s,vh=VH/cam.s;cam.x=vw>=bounds.w?bounds.x+bounds.w/2:Math.max(bounds.x+vw/2,Math.min(bounds.x+bounds.w-vw/2,cam.x));cam.y=vh>=bounds.h?bounds.y+bounds.h/2:Math.max(bounds.y+vh/2,Math.min(bounds.y+bounds.h-vh/2,cam.y))}
-function enterRegion(i){region=i;var r=regions[i];bounds={x:r[1],y:r[2],w:W/3,h:H/3};minS=Math.max(VW/bounds.w,VH/bounds.h);maxS=minS*3;cam={x:bounds.x+bounds.w/2,y:bounds.y+bounds.h/2,s:minS};document.getElementById('back').disabled=false;document.getElementById('info').textContent=r[0]+'・鏡頭不超區域邊・撳返回全圖';clampCam();if(paused)draw()}
+function enterRegion(i){region=i;var r=regions[i];bounds={x:0,y:0,w:1152,h:2048};minS=Math.max(VW/1152,VH/2048);maxS=minS*3;cam={x:576,y:1024,s:minS};document.getElementById('back').disabled=false;document.getElementById('info').textContent=r[0]+'・鏡頭不超區域邊・撳返回全圖';clampCam();if(paused)draw()}
 function wholeMap(){region=-1;bounds={x:0,y:0,w:W,h:H};minS=Math.max(VW/W,VH/H);maxS=minS*2;cam={x:W/2,y:H/2,s:minS};document.getElementById('back').disabled=true;clampCam();if(paused)draw()}
 function S(x,y){return[(x-cam.x)*cam.s+VW/2,(y-cam.y)*cam.s+VH/2]}
+function rp(p){var r=regions[region];return[(p.x-r[1])/(W/3)*1152,(p.y-r[2])/(H/3)*2048]}
+function inRegion(p){var r=regions[region];return p.x>=r[1]&&p.x<r[1]+W/3&&p.y>=r[2]&&p.y<r[2]+H/3}
+function drawImgR(im,p,w){var q=rp(p);if(!im.complete||!im.naturalWidth)return;var h=w*im.naturalHeight/im.naturalWidth,s=S(q[0],q[1]);ctx.drawImage(im,s[0]-w*cam.s/2,s[1]-h*cam.s/2,w*cam.s,h*cam.s)}
 function drawImg(im,x,y,w){if(!im.complete||!im.naturalWidth)return;var h=w*im.naturalHeight/im.naturalWidth,p=S(x,y),sw=w*cam.s,sh=h*cam.s;ctx.drawImage(im,p[0]-sw/2,p[1]-sh/2,sw,sh)}
-function nameFrame(p){var s=S(p.x,p.y),w=p.big?150:118,h=34,y=s[1]+((p.big?205:p.kind==='enemy'?82:72)*cam.s/2)*0.72+18;var f=frames[p.frame];if(f.complete&&f.naturalWidth)ctx.drawImage(f,s[0]-w/2,y-h/2,w,h);ctx.font='900 15px sans-serif';ctx.fillStyle='#3e3127';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.name,s[0],y+1)}
+function nameFrame(p){var q=rp(p),s=S(q[0],q[1]),w=p.big?170:132,h=38,y=s[1]+((p.big?430:p.kind==='enemy'?230:200)*cam.s/2)*0.72+20;var f=frames[p.frame];if(f.complete&&f.naturalWidth)ctx.drawImage(f,s[0]-w/2,y-h/2,w,h);ctx.font='900 15px sans-serif';ctx.fillStyle='#3e3127';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.name,s[0],y+1)}
 function dot(p){var s=S(p.x,p.y),r=p.big?14:9,col=p.kind==='own'?'#f2b705':p.kind==='neutral'?'#fff3cf':['#8b5a2b','#9b4dca','#35b6d9','#58b368','#b42318'][p.faction];ctx.beginPath();ctx.arc(s[0],s[1],r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=p.big?3:2.5;ctx.strokeStyle='#3e3127';ctx.stroke();ctx.beginPath();ctx.arc(s[0]-r*.32,s[1]-r*.32,r*.22,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill()}
 function draw(){if(closed)return;clampCam();ctx.fillStyle='#241631';ctx.fillRect(0,0,VW,VH);
- if(map.complete&&map.naturalWidth){var tl=S(0,0);ctx.drawImage(map,tl[0],tl[1],W*cam.s,H*cam.s)}
+ var bg=region<0?map:regionMaps[region],bw=region<0?W:1152,bh=region<0?H:2048;if(bg.complete&&bg.naturalWidth){var tl=S(0,0);ctx.drawImage(bg,tl[0],tl[1],bw*cam.s,bh*cam.s)}
  if(region<0){posts.slice().sort((a,b)=>a.y-b.y).forEach(dot)}
- else{posts.filter(p=>p.kind==='enemy').forEach(p=>drawImg(patches[p.faction],p.x,p.y,158));
- posts.slice().sort((a,b)=>a.y-b.y).forEach(p=>{drawImg(p.icon,p.x,p.y,p.big?205:p.kind==='enemy'?82:72);nameFrame(p)})}
- badgeRects=[];if(region<0)regions.forEach(function(r,i){var c=S(r[3],r[4]),bw=176,bh=99,im=badges[i];if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,c[0]-bw/2,c[1]-bh/2,bw,bh);ctx.font='900 18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#4a2f1d';ctx.fillText(r[0],c[0]+44,c[1]+1);badgeRects.push({i:i,x:c[0]-bw/2,y:c[1]-bh/2,w:bw,h:bh})});
+ else{posts.filter(p=>p.kind==='enemy'&&inRegion(p)).forEach(p=>drawImgR(patches[p.faction],p,440));
+ posts.filter(inRegion).slice().sort((a,b)=>a.y-b.y).forEach(p=>{drawImgR(p.icon,p,p.big?430:p.kind==='enemy'?230:200);nameFrame(p)})}
+ badgeRects=[];if(region<0)regions.forEach(function(r,i){var c=S(r[3],r[4]),bw=190,bh=104,im=badges[i];if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,c[0]-bw/2,c[1]-bh/2,bw,bh);ctx.font='900 18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#4a2f1d';ctx.fillText(r[0],c[0]+42,c[1]+1);badgeRects.push({i:i,x:c[0]-bw/2,y:c[1]-bh/2,w:bw,h:bh})});
  if(!paused)raf=requestAnimationFrame(draw)}
 var ptrs={},last=null,pinch=0,downAt=null;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]=[e.offsetX,e.offsetY];last=[e.offsetX,e.offsetY];downAt=[e.offsetX,e.offsetY,Date.now()]});
