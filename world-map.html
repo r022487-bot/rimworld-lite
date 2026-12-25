@@ -26,7 +26,7 @@ var settlements=[{im:0,x:300,y:455,w:27,n:'我方小鎮',own:1},{im:1,x:205,y:38
 var teamDef=[{n:'探索隊',c:'#2f6fb2',a:[300,455],b:[180,272]},{n:'商隊',c:'#e07b24',a:[300,455],b:[405,455]},{n:'入侵隊',c:'#c0392b',a:[438,525],b:[330,470]},{n:'求援隊',c:'#d9a514',a:[205,380],b:[300,455]},{n:'遷移隊',c:'#4d8f3a',a:[300,455],b:[250,555]},{n:'魔獸群',c:'#7a4fa3',a:[365,695],b:[330,620]}];
 var rpos={"c":[[60,526],[416,232],[502,779],[165,732]],"nw":[[176,268],[125,445],[360,470],[330,650]],"ne":[[137,475],[373,550],[343,694],[270,871]],"sw":[[410,153],[357,350],[490,468],[410,773]],"se":[[146,497],[147,808],[186,683],[146,232]]};/* region outpost pt = fixed world coords 540x960 */
 var show={base:true,region:true,fore:true,icons:true,teams:false,fog:false};
-var fogMode=0,mode='world',curZone=null,placing=false,placeDrag=null,placeSel=null,cown=[288,462],cneu=[[92,266],[43,189],[454,593]];
+var fogMode=0,mode='world',curZone=null,placing=false,placeDrag=null,placeSel=null,placingDots=false,dotDrag=null,dotSel=null,cown=[288,462],cneu=[[92,266],[43,189],[454,593]];
 /* world dots derived from Lam region clearing coords: map each 540x960 region into its world area */
 var regionBounds={nw:[0,0,270,300],ne:[270,0,270,300],c:[-12,234,540,420],sw:[0,540,270,420],se:[270,540,270,420]};
 function mapRegionPt(k,pt){var b=regionBounds[k];return [Math.round(b[0]+pt[0]/540*b[2]),Math.round(b[1]+pt[1]/960*b[3])]}
@@ -39,10 +39,11 @@ teamDef=[{n:'探索隊',c:'#2f6fb2',a:ownPt,b:pos[2][3]},{n:'商隊',c:'#e07b24'
 pos=[[[365,695],[465,728],[270,872],[390,800]],[[142,340],[378,328],[420,615],[300,575]],[[135,82],[72,192],[215,168],[152,243]],[[432,105],[335,178],[465,205],[430,282]],[[70,730],[150,800],[220,720],[180,852]]];
 settlements[0].x=285;settlements[0].y=450;settlements[1].x=90;settlements[1].y=488;settlements[2].x=428;settlements[2].y=508;settlements[3].x=180;settlements[3].y=592;
 teamDef[0].a=[285,450];teamDef[0].b=pos[2][3];teamDef[1].a=[285,450];teamDef[1].b=[428,508];teamDef[2].a=pos[1][3];teamDef[2].b=[285,450];teamDef[3].a=[90,488];teamDef[3].b=[285,450];teamDef[4].a=[285,450];teamDef[4].b=[180,592];teamDef[5].a=pos[0][0];teamDef[5].b=[285,450];
-try{if(window.hatchWidget&&window.hatchWidget.getState){var saved=window.hatchWidget.getState({v:3,rpos:rpos,cown:cown,cneu:cneu});if(saved&&saved.v===3&&saved.rpos){rpos=saved.rpos;cown=saved.cown;cneu=saved.cneu}}}catch(e){}
-function savePos(){try{if(window.hatchWidget&&window.hatchWidget.setState)window.hatchWidget.setState({v:3,rpos:rpos,cown:cown,cneu:cneu})}catch(e){}}
+try{if(window.hatchWidget&&window.hatchWidget.getState){var saved=window.hatchWidget.getState({v:4,rpos:rpos,cown:cown,cneu:cneu,pos:pos,settlements:settlements.map(function(q){return [q.x,q.y]})});if(saved&&(saved.v===3||saved.v===4)&&saved.rpos){rpos=saved.rpos;cown=saved.cown;cneu=saved.cneu;if(saved.v===4&&saved.pos){pos=saved.pos;saved.settlements.forEach(function(q,i){settlements[i].x=q[0];settlements[i].y=q[1]})}}}}catch(e){}
+function savePos(){try{if(window.hatchWidget&&window.hatchWidget.setState)window.hatchWidget.setState({v:4,rpos:rpos,cown:cown,cneu:cneu,pos:pos,settlements:settlements.map(function(q){return [q.x,q.y]})})}catch(e){}}
 function regionIcons(z){var list=[];if(z.k==='c'){list.push({id:'own',n:'我方小鎮',im:ownIcon,pt:cown,w:260,fi:0});cneu.forEach(function(pt,i){list.push({id:'neu'+i,n:'中立村落'+(i+1),im:neutralIcon,pt:pt,w:82,fi:0})})}rpos[z.k].forEach(function(pt,i){list.push({id:z.k+i,n:factions[z.f]+'・'+types[z.f][i],im:enemyIcons[z.f*4+i],pt:pt,w:92,fi:z.bi})});return list}
-function exportCoords(){var out=JSON.parse(JSON.stringify({cown:cown,cneu:cneu,rpos:rpos},function(k,v){return typeof v==='number'?Math.round(v):v}));var t=document.getElementById('wm-coords');t.style.display='block';t.value=JSON.stringify(out);t.select();try{if(navigator.clipboard)navigator.clipboard.writeText(t.value)}catch(e){}label.textContent='座標已顯示，可複製貼返俾我'}
+function worldDots(){var list=[{id:'own',n:'我方小鎮',pt:[settlements[0].x,settlements[0].y],s:settlements[0],w:settlements[0].w}];for(var i=1;i<settlements.length;i++)list.push({id:'neu'+i,n:'中立村落'+i,pt:[settlements[i].x,settlements[i].y],s:settlements[i],w:settlements[i].w});var keys=['beast','bandit','yokai','robot','alien'];pos.forEach(function(row,f){row.forEach(function(pt,i){list.push({id:keys[f]+i,n:factions[f]+'・'+types[f][i],pt:pt,w:19})})});return list}
+function exportCoords(){var world={own:[settlements[0].x,settlements[0].y],neutral:settlements.slice(1).map(function(q){return [q.x,q.y]}),beast:pos[0],bandit:pos[1],yokai:pos[2],robot:pos[3],alien:pos[4]};var out=JSON.parse(JSON.stringify({world:world,cown:cown,cneu:cneu,rpos:rpos},function(k,v){return typeof v==='number'?Math.round(v):v}));var t=document.getElementById('wm-coords');t.style.display='block';t.value=JSON.stringify(out);t.select();try{if(navigator.clipboard)navigator.clipboard.writeText(t.value)}catch(e){}label.textContent='座標已顯示，可複製貼返俾我'}
 var cam={x:270,y:480,s:4/3},rcam={x:270,y:480,s:4/3},RB=4/3,closed=false,paused=false,t0=Date.now(),drag=null,dragMoved=0;
 function C2S(c,x,y){return [(x-c.x)*c.s+360,(y-c.y)*c.s+640]}function W2S(x,y){return C2S(cam,x,y)}function R2S(x,y){return C2S(rcam,x,y)}function S2C(c,sx,sy){return [(sx-360)/c.s+c.x,(sy-640)/c.s+c.y]}
 function explored(x,y){if(fogMode===2)return true;if(Math.hypot(x-300,y-455)<150)return true;if(fogMode===1)return false;
@@ -72,6 +73,7 @@ function drawWorld(){
   ctx.drawImage(fc,0,0);
  }
  zones.forEach(regionLabel);
+ if(placingDots){worldDots().forEach(function(o){var q=W2S(o.pt[0],o.pt[1]);ctx.strokeStyle=dotSel&&dotSel.id===o.id?'#ffd23f':'rgba(255,255,255,.9)';ctx.lineWidth=dotSel&&dotSel.id===o.id?4:2;ctx.beginPath();ctx.arc(q[0],q[1],Math.max(24,o.w*cam.s*.75),0,7);ctx.stroke();if(dotSel&&dotSel.id===o.id)pill(q[0],q[1]-42,o.n+' '+Math.round(o.pt[0])+','+Math.round(o.pt[1]),'#ffe9a8')})}
 }
 function drawRegion(){
  var z=curZone,imgs=regionImgs[z.k]||[];
@@ -101,7 +103,7 @@ function draw(){if(closed)return;if(mode==='region'&&curZone)drawRegion();else d
 var raf=null;
 function loop(){if(closed||paused)return;draw();raf=requestAnimationFrame(loop)}
 function start(){if(!raf&&!paused&&!closed)raf=requestAnimationFrame(loop)}
-function setZone(z){placing=false;placeDrag=null;if(z){mode='region';curZone=z;loadRegion(z.k);rcam={x:270,y:480,s:4/3};label.textContent=z.n+'：撳「擺位」自己拖據點去平地'}else{placing=false;mode='world';curZone=null;cam={x:270,y:480,s:4/3};label.textContent='圖固定・鏡頭移動縮放・鏡頭唔出圖邊・撳區域標記進入'}sync()}
+function setZone(z){placing=false;placeDrag=null;placingDots=false;dotDrag=null;if(z){mode='region';curZone=z;loadRegion(z.k);rcam={x:270,y:480,s:4/3};label.textContent=z.n+'：撳「擺位」自己拖據點去平地'}else{placing=false;mode='world';curZone=null;cam={x:270,y:480,s:4/3};label.textContent='圖固定・鏡頭移動縮放・鏡頭唔出圖邊・撳區域標記進入'}sync()}
 var defs=[['全圖',function(){setZone(null)}]];
 zones.forEach(function(z){defs.push([z.n.split('・')[1],function(){setZone(z)}])});
 defs=defs.concat([
@@ -114,6 +116,7 @@ defs=defs.concat([
  ['探索狀態',function(){fogMode=(fogMode+1)%3;label.textContent=['探索後：據點開洞可見','未探索：迷霧遮住，未發現據點唔顯示','無迷霧：全區可見'][fogMode];draw()}],
  ['遠景',function(){mode='world';cam={x:270,y:480,s:4/3};draw()}],
  ['中景',function(){mode='world';cam={x:270,y:480,s:2};draw()}],
+ ['擺點',function(){if(mode!=='world'){label.textContent='先返全圖，再撳擺點拖色點';return}placingDots=!placingDots;dotDrag=null;label.textContent=placingDots?'擺點中：拖色點去空位中心，座標會顯示':'擺點完成：座標已保留，撳複製座標貼返';sync()}],
  ['擺位',function(){if(mode!=='region'){label.textContent='先撳區域標記入區，再撳擺位拖據點';return}placing=!placing;placeDrag=null;label.textContent=placing?'擺位中：拖據點圖示去平地，座標會顯示':'擺位完成：座標已保留，撳複製座標貼返';sync()}],
  ['複製座標',function(){exportCoords()}],
  ['暫停',function(){paused=!paused;if(paused){if(raf)cancelAnimationFrame(raf);raf=null}else start();sync()}]]);
@@ -123,15 +126,17 @@ function sync(){var states=[show.base,show.region,show.fore,show.icons,show.team
  btnEls[0].style.background=mode==='world'?'#e8c96a':'#fff';
  zones.forEach(function(z,i){btnEls[1+i].style.background=(mode==='region'&&curZone===z)?'#e8c96a':'#fff'});
  states.forEach(function(v,i){btnEls[6+i].style.background=v?'#e8c96a':'#fff'});
- btnEls[btnEls.length-1].style.background=paused?'#e8c96a':'#fff';btnEls[btnEls.length-3].style.background=placing?'#e8c96a':'#fff';draw()}
+ btnEls[btnEls.length-1].style.background=paused?'#e8c96a':'#fff';btnEls[btnEls.length-3].style.background=placing?'#e8c96a':'#fff';btnEls[btnEls.length-4].style.background=placingDots?'#e8c96a':'#fff';draw()}
 document.getElementById('wm-x').onclick=function(){closed=true;if(raf)cancelAnimationFrame(raf);raf=null;ctx.clearRect(0,0,720,1280);document.getElementById('wm-closed').style.display='block';label.style.display='none'};
 var pointers=new Map(),pinch=null,pinched=false;
 function clampOne(c){c.s=Math.max(4/3,Math.min(3.2,c.s));var hw=360/c.s,hh=640/c.s;c.x=hw>=270?270:Math.max(hw,Math.min(540-hw,c.x));c.y=hh>=480?480:Math.max(hh,Math.min(960-hh,c.y))}function clampCam(){clampOne(cam);clampOne(rcam)}
 function ptrList(){return Array.from(pointers.values())}
 cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);
+ if(placingDots&&mode==='world'){var rd=cv.getBoundingClientRect(),sxd=(e.clientX-rd.left)*720/rd.width,syd=(e.clientY-rd.top)*1280/rd.height;var dl=worldDots();for(var di=dl.length-1;di>=0;di--){var dq=W2S(dl[di].pt[0],dl[di].pt[1]);if(Math.hypot(sxd-dq[0],syd-dq[1])<=Math.max(30,dl[di].w*cam.s)){dotDrag=dl[di];dotSel=dl[di];pointers.set(e.pointerId,[e.clientX,e.clientY]);label.textContent='拖緊：'+dl[di].n+' '+Math.round(dl[di].pt[0])+','+Math.round(dl[di].pt[1]);draw();return}}return}
  if(placing&&mode==='region'){var r0=cv.getBoundingClientRect(),sx0=(e.clientX-r0.left)*720/r0.width,sy0=(e.clientY-r0.top)*1280/r0.height;var list=regionIcons(curZone);for(var i=list.length-1;i>=0;i--){var q=R2S(list[i].pt[0],list[i].pt[1]);if(Math.hypot(sx0-q[0],sy0-q[1])<=list[i].w*.62*rcam.s/RB){placeDrag=list[i];placeSel=list[i];pointers.set(e.pointerId,[e.clientX,e.clientY]);label.textContent='拖緊：'+list[i].n+' '+Math.round(list[i].pt[0])+','+Math.round(list[i].pt[1]);draw();return}}return}pointers.set(e.pointerId,[e.clientX,e.clientY]);drag=[e.clientX,e.clientY];dragMoved=0;pinched=false;
  if(pointers.size===2){var a=ptrList();pinch={d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),cx:(a[0][0]+a[1][0])/2,cy:(a[0][1]+a[1][1])/2,s:mode==='region'?rcam.s:cam.s};pinched=true}});
 cv.addEventListener('pointermove',function(e){if(!pointers.has(e.pointerId))return;var prev=pointers.get(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);var r=cv.getBoundingClientRect(),kx=720/r.width,ky=1280/r.height;
+ if(placingDots&&dotDrag){dotDrag.pt[0]=Math.max(0,Math.min(540,dotDrag.pt[0]+(e.clientX-prev[0])*kx/cam.s));dotDrag.pt[1]=Math.max(0,Math.min(960,dotDrag.pt[1]+(e.clientY-prev[1])*ky/cam.s));if(dotDrag.s){dotDrag.s.x=dotDrag.pt[0];dotDrag.s.y=dotDrag.pt[1]}label.textContent='拖緊：'+dotDrag.n+' '+Math.round(dotDrag.pt[0])+','+Math.round(dotDrag.pt[1]);draw();return}
  if(placing&&placeDrag){placeDrag.pt[0]=Math.max(0,Math.min(540,placeDrag.pt[0]+(e.clientX-prev[0])*kx/rcam.s));placeDrag.pt[1]=Math.max(0,Math.min(960,placeDrag.pt[1]+(e.clientY-prev[1])*ky/rcam.s));label.textContent='拖緊：'+placeDrag.n+' '+Math.round(placeDrag.pt[0])+','+Math.round(placeDrag.pt[1]);draw();return}
  if(pointers.size===2&&pinch){var a=ptrList(),d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),cx=(a[0][0]+a[1][0])/2,cy=(a[0][1]+a[1][1])/2;
   var ac=mode==='region'?rcam:cam,ns=pinch.s*d/Math.max(1,pinch.d);var sx=(cx-r.left)*kx,sy=(cy-r.top)*ky,wp=S2C(ac,sx,sy);ac.s=Math.max(4/3,Math.min(3.2,ns));ac.x=wp[0]-(sx-360)/ac.s-(cx-pinch.cx)*kx/ac.s;ac.y=wp[1]-(sy-640)/ac.s-(cy-pinch.cy)*ky/ac.s
@@ -139,7 +144,7 @@ cv.addEventListener('pointermove',function(e){if(!pointers.has(e.pointerId))retu
  if(pointers.size===1){var dx=e.clientX-prev[0],dy=e.clientY-prev[1];dragMoved+=Math.abs(dx)+Math.abs(dy);
   var ac2=mode==='region'?rcam:cam;ac2.x-=dx*kx/ac2.s;ac2.y-=dy*ky/ac2.s
   clampCam();draw()}});
-function endPtr(e){if(placeDrag){savePos();label.textContent=placeDrag.n+' 座標 '+Math.round(placeDrag.pt[0])+','+Math.round(placeDrag.pt[1])+'・撳複製座標貼返';placeDrag=null;pointers.delete(e.pointerId);draw();return}var wasTap=pointers.size===1&&dragMoved<=8&&!pinched;pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;drag=null;
+function endPtr(e){if(dotDrag){savePos();label.textContent=dotDrag.n+' 座標 '+Math.round(dotDrag.pt[0])+','+Math.round(dotDrag.pt[1])+'・撳複製座標貼返';dotDrag=null;pointers.delete(e.pointerId);draw();return}if(placeDrag){savePos();label.textContent=placeDrag.n+' 座標 '+Math.round(placeDrag.pt[0])+','+Math.round(placeDrag.pt[1])+'・撳複製座標貼返';placeDrag=null;pointers.delete(e.pointerId);draw();return}var wasTap=pointers.size===1&&dragMoved<=8&&!pinched;pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;drag=null;
  if(wasTap&&mode==='world'){var r=cv.getBoundingClientRect(),sx=(e.clientX-r.left)*720/r.width,sy=(e.clientY-r.top)*1280/r.height;
   var wp2=S2C(cam,sx,sy),wx=wp2[0],wy=wp2[1];
   for(var j=0;j<zones.length;j++){var lz=zones[j],lp=W2S(lz.lx,lz.ly),lw=104*cam.s;if(Math.abs(sx-lp[0])<=lw/2+6&&Math.abs(sy-lp[1])<=34*cam.s+6){setZone(lz);return}}}}
@@ -147,7 +152,7 @@ cv.addEventListener('pointerup',endPtr);
 cv.addEventListener('pointercancel',function(e){pointers.delete(e.pointerId);pinch=null;drag=null});
 cv.addEventListener('wheel',function(e){e.preventDefault();var f=e.deltaY<0?1.12:.89;if(mode==='region')rcam.s*=f;else cam.s*=f;clampCam();draw()},{passive:false});
 document.addEventListener('visibilitychange',function(){if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=null}else if(!paused)start()});
-window.__wmDebug={cam:function(){return cam},rcam:function(){return rcam},mode:function(){return mode},rpos:function(){return rpos},W2S:W2S,R2S:R2S,S2C:S2C};window.__wmReady=true;sync();start();
+window.__wmDebug={cam:function(){return cam},rcam:function(){return rcam},mode:function(){return mode},rpos:function(){return rpos},pos:function(){return pos},settlements:function(){return settlements},placingDots:function(){return placingDots},W2S:W2S,R2S:R2S,S2C:S2C};window.__wmReady=true;sync();start();
 })();
 </script>
 </body></html>
