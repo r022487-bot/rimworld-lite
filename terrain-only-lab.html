@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>第一層遠景：地形圖層＋建築圖示</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;background:#f3e2bd;color:#3e3127}
+#app{position:relative;width:100%;height:100%;min-height:520px;overflow:hidden;background:linear-gradient(#bfe3ef 0%,#f7e8c3 55%,#d9c48f 100%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(62,49,39,.28) 100%);opacity:0;transition:opacity .4s}
+#hud{position:absolute;top:8px;left:8px;right:64px;display:flex;flex-wrap:wrap;gap:6px;z-index:5;pointer-events:none}
+.pill{background:rgba(62,49,39,.88);color:#fff3d6;border:1px solid #d9b96a;border-radius:999px;padding:6px 10px;font-size:13px;line-height:1}
+.pill b{color:#ffd873}
+#bar{position:absolute;left:8px;right:8px;bottom:10px;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+button{border:1px solid #8a6a35;background:rgba(255,248,226,.95);color:#3e3127;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer}
+button.on{background:#d9a441;color:#fff8e6;border-color:#fff0bd}
+#note{background:rgba(255,248,226,.88);border:1px solid #c9a45c;border-radius:12px;padding:7px 12px;font-size:12.5px;max-width:92%;text-align:center}
+#closeBtn{position:absolute;top:8px;right:8px;z-index:20;width:46px;height:46px;border-radius:50%;border:2px solid #fff0bd;background:#c0392b;color:#fff;font-size:24px;font-weight:900;line-height:1;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+@media(max-width:560px){.pill{font-size:12px;padding:5px 8px}button{font-size:14px;padding:9px 13px}}
+</style></head><body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <div id="vignette"></div>
+  <button id="closeBtn" aria-label="關閉示範">✕</button>
+  <div id="hud">
+    <span class="pill"><b>第一層・遠景</b></span>
+    <span class="pill" id="modePill">A 真3D地形</span>
+    <span class="pill">拖動轉鏡頭・雙指縮放</span>
+  </div>
+  <div id="bar">
+    <div id="note">A：真3D地形對照。B：遠景層——四層繪本地形＋Lam建築小圖示（教堂／民居／農舍／工坊／市場／城牆／風車／倉庫／哨塔／鐵匠鋪）＋隊伍小圖示（探索／商隊／入侵／求援／遷移／野獸群）＋迷霧邊，冇詳細人物。</div>
+    <div class="row">
+      <button id="btnA" class="on">A 真3D地形</button>
+      <button id="btnB">B 2D圖・3D渲染</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var WORLD=120; // world units, x/z in [-60,60]
+var params=new URLSearchParams(location.search);
+var mode=(params.get('mode')==='a')?'a':'b';
+if(params.get('shot')){document.getElementById('hud').style.display='none';document.getElementById('bar').style.display='none';document.getElementById('closeBtn').style.display='none';}
+
+// ---------- shared layout ----------
+function riverX(z){return 34+Math.sin(z*0.045)*7+Math.sin(z*0.013+1.2)*5;} // river centre x at z
+function coastZ(x){return 40+Math.sin(x*0.05)*4;} // land ends, sea beyond (south, +z)
+function gauss(x,z,cx,cz,r){var dx=x-cx,dz=z-cz;return Math.exp(-(dx*dx+dz*dz)/(r*r));}
+function heightAt(x,z){
+  var h=0;
+  h+=11*gauss(x,z,-42,-44,26);   // NW hills
+  h+=13*gauss(x,z,-6,-52,24);    // N hills
+  h+=9*gauss(x,z,30,-46,20);     // NE hill
+  h+=5*gauss(x,z,-52,-8,18);     // W rise
+  h+=4*gauss(x,z,52,6,16);       // E rise
+  h+=1.6*Math.sin(x*0.11)*Math.cos(z*0.09); // gentle undulation
+  var flat=gauss(x,z,0,2,30);     // central valley / plaza plain
+  h*= (1-flat*0.92);
+  var rd=Math.abs(x-riverX(z));   // river channel carve
+  if(rd<7)h-= (7-rd)*0.55;
+  var cz=coastZ(x);               // coast slope into sea
+  if(z>cz)h-= (z-cz)*0.45;
+  return h;
+}
+
+// ---------- painted terrain texture (shared layout) ----------
+function paintTerrain(detailed){
+  var S=1024,c=document.createElement('canvas');c.width=c.height=S;
+  var g=c.getContext('2d');
+  function X(x){return (x/WORLD+0.5)*S;}
+  function Y(z){return (z/WORLD+0.5)*S;}
+  function U(v){return v/WORLD*S;}
+  var rnd=(function(seed){return function(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};})(1234567);
+  // grass base
+  var grad=g.createLinearGradient(0,0,0,S);
+  grad.addColorStop(0,'#7fae5c');grad.addColorStop(0.45,'#93bd68');grad.addColorStop(0.8,'#a8c877');grad.addColorStop(1,'#c2cf8a');
+  g.fillStyle=grad;g.fillRect(0,0,S,S);
+  // grass patches
+  var patchCols=['#86b45f','#9cc46e','#7aa657','#a9cb7c','#8fb96a'];
+  for(var i=0;i<260;i++){
+    g.fillStyle=patchCols[i%patchCols.length];g.globalAlpha=0.35;
+    g.beginPath();g.ellipse(rnd()*S,rnd()*S,U(4+rnd()*10),U(2.5+rnd()*6),rnd()*3.14,0,6.29);g.fill();
+  }
+  g.globalAlpha=1;
+  // forest floor (north, terrain colour only)
+  for(i=0;i<150;i++){
+    var fx=-58+rnd()*116,fz=-60+rnd()*26;
+    g.fillStyle=i%3?'#5d8a4c':'#6d9a55';g.globalAlpha=0.5;
+    g.beginPath();g.ellipse(X(fx),Y(fz),U(2.2+rnd()*2.6),U(1.6+rnd()*2),0,0,6.29);g.fill();
+  }
+  g.globalAlpha=1;
+  // farm fields (west / south-west)
+  var fields=[[-46,14,20,13,'#e0c06a'],[-44,30,17,11,'#b7cf7d'],[-24,24,15,12,'#d9b45e'],[-25,8,14,11,'#a9c96f'],[16,26,15,11,'#e5c56e'],[-46,-2,16,11,'#c9d47e']];
+  fields.forEach(function(f){
+    g.save();g.translate(X(f[0]),Y(f[1]));g.rotate(0.04);
+    g.fillStyle=f[4];g.fillRect(-U(f[2]/2),-U(f[3]/2),U(f[2]),U(f[3]));
+    g.strokeStyle='rgba(122,90,40,.55)';g.lineWidth=2;g.strokeRect(-U(f[2]/2),-U(f[3]/2),U(f[2]),U(f[3]));
+    g.strokeStyle='rgba(122,90,40,.35)';g.lineWidth=1.4;
+    for(var r=-f[3]/2+1.4;r<f[3]/2;r+=1.8){g.beginPath();g.moveTo(-U(f[2]/2),U(r));g.lineTo(U(f[2]/2),U(r));g.stroke();}
+    g.restore();
+  });
+  // sea + beach (south)
+  g.beginPath();g.moveTo(0,Y(coastZ(-60)));
+  for(var x=-60;x<=60;x+=4)g.lineTo(X(x),Y(coastZ(x)));
+  g.lineTo(S,S);g.lineTo(0,S);g.closePath();
+  var sea=g.createLinearGradient(0,Y(38),0,S);
+  sea.addColorStop(0,'#8fd0dd');sea.addColorStop(0.35,'#5fb3cc');sea.addColorStop(1,'#3d8fb8');
+  g.fillStyle=sea;g.fill();
+  g.strokeStyle='#eed9a4';g.lineWidth=U(3.4);g.lineJoin='round';
+  g.beginPath();for(x=-60;x<=60;x+=4){var px=X(x),py=Y(coastZ(x));x===-60?g.moveTo(px,py):g.lineTo(px,py);}g.stroke();
+  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2.4;
+  g.beginPath();for(x=-60;x<=60;x+=4){px=X(x);py=Y(coastZ(x)+2.2);x===-60?g.moveTo(px,py):g.lineTo(px,py);}g.stroke();
+  // river (east)
+  function riverPath(w,col){g.strokeStyle=col;g.lineWidth=U(w);g.lineCap='round';g.beginPath();
+    for(var z=-60;z<=52;z+=3){var rx=X(riverX(z)),ry=Y(z);z===-60?g.moveTo(rx,ry):g.lineTo(rx,ry);}g.stroke();}
+  riverPath(6.4,'#d9c48f');riverPath(4.6,'#6db9d4');riverPath(2.6,'#93d2e6');
+  // roads: cross + branches
+  function road(pts,w){g.strokeStyle='#c9a86a';g.lineWidth=U(w+1.1);g.lineCap='round';g.lineJoin='round';
+    g.beginPath();pts.forEach(function(p,i){i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]));});g.stroke();
+    g.strokeStyle='#e3cb96';g.lineWidth=U(w);g.beginPath();
+    pts.forEach(function(p,i){i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]));});g.stroke();}
+  road([[0,-38],[0,0],[0,40]],3.4);                 // north-south main
+  road([[-46,0],[0,0],[riverX(0)-2,0]],3.4);        // east-west main to river
+  road([[riverX(0)+3,0],[52,2],[58,10]],2.6);       // across river east
+  road([[0,0],[-22,14],[-40,22]],2.4);              // to farms
+  road([[0,0],[18,-16],[26,-32]],2.4);              // NE branch
+  road([[0,0],[-18,-18],[-34,-30]],2.4);            // NW branch
+  // plaza (centre)
+  g.fillStyle='#d9c08a';g.beginPath();g.ellipse(X(0),Y(0),U(9.5),U(9.5),0,0,6.29);g.fill();
+  g.strokeStyle='rgba(138,106,53,.6)';g.lineWidth=2.4;g.stroke();
+  [6.8,4.2].forEach(function(r){g.strokeStyle='rgba(138,106,53,.4)';g.lineWidth=1.8;
+    g.beginPath();g.ellipse(X(0),Y(0),U(r),U(r),0,0,6.29);g.stroke();});
+  g.fillStyle='#b8934f';g.beginPath();g.ellipse(X(0),Y(0),U(1.7),U(1.7),0,0,6.29);g.fill();
+  if(detailed){
+    // painted hill shading + contours (2D image does the volume)
+    var hills=[[-42,-44,26],[-6,-52,24],[30,-46,20],[-52,-8,18],[52,6,16]];
+    hills.forEach(function(h){
+      var hg=g.createRadialGradient(X(h[0]-h[2]*0.25),Y(h[1]-h[2]*0.3),U(2),X(h[0]),Y(h[1]),U(h[2]));
+      hg.addColorStop(0,'rgba(255,246,200,.55)');hg.addColorStop(0.55,'rgba(120,160,90,.18)');hg.addColorStop(1,'rgba(70,100,60,.42)');
+      g.fillStyle=hg;g.beginPath();g.ellipse(X(h[0]),Y(h[1]),U(h[2]),U(h[2]*0.82),0,0,6.29);g.fill();
+      for(var r=0.32;r<1;r+=0.22){g.strokeStyle='rgba(90,115,70,.4)';g.lineWidth=2;
+        g.beginPath();g.ellipse(X(h[0]),Y(h[1]),U(h[2]*r),U(h[2]*0.82*r),0,0,6.29);g.stroke();}
+    });
+    // valley soft shadow + warm light wash
+    var vg=g.createRadialGradient(X(-14),Y(-14),U(10),X(0),Y(6),U(70));
+    vg.addColorStop(0,'rgba(255,240,190,.20)');vg.addColorStop(1,'rgba(80,70,40,.16)');
+    g.fillStyle=vg;g.fillRect(0,0,S,S);
+    // grass strokes
+    g.strokeStyle='rgba(80,125,60,.5)';g.lineWidth=1.6;
+    for(i=0;i<420;i++){var gx=rnd()*S,gy=rnd()*S*0.86;
+      g.beginPath();g.moveTo(gx,gy);g.lineTo(gx+3,gy-6-rnd()*5);g.stroke();}
+  }
+  var tex=new THREE.CanvasTexture(c);
+  tex.anisotropy=4;tex.encoding=THREE.sRGBEncoding;
+  return tex;
+}
+
+// ---------- three setup ----------
+var canvas=document.getElementById('gl');
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0xbfe3ef);
+scene.fog=new THREE.Fog(0xe8e0c4,150,320);
+var camera=new THREE.PerspectiveCamera(50,1,0.1,600);
+scene.add(new THREE.HemisphereLight(0xfff6dd,0x7a9a5e,0.85));
+var sun=new THREE.DirectionalLight(0xffe9bb,0.95);
+sun.position.set(-60,90,-40);scene.add(sun);
+
+// Mode A: true height terrain
+var groupA=new THREE.Group();
+(function(){
+  var seg=150,geo=new THREE.PlaneGeometry(WORLD,WORLD,seg,seg);
+  geo.rotateX(-Math.PI/2);
+  var pos=geo.attributes.position;
+  for(var i=0;i<pos.count;i++)pos.setY(i,heightAt(pos.getX(i),pos.getZ(i)));
+  geo.computeVertexNormals();
+  var mat=new THREE.MeshStandardMaterial({map:paintTerrain(false),roughness:1,metalness:0});
+  groupA.add(new THREE.Mesh(geo,mat));
+  var sea=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*1.6,60),
+    new THREE.MeshStandardMaterial({color:0x4fa8c8,transparent:true,opacity:0.82,roughness:0.35}));
+  sea.rotation.x=-Math.PI/2;sea.position.set(0,-1.4,72);groupA.add(sea);
+})();
+scene.add(groupA);
+
+// Mode B: Lam/Gemini 4 terrain layers, white transparentized, parallax 3D
+var groupB=new THREE.Group(),parallax=[];
+(function(){
+  function tex(file){var t=new THREE.TextureLoader().load(file);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
+  // expanded fog full terrain: outer ground behind everything
+  var full=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*1.25,WORLD*1.67),
+    new THREE.MeshStandardMaterial({map:tex('terrain-layer-full.jpg'),roughness:1,metalness:0}));
+  full.rotation.x=-Math.PI/2;full.position.y=-0.35;groupB.add(full);
+  // main terrain (white sky transparentized) on 3D plane
+  var main=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*0.9,WORLD*1.2),
+    new THREE.MeshStandardMaterial({map:tex('terrain-layer-main.png'),transparent:true,roughness:1,metalness:0}));
+  main.rotation.x=-Math.PI/2;main.position.y=0;groupB.add(main);
+  function layer(file,w,h,y,z,op,flat){
+    var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+      new THREE.MeshBasicMaterial({map:tex(file),transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}));
+    if(flat)m.rotation.x=-Math.PI/2;
+    m.position.set(0,y,z);m.userData.baseX=0;m.userData.depth=y;
+    groupB.add(m);parallax.push(m);return m;
+  }
+  // far mountains backdrop (north), cropped transparent band 864x316
+  layer('terrain-layer-far.png',190,69,20,-82,0.98,false);
+  // foreground grass strip (south), cropped transparent band 670x250
+  layer('terrain-layer-fore.png',150,56,7,68,0.98,false);
+})();
+scene.add(groupB);
+
+// ---------- Layer 1 far view: small building icons + team icons + fog edges ----------
+var teamIcons=[];
+(function(){
+  // Lam-supplied building icon sheet: whole-sheet transparentized, connected subjects cut
+  var ICON_FILES={church:'building-icons/church.png',farmhouse:'building-icons/farmhouse.png',
+    house:'building-icons/house.png',workshop:'building-icons/workshop.png',market:'building-icons/market.png',
+    wall:'building-icons/wall.png',windmill:'building-icons/windmill.png',warehouse:'building-icons/warehouse.png',
+    watchtower:'building-icons/watchtower.png',blacksmith:'building-icons/blacksmith.png'};
+  var ICON_ASPECT={church:368/493,farmhouse:373/384,house:469/407,workshop:430/354,market:386/332,
+    wall:434/394,windmill:315/463,warehouse:461/401,watchtower:258/483,blacksmith:427/432};
+  var icons={};
+  Object.keys(ICON_FILES).forEach(function(k){
+    var t=new THREE.TextureLoader().load(ICON_FILES[k]);
+    t.encoding=THREE.sRGBEncoding;t.anisotropy=8;icons[k]=t;
+  });
+  function place(name,x,z,h){
+    var m=new THREE.Sprite(new THREE.SpriteMaterial({map:icons[name],transparent:true,depthWrite:false}));
+    m.center.set(0.5,0.06); // foot anchor
+    m.position.set(x,0.4,z);m.scale.set(h*ICON_ASPECT[name],h,1);groupB.add(m);return m;
+  }
+  // zones on terrain layout, small far-view icons: church centre-north of plaza, living S/SE,
+  // workshop/blacksmith/warehouse E, market plaza, wall S gate + N, farmhouse/windmill W, watchtower NE
+  place('church',-7,-14,15);
+  place('house',14,18,9.5);place('farmhouse',26,27,9);place('house',-18,22,9.5);
+  place('farmhouse',-29,12,8.5);place('house',20,8,8.5);
+  place('workshop',31,-15,10);place('blacksmith',41,-3,9.5);place('warehouse',30,16,9.5);
+  place('market',15,-5,10);place('market',-17,-6,8.5);
+  place('wall',0,36,12);place('wall',-25,-34,10);place('watchtower',24,-33,12);
+  place('windmill',-40,21,12);place('farmhouse',-43,-3,9);
+  // Lam team icons (whole-sheet transparentized, connected subjects cut) moving on roads
+  var TEAM_FILES={exploration:'team-icons/exploration.png',caravan:'team-icons/caravan.png',
+    invasion:'team-icons/invasion.png',relief:'team-icons/relief.png',
+    migration:'team-icons/migration.png',beast:'team-icons/beast.png'};
+  var TEAM_ASPECT={exploration:427/458,caravan:586/460,invasion:518/522,
+    relief:456/519,migration:637/462,beast:535/505};
+  var teamTex={};
+  Object.keys(TEAM_FILES).forEach(function(k){
+    var t=new THREE.TextureLoader().load(TEAM_FILES[k]);
+    t.encoding=THREE.sRGBEncoding;t.anisotropy=8;teamTex[k]=t;
+  });
+  var teamDefs=[ // heights reduced ~40% per Lam 2026-12-24
+    {kind:'exploration',h:4.8,route:[[0,34],[0,0],[0,-30]],t:0.12,speed:0.016},
+    {kind:'caravan',h:4.5,route:[[-40,0],[0,0],[34,0],[52,6]],t:0.3,speed:0.013},
+    {kind:'invasion',h:5.1,route:[[52,6],[34,0],[12,-4]],t:0.55,speed:0.011},
+    {kind:'relief',h:4.8,route:[[0,0],[18,-16],[28,-30]],t:0.2,speed:0.015},
+    {kind:'migration',h:4.5,route:[[0,36],[0,8],[-18,16],[-34,20]],t:0.45,speed:0.012},
+    {kind:'beast',h:4.5,route:[[-34,-30],[-18,-18],[-6,-24]],t:0.65,speed:0.017}
+  ];
+  var TEAM_MARK={exploration:'#2f7fd0',caravan:'#e07b24',invasion:'#c93a2e',
+    relief:'#d4a017',migration:'#4a9e4d',beast:'#7a4a9e'}; // Lam: small triangle above each team, no ring
+  function triangleTex(color){
+    var c=document.createElement('canvas');c.width=c.height=128;
+    var g=c.getContext('2d');
+    g.beginPath();g.moveTo(22,26);g.lineTo(106,26);g.lineTo(64,106);g.closePath();
+    g.fillStyle=color;g.fill();
+    g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#3e3127';g.stroke();
+    g.beginPath();g.moveTo(38,40);g.lineTo(90,40);g.lineTo(64,88);g.closePath();
+    g.lineWidth=4;g.strokeStyle='rgba(255,250,235,.75)';g.stroke();
+    var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+  }
+  teamDefs.forEach(function(def){
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:teamTex[def.kind],transparent:true,depthWrite:false}));
+    sp.center.set(0.5,0.05); // foot anchor
+    sp.scale.set(def.h*TEAM_ASPECT[def.kind],def.h,1);
+    sp.position.y=0.5;groupB.add(sp);
+    var marker=new THREE.Sprite(new THREE.SpriteMaterial({map:triangleTex(TEAM_MARK[def.kind]),transparent:true,depthWrite:false}));
+    marker.center.set(0.5,0.5);
+    marker.scale.set(1.7,1.7,1); // small downward triangle above icon
+    marker.position.y=0.5+def.h+1.15;groupB.add(marker);
+    teamIcons.push({sp:sp,marker:marker,h:def.h,route:def.route,t:def.t,speed:def.speed,w:def.h*TEAM_ASPECT[def.kind],phase:Math.random()*6.28});
+  });
+  // fog edges: soft white gradient planes around periphery
+  var fc=document.createElement('canvas');fc.width=fc.height=256;var fg=fc.getContext('2d');
+  var fgrad=fg.createRadialGradient(128,128,40,128,128,128);
+  fgrad.addColorStop(0,'rgba(245,240,225,0)');fgrad.addColorStop(0.62,'rgba(245,240,225,.18)');
+  fgrad.addColorStop(0.85,'rgba(245,240,225,.72)');fgrad.addColorStop(1,'rgba(245,240,225,.96)');
+  fg.fillStyle=fgrad;fg.fillRect(0,0,256,256);
+  var fogTex=new THREE.CanvasTexture(fc);
+  var fog=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*1.45,WORLD*1.45),
+    new THREE.MeshBasicMaterial({map:fogTex,transparent:true,depthWrite:false}));
+  fog.rotation.x=-Math.PI/2;fog.position.y=2.2;groupB.add(fog);
+})();
+function moveTeams(t){
+  teamIcons.forEach(function(tm){
+    var u=(tm.t+t*tm.speed)%1,seg=tm.route.length-1,su=u*seg,i=Math.min(seg-1,Math.floor(su)),f=su-i;
+    var a=tm.route[i],b=tm.route[i+1];
+    tm.sp.position.set(a[0]+(b[0]-a[0])*f,0.5+Math.abs(Math.sin(t*3.2+tm.phase))*0.35,a[1]+(b[1]-a[1])*f);
+    if(tm.marker)tm.marker.position.set(tm.sp.position.x,tm.sp.position.y+tm.h+1.15+Math.sin(t*3.2+tm.phase)*0.18,tm.sp.position.z);
+    if(Math.abs(b[0]-a[0])>0.01)tm.sp.scale.x=tm.w*(b[0]<a[0]?-1:1); // face travel direction
+  });
+}
+
+// ---------- camera control ----------
+var az=0.5,pol=0.92,dist=118,tx=0,tz=2;
+function applyCam(){
+  camera.position.set(tx+dist*Math.sin(pol)*Math.sin(az),dist*Math.cos(pol),tz+dist*Math.sin(pol)*Math.cos(az));
+  camera.lookAt(tx,0,tz);
+  parallax.forEach(function(m){ // layers shift against camera for depth
+    m.position.x=m.userData.baseX-Math.sin(az)*m.userData.depth*0.55;
+  });
+}
+var drag=null,pinch=null;
+canvas.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  az-=(e.clientX-drag.x)*0.005;
+  pol=Math.max(0.45,Math.min(1.25,pol-(e.clientY-drag.y)*0.004));
+  drag={x:e.clientX,y:e.clientY};applyCam();
+});
+canvas.addEventListener('pointerup',function(){drag=null;});
+canvas.addEventListener('wheel',function(e){e.preventDefault();
+  dist=Math.max(55,Math.min(170,dist+e.deltaY*0.08));applyCam();},{passive:false});
+canvas.addEventListener('touchmove',function(e){
+  if(e.touches.length===2){e.preventDefault();
+    var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    if(pinch)dist=Math.max(55,Math.min(170,dist*pinch/d));
+    pinch=d;applyCam();}
+},{passive:false});
+canvas.addEventListener('touchend',function(){pinch=null;});
+
+function resize(){
+  var w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize);resize();
+
+// ---------- mode toggle ----------
+var btnA=document.getElementById('btnA'),btnB=document.getElementById('btnB');
+function setMode(m){
+  mode=m;
+  groupA.visible=(m==='a');groupB.visible=(m==='b');
+  btnA.classList.toggle('on',m==='a');btnB.classList.toggle('on',m==='b');
+  document.getElementById('modePill').textContent=(m==='a')?'A 真3D地形':'B 2D圖・3D渲染';
+  document.getElementById('vignette').style.opacity=(m==='b')?'1':'0';
+  sun.intensity=(m==='a')?0.95:0.55;
+  applyCam();
+}
+btnA.onclick=function(){setMode('a');};
+btnB.onclick=function(){setMode('b');};
+setMode(mode);
+
+// ---------- render loop + X close ----------
+var rafId=null,closed=false,t0=performance.now();
+function loop(now){
+  if(closed)return;
+  rafId=requestAnimationFrame(loop);
+  var t=(now-t0)/1000;
+  if(mode==='b'&&parallax[1])parallax[1].position.x=Math.sin(t*0.08)*1.2-Math.sin(az)*parallax[1].userData.depth*0.55;
+  if(mode==='b')moveTeams(t);
+  renderer.render(scene,camera);
+}
+rafId=requestAnimationFrame(loop);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden&&rafId){cancelAnimationFrame(rafId);rafId=null;}
+  else if(!document.hidden&&!closed&&!rafId){rafId=requestAnimationFrame(loop);}
+});
+document.getElementById('closeBtn').onclick=function(){
+  closed=true;
+  if(rafId)cancelAnimationFrame(rafId);
+  try{renderer.dispose();renderer.forceContextLoss();}catch(e){}
+  document.body.innerHTML='<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#1c1410;color:#f5e6c8;font-family:sans-serif;text-align:center;padding:24px;box-sizing:border-box"><div style="font-size:54px">✕</div><div style="font-size:22px;font-weight:700">示範已關閉</div><div>3D 動畫已停止，唔再食電發熱。</div><button onclick="location.reload()" style="padding:12px 22px;border-radius:999px;border:0;background:#d4a017;color:#1c1410;font-size:17px;font-weight:700">重新開啟</button></div>';
+};
+})();
+</script>
+</body></html>
