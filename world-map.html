@@ -27,6 +27,17 @@ var teamDef=[{n:'探索隊',c:'#2f6fb2',a:[300,455],b:[180,272]},{n:'商隊',c:'
 var rpos={"c":[[60,526],[416,232],[502,779],[165,732]],"nw":[[176,268],[125,445],[360,470],[330,650]],"ne":[[137,475],[373,550],[343,694],[270,871]],"sw":[[410,153],[357,350],[490,468],[410,773]],"se":[[146,497],[147,808],[186,683],[146,232]]};/* region outpost pt = fixed world coords 540x960 */
 var show={base:true,region:true,fore:true,icons:true,teams:false,fog:false};
 var fogMode=0,mode='world',curZone=null,placing=false,placeDrag=null,placeSel=null,cown=[288,462],cneu=[[92,266],[43,189],[454,593]];
+/* world dots derived from Lam region clearing coords: map each 540x960 region into its world area */
+var regionBounds={nw:[0,0,270,300],ne:[270,0,270,300],c:[-12,234,540,420],sw:[0,540,270,420],se:[270,540,270,420]};
+function mapRegionPt(k,pt){var b=regionBounds[k];return [Math.round(b[0]+pt[0]/540*b[2]),Math.round(b[1]+pt[1]/960*b[3])]}
+pos=['se','c','nw','ne','sw'].map(function(k){return rpos[k].map(function(pt){return mapRegionPt(k,pt)})});
+var ownPt=mapRegionPt('c',cown);
+settlements=[{im:0,x:ownPt[0],y:ownPt[1],w:27,n:'我方小鎮',own:1}].concat(cneu.map(function(pt){var p=mapRegionPt('c',pt);return {im:1,x:p[0],y:p[1],w:20,n:'中立村落'}}));
+teamDef=[{n:'探索隊',c:'#2f6fb2',a:ownPt,b:pos[2][3]},{n:'商隊',c:'#e07b24',a:ownPt,b:[settlements[3].x,settlements[3].y]},{n:'入侵隊',c:'#c0392b',a:pos[1][3],b:ownPt},{n:'求援隊',c:'#d9a514',a:[settlements[1].x,settlements[1].y],b:ownPt},{n:'遷移隊',c:'#4d8f3a',a:ownPt,b:[settlements[2].x,settlements[2].y]},{n:'魔獸群',c:'#7a4fa3',a:pos[0][0],b:ownPt}];
+/* snapped to visible world clearing centres, order follows Lam region coords */
+pos=[[[365,675],[365,875],[390,760],[365,610]],[[80,500],[390,345],[430,610],[145,585]],[[145,75],[55,175],[205,245],[105,275]],[[355,145],[465,245],[430,90],[390,285]],[[205,625],[145,755],[205,845],[95,855]]];
+settlements[0].x=276;settlements[0].y=436;settlements[1].x=105;settlements[1].y=350;settlements[2].x=70;settlements[2].y=430;settlements[3].x=430;settlements[3].y=500;
+teamDef[0].a=[276,436];teamDef[0].b=pos[2][3];teamDef[1].a=[276,436];teamDef[1].b=[430,500];teamDef[2].a=pos[1][3];teamDef[2].b=[276,436];teamDef[3].a=[105,350];teamDef[3].b=[276,436];teamDef[4].a=[276,436];teamDef[4].b=[70,430];teamDef[5].a=pos[0][0];teamDef[5].b=[276,436];
 try{if(window.hatchWidget&&window.hatchWidget.getState){var saved=window.hatchWidget.getState({v:3,rpos:rpos,cown:cown,cneu:cneu});if(saved&&saved.v===3&&saved.rpos){rpos=saved.rpos;cown=saved.cown;cneu=saved.cneu}}}catch(e){}
 function savePos(){try{if(window.hatchWidget&&window.hatchWidget.setState)window.hatchWidget.setState({v:3,rpos:rpos,cown:cown,cneu:cneu})}catch(e){}}
 function regionIcons(z){var list=[];if(z.k==='c'){list.push({id:'own',n:'我方小鎮',im:ownIcon,pt:cown,w:260,fi:0});cneu.forEach(function(pt,i){list.push({id:'neu'+i,n:'中立村落'+(i+1),im:neutralIcon,pt:pt,w:82,fi:0})})}rpos[z.k].forEach(function(pt,i){list.push({id:z.k+i,n:factions[z.f]+'・'+types[z.f][i],im:enemyIcons[z.f*4+i],pt:pt,w:92,fi:z.bi})});return list}
