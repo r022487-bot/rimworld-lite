@@ -8,7 +8,7 @@ var W=1179,H=663,cv=document.getElementById('cv'),ctx=cv.getContext('2d'),closed
 function img(s){var i=new Image();i.src=s;return i}
 var map=img(HW.map),patches=HW.patches.map(img),enemyIcons=HW.icons.enemy.map(img),own=img(HW.icons.own),neutral=img(HW.icons.neutral),frames=HW.nameframes.map(img),badges=(HW.badges||[]).map(img);
 var factions=[['強盜',0,['強盜堡壘','強盜哨塔','藏金洞','流寇營地']],['妖怪',4,['紫晶祭壇','妖樹巢穴','妖怪神社','鬼面魔窟']],['機械人',8,['機械工廠','機械炮台','機械反應爐','機械廢墟']],['外星人',12,['巨眼祭壇','觸手巢穴','墜毀飛船','外星卵巢']],['魔獸',16,['獸骨洞穴','熔岩獸巢','獸骨墓穴','魔獸圍欄']]];
-var bounds={x:0,y:0,w:W,h:H},minS=1280/W,region=-1,cam={x:W/2,y:H/2,s:minS},posts=[],seed=1,badgeRects=[];
+var bounds={x:0,y:0,w:W,h:H},minS=1280/W,maxS=minS*2,region=-1,cam={x:W/2,y:H/2,s:minS},posts=[],seed=1,badgeRects=[];
 var regions=[['西北山林',0,0,196,150,1],['北境平原',393,0,590,105,0],['東北山林',786,0,982,150,2],['西南海岸',0,331,196,500,3],['南境草原',393,331,590,560,0],['東南河灣',786,331,982,500,4]];
 function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function distSeg(x,y,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-(a[0]+dx*t),y-(a[1]+dy*t))}
@@ -35,13 +35,13 @@ function generate(s){seed=s>>>0;var r=rng(seed),pts=[];
  try{sessionStorage.setItem('hworld2',JSON.stringify({seed:seed,posts:posts.map(p=>({kind:p.kind,faction:p.faction,name:p.name,x:p.x,y:p.y,frame:p.frame,big:!!p.big,iconIdx:p.kind==='enemy'?enemyIcons.indexOf(p.icon):-1}))}))}catch(e){}
 }
 function restore(){try{var d=JSON.parse(sessionStorage.getItem('hworld2'));if(!d)return false;seed=d.seed;posts=d.posts.map(p=>({kind:p.kind,faction:p.faction,name:p.name,x:p.kind==='own'?589:p.x,y:p.kind==='own'?313:p.y,frame:p.frame,big:p.big,icon:p.kind==='own'?own:p.kind==='neutral'?neutral:enemyIcons[p.iconIdx]}));document.getElementById('seed').value=seed;document.getElementById('info').textContent='種子 '+seed+'・已回復本局位置';return true}catch(e){return false}}
-function clampCam(){cam.s=Math.max(minS,Math.min(5,cam.s));var vw=1280/cam.s,vh=720/cam.s;cam.x=vw>=bounds.w?bounds.x+bounds.w/2:Math.max(bounds.x+vw/2,Math.min(bounds.x+bounds.w-vw/2,cam.x));cam.y=vh>=bounds.h?bounds.y+bounds.h/2:Math.max(bounds.y+vh/2,Math.min(bounds.y+bounds.h-vh/2,cam.y))}
-function enterRegion(i){region=i;var r=regions[i];bounds={x:r[1],y:r[2],w:W/3,h:H/2};minS=Math.max(1280/bounds.w,720/bounds.h);cam={x:bounds.x+bounds.w/2,y:bounds.y+bounds.h/2,s:minS};document.getElementById('back').disabled=false;document.getElementById('info').textContent=r[0]+'・鏡頭不超區域邊・撳返回全圖';clampCam();if(paused)draw()}
-function wholeMap(){region=-1;bounds={x:0,y:0,w:W,h:H};minS=1280/W;cam={x:W/2,y:H/2,s:minS};document.getElementById('back').disabled=true;clampCam();if(paused)draw()}
+function clampCam(){cam.s=Math.max(minS,Math.min(maxS,cam.s));var vw=1280/cam.s,vh=720/cam.s;cam.x=vw>=bounds.w?bounds.x+bounds.w/2:Math.max(bounds.x+vw/2,Math.min(bounds.x+bounds.w-vw/2,cam.x));cam.y=vh>=bounds.h?bounds.y+bounds.h/2:Math.max(bounds.y+vh/2,Math.min(bounds.y+bounds.h-vh/2,cam.y))}
+function enterRegion(i){region=i;var r=regions[i];bounds={x:r[1],y:r[2],w:W/3,h:H/2};minS=Math.max(1280/bounds.w,720/bounds.h);maxS=minS*3;cam={x:bounds.x+bounds.w/2,y:bounds.y+bounds.h/2,s:minS};document.getElementById('back').disabled=false;document.getElementById('info').textContent=r[0]+'・鏡頭不超區域邊・撳返回全圖';clampCam();if(paused)draw()}
+function wholeMap(){region=-1;bounds={x:0,y:0,w:W,h:H};minS=1280/W;maxS=minS*2;cam={x:W/2,y:H/2,s:minS};document.getElementById('back').disabled=true;clampCam();if(paused)draw()}
 function S(x,y){return[(x-cam.x)*cam.s+640,(y-cam.y)*cam.s+360]}
 function drawImg(im,x,y,w){if(!im.complete||!im.naturalWidth)return;var h=w*im.naturalHeight/im.naturalWidth,p=S(x,y),sw=w*cam.s,sh=h*cam.s;ctx.drawImage(im,p[0]-sw/2,p[1]-sh/2,sw,sh)}
 function nameFrame(p){var s=S(p.x,p.y),w=p.big?150:118,h=34,y=s[1]+((p.big?205:p.kind==='enemy'?82:72)*cam.s/2)*0.72+18;var f=frames[p.frame];if(f.complete&&f.naturalWidth)ctx.drawImage(f,s[0]-w/2,y-h/2,w,h);ctx.font='900 15px sans-serif';ctx.fillStyle='#3e3127';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.name,s[0],y+1)}
-function dot(p){var s=S(p.x,p.y),r=p.big?18:11,col=p.kind==='own'?'#f2b705':p.kind==='neutral'?'#fff3cf':['#8b5a2b','#9b4dca','#35b6d9','#58b368','#b42318'][p.faction];ctx.beginPath();ctx.arc(s[0],s[1],r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=p.big?4:3;ctx.strokeStyle='#3e3127';ctx.stroke();ctx.beginPath();ctx.arc(s[0]-r*.32,s[1]-r*.32,r*.22,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill()}
+function dot(p){var s=S(p.x,p.y),r=p.big?14:9,col=p.kind==='own'?'#f2b705':p.kind==='neutral'?'#fff3cf':['#8b5a2b','#9b4dca','#35b6d9','#58b368','#b42318'][p.faction];ctx.beginPath();ctx.arc(s[0],s[1],r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=p.big?3:2.5;ctx.strokeStyle='#3e3127';ctx.stroke();ctx.beginPath();ctx.arc(s[0]-r*.32,s[1]-r*.32,r*.22,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill()}
 function draw(){if(closed)return;clampCam();ctx.fillStyle='#241631';ctx.fillRect(0,0,1280,720);
  if(map.complete&&map.naturalWidth){var tl=S(0,0);ctx.drawImage(map,tl[0],tl[1],W*cam.s,H*cam.s)}
  if(region<0){posts.slice().sort((a,b)=>a.y-b.y).forEach(dot)}
@@ -64,8 +64,8 @@ document.getElementById('apply').onclick=()=>generate(parseInt(document.getEleme
 document.getElementById('pause').onclick=function(){paused=!paused;this.textContent=paused?'繼續':'暫停';if(!paused)draw()};
 document.getElementById('x').onclick=()=>{closed=true;if(raf)cancelAnimationFrame(raf);ctx.clearRect(0,0,1280,720);document.getElementById('closed').style.display='block'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)document.getElementById('pause').click()});
-window.__hw={enterRegion:enterRegion,wholeMap:wholeMap,get cam(){return cam},get bounds(){return bounds},get posts(){return posts}};
+window.__hw={enterRegion:enterRegion,wholeMap:wholeMap,get cam(){return cam},get bounds(){return bounds},get minS(){return minS},get maxS(){return maxS},get posts(){return posts}};
 if(!restore())generate(20251225);
-var q=new URLSearchParams(location.search);if(q.get('region')!==null)enterRegion(Math.max(0,Math.min(5,parseInt(q.get('region'))||0)));
+var q=new URLSearchParams(location.search);if(q.get('region')!==null)enterRegion(Math.max(0,Math.min(5,parseInt(q.get('region'))||0)));if(q.get('zoom')==='max')cam.s=maxS;
 draw();
 </script></body></html>
