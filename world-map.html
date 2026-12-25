@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>世界地圖・連貫五區</title><style>body{margin:0;background:#241631}canvas{image-rendering:auto}</style><script src="world-map-assets/wm-core.js?v=wm1"></script></head><body><div id="wm" style="box-sizing:border-box;width:100%;width:100%;max-width:min(720px,100vw);margin:0 auto;background:#fff8ea;color:#3e3127;font-family:-apple-system,'PingFang HK',sans-serif;border:1px solid #d8c49c;border-radius:14px;overflow:hidden">
+<div style="position:relative;min-height:34px;display:flex;align-items:center;justify-content:center;background:#fff8ea;border-bottom:1px solid #d8c49c;font-size:13px;font-weight:800;padding:4px 40px;text-align:center"><span>世界地圖・連貫五區</span><button id="wm-x" type="button" aria-label="關閉示範" style="position:absolute;right:6px;top:3px;width:28px;height:28px;padding:0;border:2px solid #7c2d20;border-radius:50%;background:#c0392b;color:#fff;font-size:17px;font-weight:900;line-height:1">✕</button></div>
+<div style="position:relative;background:#241631;display:flex;justify-content:center;align-items:center;overflow:hidden"><canvas id="wm-cv" width="720" height="1280" style="display:block;width:min(100%,calc(76dvh * 720 / 1280));height:auto;aspect-ratio:720/1280;margin:0 auto;touch-action:none"></canvas>
+<div id="wm-layer" style="position:absolute;top:7px;left:50%;transform:translateX(-50%);max-width:96%;padding:3px 11px;border:1.5px solid #3e3127;border-radius:999px;background:rgba(255,248,234,.95);font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">第一層：據點圓點＋區域標記・撳標記進入・雙指縮放</div>
+<div id="wm-closed" style="display:none;position:absolute;inset:0;background:#f3ead8;text-align:center;padding-top:220px;font-size:16px;font-weight:800">示範已關閉</div></div>
+<div id="wm-btns" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px;background:#fff8ea;border-top:1px solid #d8c49c"></div>
+<textarea id="wm-coords" readonly style="display:none;box-sizing:border-box;width:calc(100% - 12px);height:74px;margin:0 6px 6px;font-size:11px"></textarea><div style="padding:0 8px 7px;background:#fff8ea;font-size:11px;font-weight:700;text-align:center">第一層只演示據點圓點＋區域標記・隊伍三角點撳「隊伍」顯示・雙指縮放</div>
+</div>
+<script>
+(function(){
+var A=window.WM_CORE;A.regions={};
+var cv=document.getElementById('wm-cv'),ctx=cv.getContext('2d'),label=document.getElementById('wm-layer'),btns=document.getElementById('wm-btns');
+function img(src){var i=new Image();i.onload=function(){if(window.__wmReady)draw()};i.src=src;return i}
+var base=img(A.base),dots=A.dots.map(img),tris=A.tris.map(img),badges=A.badges.map(img),nameFrames=A.nameframes.map(img),fogBg=img(A.fogbg);
+var regionImgs={},regionLoading={};function loadRegion(k){if(regionImgs[k]||regionLoading[k])return;regionLoading[k]=1;label.textContent='載入區域高清圖…';var sc=document.createElement('script');sc.src='world-map-assets/wm-'+k+'.js?v=wm1';sc.onload=function(){regionImgs[k]=(window.WM_REGION[k]||[]).map(img);label.textContent=curZone?curZone.n+'・據點圖示・擺位可拖':'第一層：據點圓點＋區域標記';draw()};sc.onerror=function(){label.textContent='區域圖載入失敗'};document.head.appendChild(sc)}var enemyIcons=A.icons.enemy.map(img),ownIcon=img(A.icons.own),neutralIcon=img(A.icons.neutral);
+var zones=[
+ {k:'nw',n:'西北・魔幻區',x:140,y:190,rx:150,ry:210,lc:'#fff',f:2,bi:1,lx:132,ly:38},
+ {k:'ne',n:'東北・科技區',x:420,y:215,rx:145,ry:205,lc:'#173f52',f:3,bi:2,lx:438,ly:38},
+ {k:'c',n:'中央・神聖區',x:270,y:465,rx:175,ry:190,lc:'#5c4212',f:1,bi:0,lx:270,ly:306},
+ {k:'sw',n:'西南・詭異區',x:145,y:745,rx:155,ry:190,lc:'#fff',f:4,bi:3,lx:132,ly:618},
+ {k:'se',n:'東南・黑暗區',x:420,y:725,rx:150,ry:210,lc:'#ffe6c8',f:0,bi:4,lx:425,ly:618}];
+var factions=['魔獸','強盜','妖怪','機械人','外星人'];
+var types=[['魔獸洞穴','獸骨祭壇','魔獸巢穴','獸王骨塚'],['強盜寨','黑市營地','山賊堡壘','流寇營地'],['妖怪神社','幽靈森林','鬼市','魔窟'],['機械工廠','機械礦場','機械哨塔','機械廢墟'],['外星觀測站','外星實驗室','水晶祭壇','墜毀飛船']];
+var pos=[[[365,695],[465,725],[285,885],[482,758]],[[132,350],[378,330],[76,497],[438,525]],[[128,96],[62,190],[180,272],[250,190]],[[448,112],[365,175],[452,270],[500,185]],[[105,735],[188,760],[190,850],[82,860]]];
+var settlements=[{im:0,x:300,y:455,w:27,n:'我方小鎮',own:1},{im:1,x:205,y:380,w:20,n:'中立村落'},{im:1,x:405,y:455,w:20,n:'中立村落'},{im:1,x:250,y:555,w:20,n:'中立村落'}];
+var teamDef=[{n:'探索隊',c:'#2f6fb2',a:[300,455],b:[180,272]},{n:'商隊',c:'#e07b24',a:[300,455],b:[405,455]},{n:'入侵隊',c:'#c0392b',a:[438,525],b:[330,470]},{n:'求援隊',c:'#d9a514',a:[205,380],b:[300,455]},{n:'遷移隊',c:'#4d8f3a',a:[300,455],b:[250,555]},{n:'魔獸群',c:'#7a4fa3',a:[365,695],b:[330,620]}];
+var rpos={c:[[85,285],[400,240],[460,575],[145,750]],nw:[[150,300],[125,445],[360,470],[330,650]],ne:[[150,205],[405,455],[130,525],[365,875]],sw:[[405,155],[330,360],[205,550],[405,625]],se:[[330,55],[135,235],[145,520],[175,690]]};/* region outpost pt = fixed world coords 540x960 */
+var show={base:true,region:true,fore:true,icons:true,teams:false,fog:false};
+var fogMode=0,mode='world',curZone=null,placing=false,placeDrag=null,placeSel=null,cown=[270,475],cneu=[[115,430],[405,390],[360,690]];
+try{if(window.hatchWidget&&window.hatchWidget.getState){var saved=window.hatchWidget.getState({v:2,rpos:rpos,cown:cown,cneu:cneu});if(saved&&saved.v===2&&saved.rpos){rpos=saved.rpos;cown=saved.cown;cneu=saved.cneu}}}catch(e){}
+function savePos(){try{if(window.hatchWidget&&window.hatchWidget.setState)window.hatchWidget.setState({v:2,rpos:rpos,cown:cown,cneu:cneu})}catch(e){}}
+function regionIcons(z){var list=[];if(z.k==='c'){list.push({id:'own',n:'我方小鎮',im:ownIcon,pt:cown,w:260,fi:0});cneu.forEach(function(pt,i){list.push({id:'neu'+i,n:'中立村落'+(i+1),im:neutralIcon,pt:pt,w:82,fi:0})})}rpos[z.k].forEach(function(pt,i){list.push({id:z.k+i,n:factions[z.f]+'・'+types[z.f][i],im:enemyIcons[z.f*4+i],pt:pt,w:92,fi:z.bi})});return list}
+function exportCoords(){var out=JSON.parse(JSON.stringify({cown:cown,cneu:cneu,rpos:rpos},function(k,v){return typeof v==='number'?Math.round(v):v}));var t=document.getElementById('wm-coords');t.style.display='block';t.value=JSON.stringify(out);t.select();try{if(navigator.clipboard)navigator.clipboard.writeText(t.value)}catch(e){}label.textContent='座標已顯示，可複製貼返俾我'}
+var cam={x:270,y:480,s:4/3},rcam={x:270,y:480,s:4/3},RB=4/3,closed=false,paused=false,t0=Date.now(),drag=null,dragMoved=0;
+function C2S(c,x,y){return [(x-c.x)*c.s+360,(y-c.y)*c.s+640]}function W2S(x,y){return C2S(cam,x,y)}function R2S(x,y){return C2S(rcam,x,y)}function S2C(c,sx,sy){return [(sx-360)/c.s+c.x,(sy-640)/c.s+c.y]}
+function explored(x,y){if(fogMode===2)return true;if(Math.hypot(x-300,y-455)<150)return true;if(fogMode===1)return false;
+ var pts=settlements.map(function(s){return [s.x,s.y]});pos.forEach(function(r){r.forEach(function(p){pts.push(p)})});
+ for(var i=0;i<pts.length;i++)if(Math.hypot(x-pts[i][0],y-pts[i][1])<78)return true;return false}
+function pill(x,y,text,fill){ctx.font='800 13px sans-serif';var w=ctx.measureText(text).width+14;ctx.fillStyle=fill||'rgba(255,248,234,.94)';ctx.strokeStyle='#3e3127';ctx.lineWidth=1.5;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2,y-11,w,22,11);else ctx.rect(x-w/2,y-11,w,22);ctx.fill();ctx.stroke();ctx.fillStyle='#3e3127';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x,y+1)}
+function nameFrame(x,y,text,fi){ctx.font='900 20px sans-serif';var tw=ctx.measureText(text).width,fw=Math.max(118,tw+58),fh=46,im=nameFrames[fi||0];if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,x-fw/2,y-fh/2,fw,fh);else{ctx.fillStyle='rgba(255,248,234,.95)';ctx.strokeStyle='#3e3127';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-fw/2,y-fh/2,fw,fh,12);ctx.fill();ctx.stroke()}ctx.fillStyle='#3e3127';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x,y+1)}
+function regionLabel(z){var p=W2S(z.lx,z.ly),w=104*cam.s,h=w*0.6,im=badges[z.bi];if(im.complete&&im.naturalWidth){h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,p[0]-w/2,p[1]-h/2,w,h)}ctx.font='900 '+Math.max(9,12*cam.s)+'px sans-serif';ctx.fillStyle=z.lc;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(z.n.split('・')[1],p[0]+w*0.19,p[1]+1);return w}
+function drawCenter(im,px,py,w){if(!im.complete||!im.naturalWidth)return;var h=w*im.naturalHeight/im.naturalWidth;ctx.fillStyle='rgba(40,30,20,.3)';ctx.beginPath();ctx.ellipse(px,py+h*.42,w*.36,Math.max(2,h*.09),0,0,7);ctx.fill();ctx.drawImage(im,px-w/2,py-h/2,w,h)}
+function drawDot(im,x,y,w){var p=W2S(x,y);drawCenter(im,p[0],p[1],w*cam.s)}
+function drawFogBg(){ctx.fillStyle='#241631';ctx.fillRect(0,0,720,1280);if(fogBg.complete&&fogBg.naturalWidth){var fs=Math.max(720/fogBg.naturalWidth,1280/fogBg.naturalHeight),fw=fogBg.naturalWidth*fs,fh=fogBg.naturalHeight*fs;ctx.drawImage(fogBg,(720-fw)/2,(1280-fh)/2,fw,fh)}}
+function drawWorld(){
+ drawFogBg();
+ if(show.base&&base.complete&&base.naturalWidth){var p=W2S(0,0),bw=540*cam.s,bh=960*cam.s,bc=document.createElement('canvas');bc.width=720;bc.height=1280;var bx=bc.getContext('2d');bx.drawImage(base,p[0],p[1],bw,bh);bx.globalCompositeOperation='destination-in';var mcx=p[0]+bw/2,mcy=p[1]+bh/2,mg=bx.createRadialGradient(mcx,mcy,Math.min(bw,bh)*.34,mcx,mcy,Math.max(bw,bh)*.62);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(.78,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');bx.fillStyle=mg;bx.fillRect(0,0,720,1280);ctx.drawImage(bc,0,0)}
+ if(show.icons){
+  settlements.forEach(function(s){drawDot(dots[s.im],s.x,s.y,s.w);if(cam.s>1.05){var p=W2S(s.x,s.y);nameFrame(p[0],p[1]+34,s.n,0)}});
+  pos.forEach(function(row,f){row.forEach(function(pt,i){if(show.fog&&!explored(pt[0],pt[1]))return;drawDot(dots[[6,2,3,4,5][f]],pt[0],pt[1],19);if(cam.s>1.05){var p=W2S(pt[0],pt[1]);nameFrame(p[0],p[1]+34,factions[f]+'・'+types[f][i],[4,0,1,2,3][f])}})});
+ }
+ var tt=((Date.now()-t0)/9000)%1;
+ if(show.teams){teamDef.forEach(function(tm,i){var u=(tt+i*0.17)%1;u=u<0.5?u*2:2-u*2;var x=tm.a[0]+(tm.b[0]-tm.a[0])*u,y=tm.a[1]+(tm.b[1]-tm.a[1])*u;if(show.fog&&!explored(x,y))return;drawDot(tris[i],x,y,22);var p=W2S(x,y);if(cam.s>1.05)pill(p[0],p[1]+18,tm.n)})}
+ if(show.fog&&fogMode!==2){
+  var fc=document.createElement('canvas');fc.width=720;fc.height=1280;var fx=fc.getContext('2d');
+  fx.fillStyle='rgba(38,44,58,.78)';fx.fillRect(0,0,720,1280);fx.globalCompositeOperation='destination-out';
+  function hole(x,y,r){var p=W2S(x,y);var g=fx.createRadialGradient(p[0],p[1],r*cam.s*.45,p[0],p[1],r*cam.s);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');fx.fillStyle=g;fx.beginPath();fx.arc(p[0],p[1],r*cam.s,0,7);fx.fill()}
+  hole(300,455,165);
+  if(fogMode===0){settlements.forEach(function(s){hole(s.x,s.y,82)});pos.forEach(function(r){r.forEach(function(pt){hole(pt[0],pt[1],82)})})}
+  ctx.drawImage(fc,0,0);
+ }
+ zones.forEach(regionLabel);
+}
+function drawRegion(){
+ var z=curZone,imgs=regionImgs[z.k]||[];
+ drawFogBg();
+ var rp=R2S(0,0),rw=540*rcam.s,rh=960*rcam.s,ks=rcam.s/RB;
+ if(show.base&&imgs[0]&&imgs[0].complete)ctx.drawImage(imgs[0],rp[0],rp[1],rw,rh);
+ if(show.region&&imgs[1]&&imgs[1].complete)ctx.drawImage(imgs[1],rp[0],rp[1],rw,rh);
+ if(show.fore&&imgs[2]&&imgs[2].complete)ctx.drawImage(imgs[2],rp[0],rp[1],rw,rh);
+ if(show.icons&&!(show.fog&&fogMode===1&&z.k!=='c')){regionIcons(z).forEach(function(o){var q=R2S(o.pt[0],o.pt[1]),ow=o.w*ks;drawCenter(o.im,q[0],q[1],ow);nameFrame(q[0],q[1]+ow*.42+10,o.n,o.fi);if(placing){ctx.strokeStyle=placeSel===o?'#ffd23f':'rgba(255,255,255,.85)';ctx.lineWidth=placeSel===o?4:2;ctx.beginPath();ctx.arc(q[0],q[1],ow*.58,0,7);ctx.stroke();if(placeSel===o)pill(q[0],q[1]-ow*.72,o.n+' '+Math.round(o.pt[0])+','+Math.round(o.pt[1]),'#ffe9a8')}})}
+ var tt=((Date.now()-t0)/9000)%1;
+ if(show.teams&&!(show.fog&&fogMode===1)){
+  var routes=[{i:0,a:[270,909],b:rpos[z.k][0]},{i:(z.k==='se'?5:(z.k==='c'?1:2)),a:rpos[z.k][3],b:[270,505]}];
+  routes.forEach(function(rt,j){var u=(tt+j*0.43)%1;u=u<0.5?u*2:2-u*2;var wx=rt.a[0]+(rt.b[0]-rt.a[0])*u,wy=rt.a[1]+(rt.b[1]-rt.a[1])*u,q=R2S(wx,wy);
+   drawCenter(tris[rt.i],q[0],q[1],26*ks);pill(q[0],q[1]+13*ks,teamDef[rt.i].n)});
+ }
+ if(show.fog&&fogMode!==2&&imgs[3]&&imgs[3].complete&&imgs[3].naturalWidth){
+  var fc=document.createElement('canvas');fc.width=720;fc.height=1280;var fx=fc.getContext('2d');
+  fx.globalAlpha=fogMode===1?0.92:0.48;fx.drawImage(imgs[3],rp[0],rp[1],rw,rh);
+  if(fogMode===0){fx.globalCompositeOperation='destination-out';
+   function hole(pt,r){var q=R2S(pt[0],pt[1]),rr=r*ks,g=fx.createRadialGradient(q[0],q[1],rr*.4,q[0],q[1],rr);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');fx.fillStyle=g;fx.beginPath();fx.arc(q[0],q[1],rr,0,7);fx.fill()}
+   rpos[z.k].forEach(function(pt){hole(pt,105)});if(z.k==='c')hole(cown,140);}
+  ctx.drawImage(fc,0,0);
+ }
+ pill(360,1262,z.n+'・鏡頭邊貼齊地圖邊','rgba(255,248,234,.95)');
+}
+function draw(){if(closed)return;if(mode==='region'&&curZone)drawRegion();else drawWorld()}
+var raf=null;
+function loop(){if(closed||paused)return;draw();raf=requestAnimationFrame(loop)}
+function start(){if(!raf&&!paused&&!closed)raf=requestAnimationFrame(loop)}
+function setZone(z){placing=false;placeDrag=null;if(z){mode='region';curZone=z;loadRegion(z.k);rcam={x:270,y:480,s:4/3};label.textContent=z.n+'：撳「擺位」自己拖據點去平地'}else{placing=false;mode='world';curZone=null;cam={x:270,y:480,s:4/3};label.textContent='圖固定・鏡頭移動縮放・鏡頭唔出圖邊・撳區域標記進入'}sync()}
+var defs=[['全圖',function(){setZone(null)}]];
+zones.forEach(function(z){defs.push([z.n.split('・')[1],function(){setZone(z)}])});
+defs=defs.concat([
+ ['底圖',function(){show.base=!show.base;sync()}],
+ ['區域地形',function(){show.region=!show.region;sync()}],
+ ['前景',function(){show.fore=!show.fore;sync()}],
+ ['據點',function(){show.icons=!show.icons;sync()}],
+ ['隊伍',function(){show.teams=!show.teams;sync()}],
+ ['迷霧',function(){show.fog=!show.fog;sync()}],
+ ['探索狀態',function(){fogMode=(fogMode+1)%3;label.textContent=['探索後：據點開洞可見','未探索：迷霧遮住，未發現據點唔顯示','無迷霧：全區可見'][fogMode];draw()}],
+ ['遠景',function(){mode='world';cam={x:270,y:480,s:4/3};draw()}],
+ ['中景',function(){mode='world';cam={x:270,y:480,s:2};draw()}],
+ ['擺位',function(){if(mode!=='region'){label.textContent='先撳區域標記入區，再撳擺位拖據點';return}placing=!placing;placeDrag=null;label.textContent=placing?'擺位中：拖據點圖示去平地，座標會顯示':'擺位完成：座標已保留，撳複製座標貼返';sync()}],
+ ['複製座標',function(){exportCoords()}],
+ ['暫停',function(){paused=!paused;if(paused){if(raf)cancelAnimationFrame(raf);raf=null}else start();sync()}]]);
+var btnEls=[];
+defs.forEach(function(d){var b=document.createElement('button');b.type='button';b.textContent=d[0];b.style.cssText='height:30px;padding:0 3px;border:1.5px solid #3e3127;border-radius:999px;background:#fff;color:#3e3127;font-size:12px;font-weight:800';b.onclick=d[1];btns.appendChild(b);btnEls.push(b)});
+function sync(){var states=[show.base,show.region,show.fore,show.icons,show.teams,show.fog];
+ btnEls[0].style.background=mode==='world'?'#e8c96a':'#fff';
+ zones.forEach(function(z,i){btnEls[1+i].style.background=(mode==='region'&&curZone===z)?'#e8c96a':'#fff'});
+ states.forEach(function(v,i){btnEls[6+i].style.background=v?'#e8c96a':'#fff'});
+ btnEls[btnEls.length-1].style.background=paused?'#e8c96a':'#fff';btnEls[btnEls.length-3].style.background=placing?'#e8c96a':'#fff';draw()}
+document.getElementById('wm-x').onclick=function(){closed=true;if(raf)cancelAnimationFrame(raf);raf=null;ctx.clearRect(0,0,720,1280);document.getElementById('wm-closed').style.display='block';label.style.display='none'};
+var pointers=new Map(),pinch=null,pinched=false;
+function clampOne(c){c.s=Math.max(4/3,Math.min(3.2,c.s));var hw=360/c.s,hh=640/c.s;c.x=hw>=270?270:Math.max(hw,Math.min(540-hw,c.x));c.y=hh>=480?480:Math.max(hh,Math.min(960-hh,c.y))}function clampCam(){clampOne(cam);clampOne(rcam)}
+function ptrList(){return Array.from(pointers.values())}
+cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);
+ if(placing&&mode==='region'){var r0=cv.getBoundingClientRect(),sx0=(e.clientX-r0.left)*720/r0.width,sy0=(e.clientY-r0.top)*1280/r0.height;var list=regionIcons(curZone);for(var i=list.length-1;i>=0;i--){var q=R2S(list[i].pt[0],list[i].pt[1]);if(Math.hypot(sx0-q[0],sy0-q[1])<=list[i].w*.62*rcam.s/RB){placeDrag=list[i];placeSel=list[i];pointers.set(e.pointerId,[e.clientX,e.clientY]);label.textContent='拖緊：'+list[i].n+' '+Math.round(list[i].pt[0])+','+Math.round(list[i].pt[1]);draw();return}}return}pointers.set(e.pointerId,[e.clientX,e.clientY]);drag=[e.clientX,e.clientY];dragMoved=0;pinched=false;
+ if(pointers.size===2){var a=ptrList();pinch={d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),cx:(a[0][0]+a[1][0])/2,cy:(a[0][1]+a[1][1])/2,s:mode==='region'?rcam.s:cam.s};pinched=true}});
+cv.addEventListener('pointermove',function(e){if(!pointers.has(e.pointerId))return;var prev=pointers.get(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);var r=cv.getBoundingClientRect(),kx=720/r.width,ky=1280/r.height;
+ if(placing&&placeDrag){placeDrag.pt[0]=Math.max(0,Math.min(540,placeDrag.pt[0]+(e.clientX-prev[0])*kx/rcam.s));placeDrag.pt[1]=Math.max(0,Math.min(960,placeDrag.pt[1]+(e.clientY-prev[1])*ky/rcam.s));label.textContent='拖緊：'+placeDrag.n+' '+Math.round(placeDrag.pt[0])+','+Math.round(placeDrag.pt[1]);draw();return}
+ if(pointers.size===2&&pinch){var a=ptrList(),d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),cx=(a[0][0]+a[1][0])/2,cy=(a[0][1]+a[1][1])/2;
+  var ac=mode==='region'?rcam:cam,ns=pinch.s*d/Math.max(1,pinch.d);var sx=(cx-r.left)*kx,sy=(cy-r.top)*ky,wp=S2C(ac,sx,sy);ac.s=Math.max(4/3,Math.min(3.2,ns));ac.x=wp[0]-(sx-360)/ac.s-(cx-pinch.cx)*kx/ac.s;ac.y=wp[1]-(sy-640)/ac.s-(cy-pinch.cy)*ky/ac.s
+  pinch.cx=cx;pinch.cy=cy;pinched=true;dragMoved=99;clampCam();draw();return}
+ if(pointers.size===1){var dx=e.clientX-prev[0],dy=e.clientY-prev[1];dragMoved+=Math.abs(dx)+Math.abs(dy);
+  var ac2=mode==='region'?rcam:cam;ac2.x-=dx*kx/ac2.s;ac2.y-=dy*ky/ac2.s
+  clampCam();draw()}});
+function endPtr(e){if(placeDrag){savePos();label.textContent=placeDrag.n+' 座標 '+Math.round(placeDrag.pt[0])+','+Math.round(placeDrag.pt[1])+'・撳複製座標貼返';placeDrag=null;pointers.delete(e.pointerId);draw();return}var wasTap=pointers.size===1&&dragMoved<=8&&!pinched;pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;drag=null;
+ if(wasTap&&mode==='world'){var r=cv.getBoundingClientRect(),sx=(e.clientX-r.left)*720/r.width,sy=(e.clientY-r.top)*1280/r.height;
+  var wp2=S2C(cam,sx,sy),wx=wp2[0],wy=wp2[1];
+  for(var j=0;j<zones.length;j++){var lz=zones[j],lp=W2S(lz.lx,lz.ly),lw=104*cam.s;if(Math.abs(sx-lp[0])<=lw/2+6&&Math.abs(sy-lp[1])<=34*cam.s+6){setZone(lz);return}}}}
+cv.addEventListener('pointerup',endPtr);
+cv.addEventListener('pointercancel',function(e){pointers.delete(e.pointerId);pinch=null;drag=null});
+cv.addEventListener('wheel',function(e){e.preventDefault();var f=e.deltaY<0?1.12:.89;if(mode==='region')rcam.s*=f;else cam.s*=f;clampCam();draw()},{passive:false});
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=null}else if(!paused)start()});
+window.__wmDebug={cam:function(){return cam},rcam:function(){return rcam},mode:function(){return mode},rpos:function(){return rpos},W2S:W2S,R2S:R2S,S2C:S2C};window.__wmReady=true;sync();start();
+})();
+</script>
+</body></html>
