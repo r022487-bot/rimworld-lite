@@ -4,6 +4,7 @@
 <title>人物微調（全部74個）</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden;max-width:100%}
 body{margin:0;background:#3f4a33;color:#fff8e7;font-family:"PingFang TC","Noto Sans CJK TC",sans-serif}
 h1{font-size:20px;margin:10px 12px 2px}
 .sub{font-size:13px;margin:0 12px 8px;opacity:.85}
@@ -12,9 +13,10 @@ button{background:#5d6b45;color:#fff8e7;border:1px solid #93a06f;border-radius:8
 button.on{background:#c9a227;color:#2b2408;font-weight:bold}
 button.big{background:#c9a227;color:#2b2408;font-weight:bold;font-size:17px;padding:12px 18px;width:100%}
 #roles button{padding:7px 10px;font-size:14px}
-#stageWrap{margin:6px auto;width:min(96vw,520px)}
-#stage{position:relative;width:520px;height:470px;transform-origin:top left;background:
+#stageWrap{position:relative;margin:6px auto;width:min(96vw,520px);overflow:hidden}
+#stage{position:absolute;left:50%;top:0;margin-left:-260px;width:520px;height:470px;transform-origin:top center;background:
  linear-gradient(#77894f,#66784a);border-radius:10px;overflow:hidden;touch-action:none}
+#mirror{position:absolute;inset:0;transform-origin:center}
 #stage img{position:absolute;user-select:none;-webkit-user-drag:none}
 #grid{position:absolute;inset:0;display:none;background:
  repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.18) 39px 40px),
@@ -37,12 +39,12 @@ textarea{width:100%;height:110px;border-radius:8px;border:1px solid #93a06f;
 <div class="bar" id="cats"></div>
 <div class="bar" id="roles"></div>
 <div class="bar" id="dirs"></div>
-<div id="stageWrap"><div id="stage">
+<div id="stageWrap"><div id="stage"><div id="mirror">
 <div id="grid"></div><div id="feet"></div>
 <img id="farmer" alt="">
 <img id="armFar" alt=""><img id="body" alt=""><img id="armNear" alt="">
 <div class="mark" id="markFar"></div><div class="mark" id="markNear"></div>
-</div></div>
+</div></div></div>
 <div class="panel">
 <div class="bar" style="padding:6px 0" id="armSel"></div>
 <div class="row"><label>左右移</label><input type="range" id="dx" min="-80" max="80" step="1"><output id="dxo"></output></div>
@@ -73,7 +75,8 @@ try{adj=JSON.parse(localStorage.getItem('charAdj')||'{}');}catch(e){adj={};}
 const $=id=>document.getElementById(id);
 const stage=$('stage');
 function saveAdj(){try{localStorage.setItem('charAdj',JSON.stringify(adj));}catch(e){}}
-function fit(){const w=Math.min(innerWidth*0.96,520);stage.style.transform=`scale(${w/520})`;
+function fit(){const w=$('stageWrap').clientWidth||Math.min(innerWidth*0.96,520);
+ stage.style.transform=`scale(${w/520})`;
  $('stageWrap').style.height=(470*w/520)+'px';}
 addEventListener('resize',fit);
 function cur(){return ROLES.find(r=>r.cat===cat&&r.role===role);}
@@ -126,9 +129,8 @@ function render(){
   const mk=arm.id==='near'?$('markNear'):$('markFar');
   mk.style.left=sx+'px';mk.style.top=sy+'px';mk.style.display=showMark?'block':'none';
  });
- stage.style.transform=`scale(${Math.min(innerWidth*0.96,520)/520})`+(dir==='right'?' scaleX(-1)':'');
- stage.style.transformOrigin=dir==='right'?'top right':'top left';
- stage.style.marginLeft=dir==='right'?'auto':'0';
+ fit();
+ $('mirror').style.transform=dir==='right'?'scaleX(-1)':'none';
  $('grid').style.display=showRef?'block':'none';
  $('feet').style.display=showRef?'block':'none';
  const f=$('farmer');f.src=FARMER;f.style.display=showRef?'block':'none';
@@ -197,7 +199,7 @@ stage.addEventListener('pointerdown',e=>{
  drag={id,x:e.clientX,y:e.clientY,dx:a.dx,dy:a.dy};stage.setPointerCapture(e.pointerId);
  refreshBars();render();});
 stage.addEventListener('pointermove',e=>{if(!drag)return;
- const k=520/Math.min(innerWidth*0.96,520),mirror=dir==='right'?-1:1;
+ const k=520/($('stageWrap').clientWidth||520),mirror=dir==='right'?-1:1;
  const arm=preset().find(a=>a.id===drag.id),a=getAdj(arm);
  a.dx=Math.round(drag.dx+(e.clientX-drag.x)*k*mirror);
  a.dy=Math.round(drag.dy+(e.clientY-drag.y)*k);saveAdj();render();});
